@@ -12,10 +12,10 @@ export class Thoai {
   constructor(mang, { bao, ve, nho }) { this.mang = mang; this.bao = bao; this.ve = ve; this.nho = nho; this.ds = new Map(); this.ph = null; this.mic = false; this.loa = true; this.minh = false; mang.thoai = this;
     addEventListener('pointerdown', () => { for (const q of this.ds.values()) if (q.el?.paused) q.el.play().catch(() => {}); }); }
   get toi() { return this.mang.peer; }
-  get duoc() { return !!(this.ph?.net && !this.ph.solo); }
+  get duoc() { return !!(this.ph?.net && this.ph.trong && !this.ph.solo); }
   // ----- vào, ra phòng -----
   moi(ph) { this.ph = ph; this.ds.clear(); }
-  co(ph) { if (this.ph !== ph) return; this.khai(); clearInterval(this.iv); this.iv = setInterval(() => this.nhip(), 120); for (const p of this.ds.keys()) this.xet(p); this.ve(); }
+  co(ph) { if (this.ph !== ph || !ph.net) return; this.khai(); clearInterval(this.iv); this.iv = setInterval(() => this.nhip(), 120); for (const p of this.ds.keys()) this.xet(p); this.ve(); }
   /** Có mạng lại: đường nào đã đứt thì nối lại từ đầu */
   lai() { setTimeout(() => { for (const q of this.ds.values()) { if (q.pc && q.pc.connectionState !== 'connected') this.dong(q); q.thu = 0; this.xet(q.p); } this.ve(); }, 1500); }
   roi() { clearInterval(this.iv); for (const q of this.ds.values()) { clearTimeout(q.hen); this.dong(q); } this.ds.clear(); this.nha(); this.mic = this.minh = false; this.ph = null; this.nho(false); this.ve(); }

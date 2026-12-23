@@ -14,19 +14,22 @@ const BOTS = ['Máy Tèo', 'Máy Tí', 'Máy Mít', 'Máy Bưởi', 'Máy Ổi',
 /** Mã nhận ra người cũ, đã băm nên gửi cho cả phòng cũng không ai dùng lại được */
 const bam = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (const k of String(s)) { const c = k.charCodeAt(0); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
 const maCua = m => Array.isArray(m.kh) && m.kh.length === 2 && m.kh.every(k => typeof k === 'string' && k.length > 7) ? m.kh.map(bam) : null, MAY = ' (máy)';
+/** Mật khẩu phòng không gửi thẳng, chỉ gửi mã đã trộn với mã phòng */
+export const maKhoa = (code, p) => { p = String(p ?? '').trim(); return p ? bam(`${code}:${p}`) : ''; };
+const okKhoa = k => typeof k === 'string' && k.length < 24;
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').trim().slice(0, n);
 
 export class Room {
-  constructor(code, { name, size, map, turn, kin, pb }, emit, onChange = () => {}) {
-    Object.assign(this, { code, name, size, map, kin: !!kin, pb: Object.hasOwn(BOSS, pb) ? pb : '', turnSec: turn || TURN_SEC, emit, onChange, players: [], xem: [], phase: 'lobby', timer: null, nextId: 1, ops: [], bienLuc: 3, laLuc: 5 });
+  constructor(code, { name, size, map, turn, kin, pb, mk }, emit, onChange = () => {}) {
+    Object.assign(this, { code, name, size, map, kin: !!kin, mk: okKhoa(mk) ? mk : '', pb: Object.hasOwn(BOSS, pb) ? pb : '', turnSec: turn || TURN_SEC, emit, onChange, players: [], xem: [], phase: 'lobby', timer: null, nextId: 1, ops: [], bienLuc: 3, laLuc: 5 });
   }
-  info() { return { c: this.code, n: this.name, h: this.humans(), k: this.players.length, x: this.cho(), m: this.map, b: this.pb, p: this.phase === 'lobby' ? 0 : 1, a: this.kin ? 1 : 0, v: this.xem.length }; }
+  info() { return { c: this.code, n: this.name, h: this.humans(), k: this.players.length, x: this.cho(), m: this.map, b: this.pb, p: this.phase === 'lobby' ? 0 : 1, a: this.kin ? 1 : 0, l: this.mk ? 1 : 0, v: this.xem.length }; }
   /** Tổng số chỗ ngồi. Phó bản chỉ có một đội */
   cho() { return this.size * (this.pb ? 1 : 2); }
   send(p, m) { if (p.peer) this.emit(m, p.peer); }
   cast(m) { this.emit(m); }
   sync() { this.cast(this.lobbyMsg()); this.onChange(); }
-  lobbyMsg() { return { t: 'room', code: this.code, name: this.name, size: this.size, map: this.map, turn: this.turnSec, kin: this.kin, pb: this.pb, phase: this.phase === 'lobby' ? 'lobby' : 'play', xem: this.xem.length,
+  lobbyMsg() { return { t: 'room', code: this.code, name: this.name, size: this.size, map: this.map, turn: this.turnSec, kin: this.kin, mk: this.mk, pb: this.pb, phase: this.phase === 'lobby' ? 'lobby' : 'play', xem: this.xem.length,
     players: this.players.map(p => ({ id: p.id, peer: p.peer || 0, ma: p.ma || 0, mat: p.mat ? 1 : 0, name: p.name + (p.mat ? MAY : ''), team: p.team, char: p.char, bag: p.bag, sup: p.sup, pet: p.pet, tb: p.tb, nc: p.nc, bt: p.bt, boss: p.boss || '', con: p.con || 0, r: p.r || 0, look: p.look, ok: p.host || !p.peer || !!p.ok, host: !!p.host, bot: p.bot || 0 })) }; }
   chat(from, m, sys) { this.cast({ t: 'chat', from: from?.name, team: from?.team ?? 2, id: from?.id, m, sys }); }
   count(t) { return this.players.filter(p => p.team === t).length; }
@@ -41,8 +44,14 @@ export class Room {
   addBot(team, lvl) { if (this.phase === 'lobby' && this.count(team) < this.size) this.add({ name: BOTS.find(n => !this.players.some(p => p.name === n)) || 'Máy', bot: Math.max(this.pb ? 2 : 1, [1, 2, 3].includes(lvl) ? lvl : 2) }, team); }
   fill(lvl = 2) { for (const t of this.pb ? [0] : [0, 1]) while (this.count(t) < this.size) this.addBot(t, lvl); }
   /** Người mới: ngồi ghế trống, không có thì thay một máy, hết chỗ thì xem */
-  join(peer, m) {
+  join(peer, m, quen) {
     const name = clean(m.name, 16) || 'Khách', ma = maCua(m); let p = this.who(peer);
+    // Phòng có mật khẩu: ai đã ở trong phòng, hoặc có ghế trong trận đang đánh thì khỏi hỏi lại
+    if (this.mk && !quen && !p && m.mk !== this.mk && !this.xem.some(x => x.peer === peer) && !(this.phase !== 'lobby' && this.gheCu(ma))) return this.emit({ t: 'sai', code: this.code, co: m.mk ? 1 : 0, r: m.lan }, peer);
+    // Một trình duyệt chỉ ngồi một ghế. Đúng tab đó vừa tải lại thì nhận lại ghế, tab khác thì không cho ngồi thêm
+    const doi = !p && !m.xem && ma && this.players.find(q => q.peer && q.ma?.[1] === ma[1]);
+    if (doi && (doi.host || doi.ma[0] !== ma[0])) return this.emit({ t: 'sai', code: this.code, tab: 1, r: m.lan }, peer);
+    if (doi) { this.emit({ t: 'kicked', tab: 1 }, doi.peer); if (this.phase === 'lobby') { Object.assign(doi, { peer, name, ma }); this.mac(doi, m); this.emit({ t: 'me', id: doi.id, code: this.code }, peer); return this.sync(); } }
     if (!p && !m.xem && this.phase !== 'lobby' && (p = this.gheCu(ma))) return this.veGhe(p, peer, name, ma);
     if (!p) {
       const char = Object.hasOwn(CHARS, m.char) ? m.char : null, cuX = this.xem.find(x => x.peer === peer); this.xem = this.xem.filter(x => x.peer !== peer);
@@ -80,7 +89,7 @@ export class Room {
     else if (m.t === 'do' && L) { this.mac(p, m); this.sync(); }
     else if (m.t === 'ok' && L) { p.ok = !!m.v; this.sync(); }
     else if (m.t === 'team' && L && !this.pb && [0, 1].includes(m.v) && p.team !== m.v) { if (this.count(m.v) >= this.size) { const b = this.players.find(q => q.team === m.v && !q.peer); if (!b) return this.send(p, { t: 'err', m: 'Đội bên kia đã đủ người.' }); b.team = p.team; } p.team = m.v; this.sync(); }
-    else if (m.t === 'set' && H) { if (m.map === 'rand' || Object.hasOwn(MAPS, m.map)) this.map = m.map; if ([15, 25, 40].includes(m.turn)) this.turnSec = m.turn; if ('kin' in m) this.kin = !!m.kin;
+    else if (m.t === 'set' && H) { if (m.map === 'rand' || Object.hasOwn(MAPS, m.map)) this.map = m.map; if ([15, 25, 40].includes(m.turn)) this.turnSec = m.turn; if ('kin' in m) this.kin = !!m.kin; if (okKhoa(m.mk) && m.mk !== this.mk) { this.mk = m.mk; this.chat(null, m.mk ? 'Chủ phòng đã đặt mật khẩu' : 'Chủ phòng đã bỏ mật khẩu, ai cũng vào được', 1); }
       if (m.pb === '' && this.pb) this.pb = ''; else if (typeof m.pb === 'string' && Object.hasOwn(BOSS, m.pb)) { if (this.humans() > this.size) return this.send(p, { t: 'err', m: 'Phó bản chỉ có một đội. Bạn tăng số người lên trước nhé.' }); this.pb = m.pb; for (const q of this.players) q.team = 0; while (this.players.length > this.size) this.players.splice(this.players.findLastIndex(q => !q.peer), 1); }
       if ([1, 2, 3, 4].includes(m.size)) { for (const t of [0, 1]) while (this.count(t) > m.size) { const b = this.players.findLast(q => q.team === t && !q.peer); if (!b) return this.send(p, { t: 'err', m: 'Đang có nhiều người hơn số chỗ mới.' }); this.players.splice(this.players.indexOf(b), 1); } this.size = m.size; } this.sync(); }
     else if (m.t === 'addbot' && H) { this.addBot(this.pb ? 0 : m.v, m.lvl); this.sync(); } else if (m.t === 'fill' && H) { this.fill(m.lvl); this.sync(); }
