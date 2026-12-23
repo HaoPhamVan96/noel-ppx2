@@ -6,6 +6,7 @@ node_modules/
 # file chỉ dùng để thử trên máy
 web/public/test*.html
 web/public/two.html
+web/public/tl.js
 web/public/kit.js
 web/public/sim.js
 web/public/*.test.js
