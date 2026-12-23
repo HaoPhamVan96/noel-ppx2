@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf8"><title>Bìa Tiến Lên</title><style>@font-face{font-family:x}body{margin:0;background:#222}canvas{width:1200px}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@900&display=swap"><script src="../web/public/bai/la.js"></script><canvas id="c" width="1600" height="800"></canvas><script>
+(async()=>{await document.fonts.load('900 80px "Be Vietnam Pro"','AKQJ2');const im=new Image;im.src='../web/public/bai/ban.jpg';await im.decode();const c=document.getElementById('c'),x=c.getContext('2d');
+x.drawImage(im,0,40,1600,800,0,0,1600,800);let g=x.createRadialGradient(800,420,120,800,420,900);g.addColorStop(0,'#fff3b03a');g.addColorStop(.45,'#0000');g.addColorStop(1,'#000a');x.fillStyle=g;x.fillRect(0,0,1600,800);
+const la=(k,X,Y,r,s)=>{x.save();x.translate(X,Y);x.rotate(r);x.scale(s,s);x.shadowColor='#000b';x.shadowBlur=34;x.shadowOffsetX=6;x.shadowOffsetY=16;x.drawImage(k,-150,-210);x.restore()};
+const lung=LA.lung();[[330,250,-.5],[1290,240,.45],[1330,600,-.2]].forEach(a=>la(lung,a[0],a[1],a[2],.62));
+const l=[36,40,44,48,50,51],n=l.length;l.forEach((k,i)=>{const t=i-(n-1)/2;la(LA.matBai(k),800+t*142,400+t*t*17,t*.12,1.16)});
+for(let i=0;i<150;i++){x.globalAlpha=.25+Math.random()*.6;x.fillStyle='#fff';x.beginPath();x.arc(Math.random()*1600,Math.random()*800,1+Math.random()*4.5,0,7);x.fill()}x.globalAlpha=1;
+const o=document.createElement('canvas');o.width=1200;o.height=600;o.getContext('2d').drawImage(c,0,0,1200,600);o.toBlob(b=>window.B=b,'image/jpeg',.86)})()</script>

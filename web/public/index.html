@@ -123,6 +123,7 @@ footer p{margin:auto}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="/__/firebase/init.js"></script>
 <link rel="stylesheet" href="ca/ca.css?v=3">
+<link rel="stylesheet" href="bai/bai.css?v=1">
 <script src="cloud.js"></script>
 <style>
 /* Biệt Đội Noel */
@@ -168,16 +169,16 @@ footer p{margin:auto}
 .tr em{position:absolute;left:12px;top:12px;font:800 14px/1.3 "Be Vietnam Pro",sans-serif;background:#04161de0;padding:5px 12px;border-radius:99px}
 .tn{padding:12px 6px 16px 18px}.tn h2{font-size:clamp(24px,2.1vw,31px)}.tn small{display:block;margin-top:5px;font-size:14px;line-height:1.4;font-weight:600;color:var(--gold);min-height:40px;overflow-wrap:anywhere}
 .tro .btn{align-self:center;margin:0 18px 0 8px;min-height:48px;padding:10px 24px;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #0006}
-.t1{--b:#b71c2b;--s:#7c0f1b}.t2{--b:#125873;--s:#0a3549}.t3{--b:#2a1548;--s:#150827}.t4{--b:#06505a;--s:#022a31}.t5{--b:#1c6b54;--s:#0c3c2e}
+.t1{--b:#b71c2b;--s:#7c0f1b}.t2{--b:#125873;--s:#0a3549}.t3{--b:#2a1548;--s:#150827}.t4{--b:#06505a;--s:#022a31}.t5{--b:#1d5f86;--s:#0c3049}.t6{--b:#6b2a1a;--s:#35110a}
 @media(max-height:760px) and (min-width:561px){.tr canvas{padding:4px 0 0;object-position:78% 50%}}
-.cay{display:block;background:none;box-shadow:none;overflow:visible;position:relative;min-height:240px}.cay #tree{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.cay{margin:34px auto 0;width:min(100%,420px)}.cay #tree{max-height:460px}
 @media(hover:hover){a.tro:hover{transform:translateY(-6px)}}a.tro:active{transform:translateY(3px)}
-@media(max-width:860px){#hero .in.chon{grid-template-columns:repeat(2,minmax(0,1fr))}.cay{display:none}}
+@media(max-width:860px){#hero .in.chon{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#hero .in.chon{grid-template-columns:minmax(0,1fr);gap:14px}.tro{grid-template-columns:38% minmax(0,1fr) auto;grid-template-rows:auto;border-radius:18px;box-shadow:0 5px 0 var(--s)}.tr{grid-column:auto;height:auto;min-height:104px}.tr img,.tr canvas,.tr svg{position:absolute;inset:0}.tr canvas{padding:22px 0 0}.tr em{left:6px;top:6px;font-size:12px;padding:3px 8px}.tn{padding:10px 4px 10px 12px;align-self:center}.tn h2{font-size:21px}.tn small{font-size:13px;min-height:0}.tro .btn{margin:0 10px 0 4px;padding:8px 14px;min-height:44px;font-size:15px}}
 </style>
 </head>
 <body>
-<nav id="nav" aria-label="Chọn màn"><a href="#home" class="br" aria-label="Trang chủ"><svg viewBox="-24 -26 48 48" width="30" height="30" aria-hidden="true"><path d="M0-23l7 15 16 2-12 11 3 17-14-8-14 8 3-17-12-11 16-2z" fill="#ffd465"/></svg><span>Noel PPX2</span></a><a href="#ca">Bắn cá</a><a href="#bd">Biệt đội</a><a href="#game">Đại náo</a><a href="#duel">Đại chiến</a><a href="#rank">Xếp hạng</a><button id="mus" aria-pressed="false" aria-label="Bật nhạc" title="Nhạc"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path class="off" d="M3 3l18 18" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button></nav>
+<nav id="nav" aria-label="Chọn màn"><a href="#home" class="br" aria-label="Trang chủ"><svg viewBox="-24 -26 48 48" width="30" height="30" aria-hidden="true"><path d="M0-23l7 15 16 2-12 11 3 17-14-8-14 8 3-17-12-11 16-2z" fill="#ffd465"/></svg><span>Noel PPX2</span></a><a href="#ca">Bắn cá</a><a href="#bai">Tiến lên</a><a href="#bd">Biệt đội</a><a href="#game">Đại náo</a><a href="#duel">Đại chiến</a><a href="#rank">Xếp hạng</a><button id="mus" aria-pressed="false" aria-label="Bật nhạc" title="Nhạc"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path class="off" d="M3 3l18 18" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button></nav>
 <header id="hero">
   <div class="sky"><svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
@@ -208,7 +209,7 @@ footer p{margin:auto}
     <a class="tro t3" href="#bd"><div class="tr"><img src="bd/the.png?v=1" alt="" width="900" height="300" style="image-rendering:pixelated;object-position:32% 60%"><em>1 tới 4 người</em></div><div class="tn"><h2>Biệt Đội Noel</h2><small id="s3"></small></div><span class="btn">Chơi</span></a>
     <a class="tro t2" href="#duel"><div class="tr"><canvas id="a2" width="640" height="340" aria-hidden="true"></canvas><em>2 tới 6 người</em></div><div class="tn"><h2>Đại chiến Bắc Cực</h2><small id="s2"></small></div><span class="btn">Chơi</span></a>
     <a class="tro t1" href="#game"><div class="tr"><canvas id="a1" width="640" height="340" aria-hidden="true"></canvas><em>1 người</em></div><div class="tn"><h2>Đại náo đêm Noel</h2><small id="s1"></small></div><span class="btn">Chơi</span></a>
-    <div class="tro cay"><svg id="tree" viewBox="0 0 560 640" role="group" aria-label="Cây thông có quả châu phát nhạc"></svg></div>
+    <a class="tro t6" href="#bai"><div class="tr"><img src="bai/bia.jpg?v=1" alt="" width="1200" height="600"><em>1 tới 4 người</em></div><div class="tn"><h2>Tiến Lên Noel</h2><small id="s6"></small></div><span class="btn">Chơi</span></a>
     <a class="tro t5" href="#rank"><div class="tr"><svg viewBox="0 0 640 340" aria-hidden="true"><path d="M0 340V262q160-34 320-12t320-14v104z" fill="#f6fbfc"/><path d="M96 176h150v124H96z" fill="#2f9fc4"/><path d="M394 206h150v94H394z" fill="#d9743c"/><path d="M236 118h168v182H236z" fill="#c8202f"/><path d="M96 176h150v16H96zM394 206h150v16H394zM236 118h168v16H236z" fill="#fff" opacity=".85"/><g font-family="Be Vietnam Pro,sans-serif" font-weight="900" fill="#fff" text-anchor="middle"><text x="166" y="262" font-size="56">2</text><text x="474" y="278" font-size="48">3</text><text x="320" y="232" font-size="76">1</text></g><path d="M320 14l15 33 36 4-27 24 8 35-32-18-32 18 8-35-27-24 36-4z" fill="#ffd465"/><path d="M320 14l15 33 36 4-27 24 8 35-32-18z" fill="#e8a62c"/><g transform="translate(166 146)"><rect x="-26" y="-22" width="52" height="52" rx="5" fill="#ffc93d"/><path d="M-6-22H6v52H-6z" fill="#c8202f"/><path d="M0-22q-24-22-26-4 0 8 26 4 24-22 26-4 0 8-26 4z" fill="#c8202f"/></g><g transform="translate(474 180)"><rect x="-22" y="-18" width="44" height="44" rx="5" fill="#1c8562"/><path d="M-5-18H5v44H-5z" fill="#ffd465"/><path d="M0-18q-20-18-22-3 0 7 22 3 20-18 22-3 0 7-22 3z" fill="#ffd465"/></g></svg><em>Top PPX2</em></div><div class="tn"><h2>Bảng xếp hạng</h2><small id="s5">Điểm cao nhất của Đại náo đêm Noel.</small></div><span class="btn">Xem</span></a>
     <a class="btn white" id="hlv" href="#live" hidden></a>
   </div>
@@ -218,6 +219,11 @@ footer p{margin:auto}
 <section class="band" id="ca" hidden><div class="in">
   <div class="bia"><div><h2>Bắn Cá Đêm Noel</h2><p>Bắn cá lấy xu, hạ Cá Mập Krampus và Rồng Băng. Chơi 1 mình ngay, đông vui thì vào phòng tối đa 12 người. Xu chỉ để chơi, không mua bán.</p><div class="acts"><button id="cago" type="button">Bắn ngay</button><button id="caqk" type="button" class="white">Vào phòng đông người</button></div><p id="can" aria-live="polite" style="font-size:15px"></p></div></div>
   <div class="bg"><div><strong>Phòng đang bắn</strong><ul id="calst"><li>Đang kết nối…</li></ul></div><div><strong>Hốt nhiều xu nhất trong một ván</strong><ol id="cark"><li>Đang tải điểm của team…</li></ol></div></div>
+</div></section>
+
+<section class="band" id="bai" hidden><div class="in">
+  <div class="bia"><div><h2>Tiến Lên Noel</h2><p>Tiến Lên Miền Nam 4 người: chặt heo, chặt chồng, cóng, tới trắng. Thiếu người thì máy ngồi thế. Chỉ tính điểm cho vui, không ăn tiền.</p><div class="acts"><button id="baigo" type="button">Chơi ngay</button><button id="bainh" type="button" class="white">Vào phòng chơi chung</button><button id="baimo" type="button" class="white">Mở phòng mới</button></div><p id="bain" aria-live="polite" style="font-size:15px"></p></div></div>
+  <div class="bg"><div><h2>Phòng đang đánh</h2><ul id="bailst"></ul></div><div><h2>Ai nhiều sao nhất</h2><p>Về nhất được 1 sao, thêm 1 sao cho mỗi người thật trong bàn.</p><ol id="baihg"></ol></div></div>
 </div></section>
 
 <section class="band" id="bd" hidden><div class="in">
@@ -251,6 +257,7 @@ footer p{margin:auto}
 <section class="band" id="rank" hidden><div class="in">
   <div class="rh"><div><h2>Bảng xếp hạng Đại náo đêm Noel</h2><p id="bn">Đang tải điểm của team…</p></div><div class="acts" style="margin:0"><button id="doiten" class="white">Đổi tên</button><a class="btn" href="#game">Vào giành hạng</a></div></div>
   <div class="rk"><ol id="pod"></ol><div><ol id="board"></ol><p class="note" id="sv" aria-live="polite"></p><p class="note">Điểm tự lưu theo trình duyệt bạn đang dùng, mỗi trình duyệt giữ điểm cao nhất. Bảng cập nhật trực tiếp.</p></div></div>
+  <div class="cay"><svg id="tree" viewBox="0 0 560 640" role="group" aria-label="Cây thông có quả châu phát nhạc"></svg></div>
 </div></section>
 
 <section class="band" id="duel" hidden><div class="in du">
@@ -284,7 +291,7 @@ const $=i=>document.getElementById(i),R=Math.random,calm=matchMedia('(prefers-re
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 
 /* ---------- điều hướng: mỗi lúc một màn ---------- */
-const PG={home:'hero',ca:'ca',bd:'bd',game:'game',duel:'duel',rank:'rank'};
+const PG={home:'hero',ca:'ca',bai:'bai',bd:'bd',game:'game',duel:'duel',rank:'rank'};
 const show=()=>{const h=location.hash.slice(1),v=h=='live'?'duel':PG[h]?h:'home';document.body.dataset.v=v;for(const k in PG)$(PG[k]).hidden=k!=v;document.querySelectorAll('#nav a').forEach(a=>a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(h=='live')$('live').scrollIntoView({block:'center'})};
 const go=v=>{if(location.hash!='#'+v)history.pushState(null,'','#'+v);if(document.body.dataset.v!=v)show()};
 /* mở trang thì luôn ra bảng chọn trò; link mời vào phòng hoặc tải lại trang mới giữ màn đang mở */
@@ -632,7 +639,7 @@ const HD=[x=>{C(x,0,0,21,'#f6c4a4');P(x,'M-22-2Q-24 26 0 27Q24 26 22-2Q12 8 0 7Q
  x=>{C(x,0,0,21,'#a8693c');P(x,'M4-20A21 21 0 0 1 0 21A26 26 0 0 0 4-20z','#8a5230');P(x,'M-12-17l-8-20m2 9l-11-3M12-17l8-20m-2 9l11-3',null,'#5b3218',4.5);C(x,0,9,12,'#d9a26f');C(x,0,4,6,'#e02b3c');C(x,-8,-6,3,'#1c0f08');C(x,8,-6,3,'#1c0f08')},
  x=>{C(x,0,0,22,'#1f3542');P(x,'M0-8C-10-20-24-4-14 12Q-6 22 0 22Q6 22 14 12C24-4 10-20 0-8z','#fff');C(x,-8,-3,3,'#12303b');C(x,8,-3,3,'#12303b');P(x,'M-7 5H7L0 14z','#ffb02e');P(x,'M-23-8Q0-36 23-8',null,'#5fe0a4',5);C(x,-23,0,7,'#5fe0a4');C(x,23,0,7,'#5fe0a4')},
  x=>{C(x,0,0,22,'#b97a48');P(x,'M6-21A22 22 0 0 1 0 22A26 26 0 0 0 6-21z','#9a6136');C(x,-8,-5,3,'#fff');C(x,8,-5,3,'#fff');P(x,'M-11 6q11 11 22 0',null,'#fff',3);P(x,'M-15-13q5-5 10 0M5-13q5-5 10 0',null,'#fff',2.5);P(x,'M0-20l-13-8v14zM0-20l13-8v14z','#0f7a5a');C(x,0,-21,4,'#ffd465')}];
-const head=(x,k)=>HD[k](x);
+const head=(x,k)=>HD[k](x);self.NOEL={head};
 const dbuild=()=>{const o=(w,h,f,s=DS*K)=>off(w,h,s,f),cx=CW/2,cy=CH/2;
  rink=off(CW,CH,DS,x=>{const l=x.createLinearGradient(0,0,CW,CH);l.addColorStop(0,'#0b3350');l.addColorStop(.5,'#17688a');l.addColorStop(1,'#0c3a55');x.fillStyle=l;x.fillRect(0,0,CW,CH);let sd=77;const r=()=>(sd=sd*16807%2147483647)/2147483647;
   x.lineWidth=1.5;for(let i=0;i<46*SZ;i++){x.strokeStyle=i%2?'#ffffff2e':'#7fdcf52a';x.beginPath();const a=r()*CW,b=r()*CH;x.moveTo(a,b);x.quadraticCurveTo(a+r()*160-80,b+r()*160-80,a+r()*240-120,b+r()*240-120);x.stroke()}
@@ -837,5 +844,6 @@ art();document.fonts?.ready.then(art);
 </script>
 <script src="contra.js?v=4"></script>
 <script src="banca.js?v=3"></script>
+<script src="bai.js?v=1"></script>
 </body>
 </html>
