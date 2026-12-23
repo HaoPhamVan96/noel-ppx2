@@ -1,40 +1,46 @@
-import { G, VMAX } from '../chung/data.js';
+import { G, VMAX, biKhoa } from '../chung/data.js';
 import { W, H } from '../chung/terrain.js';
 import { fireWeapon } from './weapons.js';
 
 const DT = 1 / 60, BODY = 28, WINDK = 5.5;
+/** Bán kính thân và tâm người, boss to hơn nhiều */
+const than = p => p.r || BODY, tam = p => p.r ? p.y - p.r + 2 : p.y - 26;
 const r1 = v => Math.round(v * 2) / 2;
 
 /** Mô phỏng trọn một phát bắn; trả về dòng thời gian để client phát lại. */
 export class Sim {
-  constructor(terrain, players, wind, owner, { mult = 1, nhe = 1 } = {}) {
-    this.T = terrain; this.P = players; this.wind = wind; this.owner = owner; this.mult = mult; this.nhe = nhe;
+  constructor(terrain, players, wind, owner, { mult = 1, nhe = 1, hoi = 1.5, bang = false, dan = false } = {}) {
+    this.T = terrain; this.P = players; this.wind = wind; this.owner = owner; this.mult = mult; this.nhe = nhe; this.hoi = hoi; this.bang = bang; this.dan = dan;
     this.t = 0; this.pr = []; this.q = []; this.events = []; this.tracks = []; this.ops = []; this.dealt = {}; this.booms = [];
   }
-  static view(p) { return { id: p.id, team: p.team, x: p.x, y: p.y, hp: p.hp, alive: p.alive, def: p.def, maxHp: p.maxHp, shield: p.shield, hu: [], hong: (p.hu || []).includes('giap'), kvx: 0, vy: 0 }; }
+  static view(p) { return { id: p.id, team: p.team, x: p.x, y: p.y, hp: p.hp, alive: p.alive, def: p.def, maxHp: p.maxHp, shield: p.shield, hu: [], hong: (p.hu || []).includes('giap'), mien: !!p.mien, mienKhoa: !!p.mienKhoa, an: p.an || 0, r: p.r || 0, kvx: 0, vy: 0 }; }
   ev(e, o = {}) { this.events.push({ t: +this.t.toFixed(3), e, ...o }); }
-  after(s, fn) { this.q.push({ t: this.t + s, fn }); }
-  dig(x, y, r) { const o = [0, Math.round(x), Math.round(y), Math.round(r)]; this.T.op(o); this.ops.push(o); this.ev('op', { o }); }
+  /** Hẹn giờ, nhớ đúng nòng súng của loạt đang bắn */
+  after(s, fn) { const L = this.launch; this.q.push({ t: this.t + s, fn: () => { this.launch = L; fn(); } }); }
+  dig(x, y, r) { if (this.P.some(p => p.r && p.alive && Math.hypot(p.x - x, p.y - y) < p.r + r + 26)) return; /* đất dưới chân boss không đào được */
+    if (this.P.some(p => p.r)) { // phó bản: hố nhỏ hơn và luôn còn một lớp đá đáy, để cả đội không bị rơi hết
+      r *= .65; for (let q = -1; q <= 1; q++) { const X = Math.round(x + q * r * .8); let b = H - 1; while (b > 0 && !this.T.solid(X, b)) b--; if (b > 0) r = Math.min(r, b - 60 - y); } if (r < 8) return; }
+    const o = [0, Math.round(x), Math.round(y), Math.round(r)]; this.T.op(o); this.ops.push(o); this.ev('op', { o }); }
   grow(x, y, h) { const o = [1, Math.round(x), Math.round(y), Math.round(h)]; this.T.op(o); this.ops.push(o); this.ev('op', { o });
-    for (const p of this.P) if (p.alive && Math.abs(p.x - x) < 14) { let c = 0; while (this.T.solid(p.x, p.y - 1) && c++ < 220) p.y--; p.lift = true; } }
+    for (const p of this.P) if (p.alive && !p.r && Math.abs(p.x - x) < 14) { let c = 0; while (this.T.solid(p.x, p.y - 1) && c++ < 220) p.y--; p.lift = true; } }
 
   spawn(o) {
     const p = { grav: 1, wind: 1, rad: 5, ax: 0, dmg: 100, r: 40, c: 32, arm: 0, own: .4, age: 0, ttl: 14, ...o };
-    p.bx = p.x; p.by = p.y; p.tr = { k: p.k, t0: +this.t.toFixed(3), p: [r1(p.x), r1(p.y)] }; p.n = 0;
+    p.bx = p.x; p.by = p.y; p.d0 = p.dmg; p.tr = { k: p.k, t0: +this.t.toFixed(3), p: [r1(p.x), r1(p.y)] }; p.n = 0;
     this.tracks.push(p.tr); this.pr.push(p); return p;
   }
   aimFrom(p, f, deg) {
     const tl = this.T.tilt(p.x, p.y), a = deg * Math.PI / 180, ang = f > 0 ? a + tl : Math.PI - a + tl;
-    return { ang, x: p.x - 34 * Math.sin(tl) + Math.cos(ang) * 46, y: p.y - 34 * Math.cos(tl) - Math.sin(ang) * 46 };
+    const h = p.r || 34, d = p.r ? p.r + 14 : 46; return { ang, x: p.x - h * Math.sin(tl) + Math.cos(ang) * d, y: p.y - h * Math.cos(tl) - Math.sin(ang) * d };
   }
-  shoot(p, f, deg, pow, key, dual) {
-    const go = () => {
-      const m = this.aimFrom(p, f, deg);
+  shoot(p, f, deg, pow, key, { n = 1, tia = false } = {}) {
+    const go = lech => {
+      const m = this.aimFrom(p, f, deg + lech);
       this.launch = (o, da = 0, ps = 1) => { const a = m.ang + da * Math.PI / 180, v = VMAX * Math.max(.05, pow) * ps; this.ev('fire', { x: r1(m.x), y: r1(m.y), k: o.k });
-        return this.spawn({ dir: Math.cos(m.ang) >= 0 ? 1 : -1, x: m.x, y: m.y, vx: Math.cos(a) * v, vy: -Math.sin(a) * v, ...o }); };
+        return this.spawn({ dan: this.dan, dir: Math.cos(m.ang) >= 0 ? 1 : -1, x: m.x, y: m.y, vx: Math.cos(a) * v, vy: -Math.sin(a) * v, ...o }); };
       fireWeapon(this, key);
     };
-    go(); if (dual) this.after(.85, () => { if (p.alive) go(); });
+    const loat = () => { for (const l of tia ? [0, -6, 6] : [0]) go(l); }; loat(); for (let i = 1; i < n; i++) this.after(i * .75, () => { if (p.alive) loat(); });
     return this.run();
   }
   end(p) { if (p.dead) return; p.dead = true; p.tr.p.push(r1(p.x), r1(p.y)); p.tr.t1 = +(this.t).toFixed(3); }
@@ -43,11 +49,12 @@ export class Sim {
     this.ev('boom', { x: r1(x), y: r1(y), r, k }); this.booms.push([x, y]);
     if (c > 0) this.dig(x, y, c);
     for (const p of this.P) { if (!p.alive) continue;
-      const dx = p.x - x, dy = p.y - 24 - y, d = Math.max(0, Math.hypot(dx, dy) - BODY); if (d > r) continue;
-      const f = 1 - .6 * d / r; if (heal && p.team === this.owner.team) { this.heal(p, heal * f); continue; } this.hurt(p, dmg * f);
-      const s = dx >= 0 ? 1 : -1; p.kvx += s * push * this.nhe * f * (Math.abs(dx) < 3 ? .3 : 1); if (push > 60 || up) p.vy = -(push * .7 + up) * f;
+      const dx = p.x - x, dy = tam(p) + 2 - y, d = Math.max(0, Math.hypot(dx, dy) - than(p)); if (d > r) continue;
+      const f = 1 - .6 * d / r; if (heal && p.team === this.owner.team) { this.heal(p, heal * f * this.hoi); continue; } this.hurt(p, dmg * f);
+      const s = dx >= 0 ? 1 : -1; if (!p.r) p.kvx += s * push * this.nhe * f * (Math.abs(dx) < 3 ? .3 : 1); if (!p.r && (push > 60 || up)) p.vy = -(push * .7 + up) * f;
       if (burn && p.alive) { p.burn = Math.max(p.burn || 0, burn); this.ev('status', { who: p.id, s: 'burn' }); }
-      if (hu && p.alive && !p.shield && p.team !== this.owner.team && !p.hu.includes(hu)) { p.hu.push(hu); this.ev('status', { who: p.id, s: hu }); }
+      if (hu && p.alive && !p.shield && p.team !== this.owner.team && !p.hu.includes(hu) && !(p.mienKhoa && biKhoa([hu]))) { p.hu.push(hu); this.ev('status', { who: p.id, s: hu }); }
+      if (this.bang && p.alive && !p.shield && !p.mien && p.team !== this.owner.team && !p.hu.includes('bang')) { p.hu.push('bang'); this.ev('status', { who: p.id, s: 'bang' }); }
       if (chill && p.alive) { p.chill = true; this.ev('status', { who: p.id, s: 'chill' }); }
     }
   }
@@ -60,13 +67,14 @@ export class Sim {
     if (p.hp <= 0) this.die(p, 'ko');
   }
   die(p, how) { p.alive = false; p.hp = 0; this.ev('die', { who: p.id, how, x: r1(p.x), y: r1(p.y) }); }
-  nearestFoe(x, y) { let b = null, bd = 1e9; for (const p of this.P) if (p.alive && p.team !== this.owner.team) { const d = Math.hypot(p.x - x, p.y - 26 - y); if (d < bd) { bd = d; b = p; } } return b; }
+  nearestFoe(x, y) { let b = null, bd = 1e9; for (const p of this.P) if (p.alive && !p.an && p.team !== this.owner.team) { const d = Math.hypot(p.x - x, tam(p) - y); if (d < bd) { bd = d; b = p; } } return b; }
   steer(p, rate) {
-    const e = this.nearestFoe(p.x, p.y); if (!e) return; const v = Math.hypot(p.vx, p.vy), a = Math.atan2(p.vy, p.vx), b = Math.atan2(e.y - 26 - p.y, e.x - p.x);
+    const e = this.nearestFoe(p.x, p.y); if (!e) return; const v = Math.hypot(p.vx, p.vy), a = Math.atan2(p.vy, p.vx), b = Math.atan2(tam(e) - p.y, e.x - p.x);
     let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const m = rate * DT, n = a + Math.max(-m, Math.min(m, d)); p.vx = Math.cos(n) * v; p.vy = Math.sin(n) * v;
   }
   stepProj(p) {
-    p.age += DT; if (p.step) p.step(this, p); if (p.dead) return;
+    p.age += DT; if (p.giam) p.dmg = p.d0 * Math.max(.5, Math.min(1, 1 - (p.age - .6) * .45)); if (p.step) p.step(this, p); if (p.dead) return;
+    if (p.dan && !p.roll && p.age > .3) { const e = this.nearestFoe(p.x, p.y); if (e && Math.hypot(e.x - p.x, tam(e) - p.y) < 430) { p.grav = .15; p.wind = 0; this.steer(p, 5); } }
     const ox = p.x, oy = p.y;
     p.vx += (p.ax + this.wind.x * WINDK * p.wind) * DT; p.vy += (G * p.grav + this.wind.y * WINDK * p.wind) * DT;
     p.bx += p.vx * DT; p.by += p.vy * DT; let nx = p.bx, ny = p.by;
@@ -80,12 +88,13 @@ export class Sim {
     const n = Math.max(1, Math.ceil(Math.hypot(nx - ox, ny - oy) / 4));
     for (let i = 1; i <= n; i++) {
       const x = p.x = ox + (nx - ox) * i / n, y = p.y = oy + (ny - oy) * i / n;
-      for (const q of this.P) { if (!q.alive || (q.id === this.owner.id && p.age < p.own) || (p.seen && p.seen[q.id]) || Math.hypot(q.x - x, q.y - 26 - y) > BODY + p.rad) continue;
-        if (p.pierce) { (p.seen ||= {})[q.id] = 1; this.boom(q.x, q.y - 24, p); continue; }
+      for (const q of this.P) { if (!q.alive || (q.id === this.owner.id && p.age < p.own) || (p.seen && p.seen[q.id]) || Math.hypot(q.x - x, tam(q) - y) > than(q) + p.rad) continue;
+        if (p.pierce) { (p.seen ||= {})[q.id] = 1; this.boom(q.x, tam(q) + 2, p); continue; }
         return p.onHit ? p.onHit(this, p, q) : this.explode(p); }
       if (!p.ghost && !p.roll && p.age > p.arm && this.T.solid(x, y)) return p.onHit ? p.onHit(this, p, null) : this.explode(p);
     }
-    if (p.x < -350 || p.x > W + 350 || p.y > H + 60 || p.age > p.ttl) return this.end(p);
+    // Đạn chỉ hết khi rơi khỏi đáy, vì gió có thể thổi nó quay lại. Thứ bay thẳng không rơi thì hết khi ra xa hẳn màn hình
+    if (p.y > H + 60 || (p.grav ? p.x < -1600 || p.x > W + 1600 : p.x < -420 || p.x > W + 420 || p.y < -900)) return this.end(p); if (p.age > p.ttl) return p.no ? this.explode(p) : this.end(p);
     if (++p.n % 2 === 0) p.tr.p.push(r1(p.x), r1(p.y));
   }
   bounce(p, k) { // phản xạ theo pháp tuyến mặt đất
@@ -95,7 +104,7 @@ export class Sim {
     let c = 0; while (this.T.solid(p.x, p.y) && c++ < 40) { p.x += gx; p.y += gy; } p.bx = p.x; p.by = p.y;
   }
   stepPlayer(p) {
-    if (!p.alive) return false; const g = this.T.solid(p.x, p.y);
+    if (!p.alive || p.r) return false; const g = this.T.solid(p.x, p.y);
     if (g && Math.abs(p.kvx) < 12 && p.vy >= 0 && !p.lift) { p.kvx = 0; p.vy = 0; if (p.tr) { p.tr.p.push(r1(p.x), p.y); p.tr.t1 = +this.t.toFixed(3); p.tr = null; } return false; }
     p.lift = false; if (!p.tr) { p.tr = { who: p.id, t0: +this.t.toFixed(3), p: [r1(p.x), p.y] }; p.tn = 0; this.tracks.push(p.tr); }
     if (p.kvx) { const nx = p.x + p.kvx * DT; let y = p.y, c = 0; while (this.T.solid(nx, y - 1) && c++ < 7) y--; if (c >= 7) p.kvx = 0; else { p.x = nx; p.y = y; } }

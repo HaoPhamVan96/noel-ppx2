@@ -43,7 +43,29 @@ export class Terrain {
   }
   generate(map, seed) {
     this.m.fill(0); const n = noise1(seed), r = rng(seed ^ 77), bump = (x, c, w) => { const u = (x - c) / w; return u * u < 1 ? (1 - u * u) * (1 - u * u) : 0; };
-    if (map === 'vinh') {
+    if (map === 'dongco') {
+      this.island(1100, 1030, x => 770 + 60 * n(x / 260) - 120 * bump(x, 1100, 280) - 90 * bump(x, 380, 230) - 90 * bump(x, 1820, 230), 420, n);
+      this.island(1100, 130, x => 430 + 10 * n(x / 40), 84, n, 2);
+    } else if (map === 'dua') {
+      this.island(480, 430, x => 760 + 34 * n(x / 180) - 110 * bump(x, 300, 260), 340, n);
+      this.island(1720, 430, x => 760 + 34 * n(x / 180 + 50) - 110 * bump(x, 1900, 260), 340, n, 7);
+      this.island(1100, 130, x => 800 + 12 * n(x / 50) - 50 * bump(x, 1100, 90), 250, n, 3);
+      this.island(800, 86, x => 520 + 8 * n(x / 40), 66, n, 4); this.island(1400, 86, x => 520 + 8 * n(x / 40 + 9), 66, n, 5);
+    } else if (map === 'keo') {
+      this.island(1100, 1020, x => { const u = Math.abs(x - 1100); return 800 + 26 * n(x / 200) - (u < 300 ? 84 : 0) - (u < 205 ? 84 : 0) - (u < 112 ? 84 : 0) - 70 * bump(x, 330, 220) - 70 * bump(x, 1870, 220); }, 400, n);
+      this.island(620, 80, x => 500 + 8 * n(x / 40), 60, n, 4); this.island(1580, 80, x => 500 + 8 * n(x / 40 + 9), 60, n, 5);
+    } else if (map === 'nam') {
+      this.island(1100, 1010, x => 830 + 44 * n(x / 150) - 130 * bump(x, 200, 240) - 130 * bump(x, 2000, 240) - 60 * bump(x, 1100, 160), 380, n);
+      for (const [cx, hw, y] of [[600, 150, 590], [1600, 150, 590], [1100, 180, 470]]) this.island(cx, hw, x => { const u = (x - cx) / hw; return y - 62 * (1 - u * u); }, 58, n, cx);
+    } else if (map === 'lau') {
+      this.island(400, 340, x => 690 + 12 * n(x / 90) + (x < 300 ? -56 : 0) + (x > 560 ? 40 : 0), 380, n);
+      this.island(1800, 340, x => 690 + 12 * n(x / 90 + 40) + (x > 1900 ? -56 : 0) + (x < 1640 ? 40 : 0), 380, n, 9);
+      this.island(1100, 210, x => 610 + 10 * n(x / 60) - 50 * bump(x, 1100, 120), 420, n, 4);
+      for (const [a, b] of [[690, 930], [1270, 1510]]) for (let x = a; x <= b; x++) { const u = (x - (a + b) / 2) / ((b - a) / 2), y = Math.round(640 + 60 * u * u); for (let i = 0; i < 26; i++) this.m[(y + i) * W + x] = 1; }
+    } else if (map === 'lang') {
+      this.island(1100, 1020, x => 790 + 40 * n(x / 190) - 150 * bump(x, 480, 300) - 150 * bump(x, 1720, 300) + 50 * bump(x, 1100, 260), 410, n);
+      this.island(1100, 150, x => 480 + 10 * n(x / 50), 86, n, 6);
+    } else if (map === 'vinh') {
       this.island(390, 330, x => 700 + 60 * n(x / 190) - 150 * bump(x, 250, 170), 340, n);
       this.island(1100, 260, x => 640 + 40 * n(x / 130 + 40) - 190 * bump(x, 1100 + (r() > 2 ? 1 : 0), 150), 420, n, 5);
       this.island(1810, 330, x => 700 + 60 * n(x / 190 + 80) - 150 * bump(x, 1950, 170), 340, n, 11);

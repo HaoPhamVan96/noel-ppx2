@@ -25,7 +25,7 @@ async function moMay(name, cb) { // các tab cùng máy
   const del = k => { if (mine.delete(k)) bc.postMessage({ k, v: null }); }, bye = () => { for (const k of [...mine.keys()]) del(k); }; addEventListener('pagehide', bye);
   return { set(k, p, s) { const v = { p, s }; mine.set(k, v); say({ k, v }); }, del, leave() { bye(); removeEventListener('pagehide', bye); setTimeout(() => bc.close(), 300); } };
 }
-const mo = (n, cb) => (THU ? moMay : moFirebase)('gb-' + n, cb);
+const mo = (n, cb) => (THU ? moMay : moFirebase)('gb2-' + n, cb);
 
 // ---------- phòng ----------
 const VONG = 24, MAX = 4300; // số ô thư xoay vòng, cỡ tối đa mỗi ô
@@ -44,7 +44,7 @@ export class Mang {
   moi(code, u) { this.roi(); return this.ph = { code, u, seq: 0, out: [], q: [], cmd: 0, buf: new Map(), c: new Set(), last: new Map(), ep: 1, room: null, start: null, turn: null, ops: [] }; }
   roi() { const ph = this.ph; if (!ph) return; this.ph = null; if (ph.R && !ph.solo) { ph.R.gone(this.peer); this.day(ph); } ph.R?.destroy(); clearInterval(ph.iv); clearTimeout(ph.han); clearTimeout(ph.tk); ph.net?.leave(); this.khai(); }
   gui(m) { const ph = this.ph; if (!ph) return; if (ph.R) ph.R.on(this.peer, m); else this.lenh(ph, m); }
-  lenh(ph, m) { const q = ph.q, l = q.at(-1); if (l && l[1].t === m.t && (m.t === 'aim' || m.t === 'pos')) q.pop(); q.push([++ph.cmd, m]); while (q.length > 8 || JSON.stringify(q).length > 1700) q.shift();
+  lenh(ph, m) { const q = ph.q, l = q.at(-1); if (l && l[1].t === m.t && (m.t === 'aim' || m.t === 'pos' || m.t === 'do' || m.t === 'cam')) q.pop(); q.push([++ph.cmd, m]); while (q.length > 8 || JSON.stringify(q).length > 1700) q.shift();
     if (!ph.cho) ph.cho = setTimeout(() => { ph.cho = 0; if (this.ph === ph) ph.net.set('c-' + this.peer, JSON.stringify({ n: ph.u.name, q })); }, 50); }
   // ----- phát tin (chủ phòng) -----
   phat(ph, m, to) { if (!to || to === this.peer) { const s = structuredClone(m); queueMicrotask(() => this.ph === ph && this.xuLy(ph, s)); } if (to === this.peer || ph.solo || !ph.c.size) return;

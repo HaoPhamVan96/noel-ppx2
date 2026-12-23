@@ -1,199 +1,75 @@
-// Robot chiến đấu: tự vẽ bằng các tấm giáp. Mỗi robot ghép từ vài mảnh vẽ sẵn (chân, thân, đầu, súng) nên chạy nhẹ.
-const TAU = Math.PI * 2, S = 4, INK = '#0b0d1c';
+// Đồ diện của các bé: skin, mũ, hào quang, vệt đạn
+const TAU = Math.PI * 2, S = 4, INK = '#4a2436';
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const p = hex(a), q = hex(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const sang = (k, t) => mix(k, '#ffffff', t), toi = (k, t) => mix(k, '#06071a', t);
 
 /** a giáp chính, b giáp phụ, c điểm nhấn, f khung, g ánh neon */
 export const SKINS = {
   goc:   { name: 'Nguyên Bản' },
-  neon:  { name: 'Neon Hồng', a: '#e8317f', b: '#3a2a7a', c: '#ffd34a', f: '#1c1a3a', g: '#3df2ff', h: 'mach' },
+  neon:  { name: 'Hồng Cánh Sen', a: '#e8317f', b: '#3a2a7a', c: '#ffd34a', f: '#1c1a3a', g: '#3df2ff', h: 'mach' },
   bong:  { name: 'Bóng Đêm', a: '#2d3144', b: '#171a28', c: '#7b5cff', f: '#0f111c', g: '#6dff5a', h: 'soc' },
   vang:  { name: 'Hoàng Kim', a: '#f3b72e', b: '#7a3b12', c: '#fff1b8', f: '#3a1f10', g: '#ff5a3d', h: 'hoa' },
   noel:  { name: 'Đêm Noel', a: '#d8233a', b: '#f2f5fb', c: '#1f9a5b', f: '#3a1420', g: '#ffe27a', h: 'keo' },
   bang:  { name: 'Pha Lê', a: '#c9efff', b: '#5b9fe0', c: '#ffffff', f: '#26406e', g: '#7df9ff', h: 'manh' },
-  lua:   { name: 'Dung Nham', a: '#4a2a34', b: '#24141f', c: '#ff8a1f', f: '#160c14', g: '#ff4a1a', h: 'nut' },
+  lua:   { name: 'Lửa Hồng', a: '#4a2a34', b: '#24141f', c: '#ff8a1f', f: '#160c14', g: '#ff4a1a', h: 'nut' },
   linh:  { name: 'Rằn Ri', a: '#7d8a5a', b: '#4a4f3a', c: '#ff9b2e', f: '#23261c', g: '#ffd84a', h: 'ran' },
-  hacker:{ name: 'Hacker', a: '#10231c', b: '#0a1512', c: '#29ff8a', f: '#060d0b', g: '#29ff8a', h: 'mach' },
-  tong:  { name: 'Tổ Ong Thép', a: '#ffb81f', b: '#23242e', c: '#ffffff', f: '#15161e', g: '#ffd84a', h: 'luoi' },
+  hacker:{ name: 'Xanh Đen Chấm Bi', a: '#10231c', b: '#0a1512', c: '#29ff8a', f: '#060d0b', g: '#29ff8a', h: 'mach' },
+  tong:  { name: 'Tổ Ong', a: '#ffb81f', b: '#23242e', c: '#ffffff', f: '#15161e', g: '#ffd84a', h: 'luoi' },
   cuc:   { name: 'Cực Quang', a: '#3c5bff', b: '#8a3cff', c: '#3dffc8', f: '#17184a', g: '#5affd0', h: 'soc' },
   kem:   { name: 'Kẹo Ngọt', a: '#ffb3d9', b: '#a8e6ff', c: '#fff2a8', f: '#6a5a9a', g: '#ff7ac4', h: 'sao' },
-  ri:    { name: 'Hoang Phế', a: '#a8623a', b: '#6b6f78', c: '#d8c49a', f: '#33292a', g: '#ff9a3d', h: 'ri' },
+  ri:    { name: 'Nâu Bánh Quy', a: '#a8623a', b: '#6b6f78', c: '#d8c49a', f: '#33292a', g: '#ff9a3d', h: 'ri' },
   dua:   { name: 'Xe Đua', a: '#f5f7fa', b: '#e02b2b', c: '#1b1e28', f: '#23262f', g: '#ff3b3b', h: 'caro' },
   bien:  { name: 'Đáy Biển', a: '#0f6f8f', b: '#0b3558', c: '#ff8a5c', f: '#082238', g: '#4dfff0', h: 'luoi' },
   ma:    { name: 'Bóng Ma', a: '#d9dcf2', b: '#9aa0cc', c: '#6a5cff', f: '#3b3d66', g: '#b48cff', h: 'manh' },
-  mau:   { name: 'Huyết Nguyệt', a: '#8f1026', b: '#1d0f1a', c: '#ffcf5a', f: '#14080f', g: '#ff2e4d', h: 'nut' },
+  mau:   { name: 'Đỏ Rượu', a: '#8f1026', b: '#1d0f1a', c: '#ffcf5a', f: '#14080f', g: '#ff2e4d', h: 'nut' },
   ngan:  { name: 'Ngân Hà', a: '#2a1f6b', b: '#151038', c: '#ff8ae2', f: '#0c0a24', g: '#8ad4ff', h: 'sao' },
-  la:    { name: 'Rừng Neon', a: '#3f9e4a', b: '#1d4a3a', c: '#ffe04a', f: '#12291f', g: '#b8ff3d', h: 'mach' },
-  crom:  { name: 'Crôm Bóng', a: '#cfd6e6', b: '#8b94ad', c: '#ff4fa0', f: '#3d4358', g: '#ff4fa0', h: 'hoa' },
+  la:    { name: 'Lá Non', a: '#3f9e4a', b: '#1d4a3a', c: '#ffe04a', f: '#12291f', g: '#b8ff3d', h: 'mach' },
+  crom:  { name: 'Ngọc Trai', a: '#cfd6e6', b: '#8b94ad', c: '#ff4fa0', f: '#3d4358', g: '#ff4fa0', h: 'hoa' },
 };
-export const MU = { khong: 'Không', noel: 'Nón Noel', la: 'Nón Lá', vuong: 'Vương Miện', halo: 'Vòng Thiên Sứ', meo: 'Tai Mèo', quy: 'Sừng Quỷ', nghe: 'Tai Nghe Neon', cong: 'Mũ Công Trường', ninja: 'Băng Đô', tiec: 'Nón Sinh Nhật', phu: 'Mũ Phù Thuỷ', wifi: 'Cột Sóng' };
+export const MU = { khong: 'Không', noel: 'Nón Noel', la: 'Nón Lá', vuong: 'Vương Miện', halo: 'Vòng Thiên Sứ', meo: 'Tai Mèo', quy: 'Sừng Quỷ', nghe: 'Tai Nghe Neon', cong: 'Mũ Công Trường', ninja: 'Băng Đô', tiec: 'Nón Sinh Nhật', phu: 'Mũ Phù Thuỷ', wifi: 'Bắt Wifi' };
 export const HAO = { khong: 'Không', lua: 'Lửa', set: 'Tia Sét', tuyet: 'Tuyết Bay', sao: 'Bụi Sao', matran: 'Ma Trận', tim: 'Trái Tim', vong: 'Vòng Neon', canh: 'Cánh Ánh Sáng', khoi: 'Khói Tím', cauvong: 'Cầu Vồng' };
 export const VET = { khong: ['Theo Súng'], xanh: ['Xanh Điện', '#3df2ff'], hong: ['Hồng', '#ff4fc0'], luc: ['Lục Độc', '#6dff5a'], vang: ['Vàng', '#ffd84a'], tim: ['Tím', '#9a5cff'], do: ['Đỏ', '#ff3b3b'], trang: ['Trắng', '#ffffff'], cauvong: ['Cầu Vồng', 0] };
+export const TOC = { goc: 'Theo Nhân Vật', nhon: 'Dựng Nhọn', roi: 'Rối Bù', bui: 'Bồng Bềnh', bun: 'Ngắn Gọn', cot: 'Cột Đuôi Ngựa', duoi: 'Hai Đuôi', dai: 'Dài Thướt Tha', bim: 'Thắt Bím', xoan: 'Xoăn Tít' };
+export const NHUOM = { goc: ['Màu Gốc'], den: ['Đen', '#3a3448'], nau: ['Nâu', '#8a5230'], vang: ['Vàng', '#ffcf4a'], bach: ['Bạch Kim', '#e4e8f4'], do: ['Đỏ', '#f0402e'], cam: ['Cam', '#ff9038'], hong: ['Hồng', '#ff8ac4'], tim: ['Tím', '#a87af0'], xanh: ['Xanh Dương', '#3f8ae8'], ngoc: ['Xanh Ngọc', '#37c8c8'], luc: ['Xanh Lá', '#6fc04a'] };
+export const KINH = { khong: 'Không', tron: 'Kính Cận', den: 'Kính Râm', tim: 'Kính Trái Tim', mung: 'Kính Ngôi Sao', ba: 'Kính 3D', phi: 'Kính Phi Công', haitac: 'Bịt Mắt Hải Tặc', khau: 'Khẩu Trang' };
+export const CANH = { khong: 'Không', thien: 'Cánh Thiên Thần', vang: 'Cánh Vàng', den: 'Cánh Quạ', doi: 'Cánh Dơi', rong: 'Cánh Rồng', buom: 'Cánh Bướm', la: 'Cánh Lá', bang: 'Cánh Băng', may: 'Cánh Máy', ga: 'Cánh Gà Con' };
 const pk = o => { const k = Object.keys(o); return k[Math.floor(Math.random() * k.length)]; };
-/** Bộ dạng của robot: [skin, mũ, hào quang, vệt đạn] */
-export const boNgauNhien = () => [pk(SKINS), pk(MU), pk(HAO), pk(VET)];
-export const okLook = l => Array.isArray(l) && l.length === 4 && [SKINS, MU, HAO, VET].every((o, i) => Object.hasOwn(o, l[i]));
+/** Bộ dạng: [skin, mũ, hào quang, vệt đạn, kiểu tóc, màu tóc, kính, cánh] */
+const LOAI = [SKINS, MU, HAO, VET, TOC, NHUOM, KINH, CANH], THUA = [.35, .4, .5, 0, .45, .45, .55, .35], GOC_L = ['goc', 'khong', 'khong', 'khong', 'goc', 'goc', 'khong', 'khong'];
+export const boNgauNhien = () => LOAI.map((o, i) => Math.random() < THUA[i] ? GOC_L[i] : pk(o));
+export const okLook = l => Array.isArray(l) && l.length === 8 && LOAI.every((o, i) => typeof l[i] === 'string' && Object.hasOwn(o, l[i]));
+/** Bộ dạng lưu từ bản cũ chỉ có 4 món, thêm cho đủ */
+export const duLook = l => Array.isArray(l) ? [...l, ...GOC_L.slice(l.length)] : l;
 export const SKIN_IDS = Object.keys(SKINS);
 const GOC = {
-  oc:   { a: '#d98a2b', b: '#4c5a78', c: '#ffe08a', f: '#232a40', g: '#4ff0ff' }, lau: { a: '#e0432c', b: '#3c3350', c: '#ffb52e', f: '#241d33', g: '#ff8a1f' },
-  den:  { a: '#f0f3ff', b: '#5a4bd6', c: '#ffcf3d', f: '#2a2560', g: '#ffe95a' }, cua: { a: '#3f8fae', b: '#25445f', c: '#ff7a3d', f: '#172a3d', g: '#5affd8' },
-  xich: { a: '#27b58b', b: '#eef4f1', c: '#ff4f6d', f: '#17383a', g: '#c4ff4a' }, trau: { a: '#3458c4', b: '#c9d2e8', c: '#ff3b4e', f: '#1a2450', g: '#ff5a6e' },
-  koi:  { a: '#ff7a3a', b: '#f7f1ea', c: '#2fa8e8', f: '#37304a', g: '#4fd8ff' }, sat:  { a: '#3b3f5c', b: '#1c1e30', c: '#ff3b6b', f: '#11131f', g: '#ff4fa0' }, voi: { a: '#8fa3c4', b: '#4d5d80', c: '#f7f0dc', f: '#252e48', g: '#6fd8ff' },
-  ong:  { a: '#ffc21f', b: '#26222e', c: '#ff7a2e', f: '#17141f', g: '#b8ff3d' }, santa: { a: '#d32a3c', b: '#f4f6fb', c: '#ffc93d', f: '#2c1a28', g: '#5affa0' },
-  kem: { a: '#f7b3d6', b: '#8fd8ea', c: '#ffffff', f: '#4a4a86', g: '#9ff6ff' },
+  oc:   { a: '#86cf4c', b: '#fff0bc', c: '#d08a44', f: '#4a2436', g: '#dcff7a' }, lau: { a: '#ff6a52', b: '#ffe4aa', c: '#ffb52e', f: '#4a2436', g: '#ff9a2e' },
+  den:  { a: '#fff4ea', b: '#ffd9e6', c: '#ffcf3d', f: '#4a2436', g: '#ffe95a' }, cua: { a: '#ff8748', b: '#ffe9cc', c: '#ff5444', f: '#4a2436', g: '#5ae0ff' },
+  xich: { a: '#ffa6ca', b: '#fff6fa', c: '#ff5a90', f: '#4a2436', g: '#ff9ad0' }, trau: { a: '#8a98d4', b: '#e4eafa', c: '#ff6262', f: '#4a2436', g: '#ff8a9a' },
+  koi:  { a: '#ff9548', b: '#ffffff', c: '#3ab0ee', f: '#4a2436', g: '#6fdcff' }, sat:  { a: '#5a5282', b: '#ffcedc', c: '#ff4a68', f: '#4a2436', g: '#ff7ac0' }, voi: { a: '#a8c2ea', b: '#ffdce8', c: '#ffc85a', f: '#4a2436', g: '#8ae0ff' },
+  ong:  { a: '#ffcf3a', b: '#6a4434', c: '#ff9a3a', f: '#4a2436', g: '#d8ff5a' }, santa: { a: '#ee3f52', b: '#ffffff', c: '#45b864', f: '#4a2436', g: '#8affa8' },
+  kem: { a: '#4a7ad4', b: '#ffffff', c: '#ffb83a', f: '#4a2436', g: '#a8f0ff' },
 };
 export const mau = (id, skin) => { const s = SKINS[skin]; return s?.a ? { ...s } : { ...GOC[id] }; };
 
-// ---------- bút vẽ giáp ----------
-let C, K; // ngữ cảnh và bảng màu đang dùng
-const duong = pts => { const p = new Path2D(); pts.forEach((q, i) => q.length === 2 ? p[i ? 'lineTo' : 'moveTo'](...q) : p.quadraticCurveTo(...q)); p.closePath(); return p; };
-function hoaTiet(p, x0, y0, x1, y1, k) { const c = C, w = x1 - x0, h = y1 - y0; if (!K.h || w * h < 170) return; c.save(); c.clip(p);
-  if (K.h === 'mach') { c.strokeStyle = K.g; c.globalAlpha = .75; c.lineWidth = .8; for (let i = 0; i < w / 11; i++) { const x = x0 + 5 + i * 11, y = y0 + h * (.25 + (i * 37 % 50) / 100); c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y); c.lineTo(x + 4, y + 4); c.lineTo(x + 4, y1); c.stroke(); c.beginPath(); c.arc(x, y, 1.1, 0, TAU); c.fillStyle = K.g; c.fill(); } }
-  else if (K.h === 'soc') { c.fillStyle = K.c; c.globalAlpha = .6; for (let i = -1; i < 2; i++) { c.beginPath(); const x = x0 + w * .6 + i * 40; c.moveTo(x, y0); c.lineTo(x + 3, y0); c.lineTo(x - h * .5 + 3, y1); c.lineTo(x - h * .5, y1); c.fill(); } }
-  else if (K.h === 'hoa') { c.strokeStyle = toi(k, .45); c.globalAlpha = .6; c.lineWidth = .9; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(x0 + w * (.25 + i * .28), y0 + h * (.35 + i % 2 * .35), 3.4, i, i + 4.6); c.stroke(); } }
-  else if (K.h === 'keo') { c.fillStyle = '#fff'; c.globalAlpha = k === K.a ? .92 : 0; for (let i = 0; i < 1; i++) { c.beginPath(); const x = x0 + w * .72; c.moveTo(x, y0); c.lineTo(x + 5, y0); c.lineTo(x - h * .4 + 5, y1); c.lineTo(x - h * .4, y1); c.fill(); } }
-  else if (K.h === 'manh') { c.globalAlpha = .5; for (let i = 0; i < 5; i++) { c.fillStyle = i % 2 ? '#fff' : K.b; c.beginPath(); const x = x0 + w * (i * .23), y = y0 + h * ((i * 41 % 70) / 100); c.moveTo(x, y); c.lineTo(x + 9, y + 3); c.lineTo(x + 3, y + 11); c.fill(); } }
-  else if (K.h === 'nut') { c.strokeStyle = K.g; c.shadowColor = K.g; c.shadowBlur = 10; c.lineWidth = 1.2; for (let i = 0; i < 1 + w / 22; i++) { const x = x0 + 4 + i * 15; c.beginPath(); c.moveTo(x, y0); c.lineTo(x + 5, y0 + h * .3); c.lineTo(x + 1, y0 + h * .52); c.lineTo(x + 7, y1); c.stroke(); } }
-  else if (K.h === 'luoi') { c.strokeStyle = K.g; c.globalAlpha = .4; c.lineWidth = .7; for (let y = y0, j = 0; y < y1 + 4; y += 5.2, j++) for (let x = x0 + (j % 2) * 3; x < x1 + 3; x += 6) { c.beginPath(); for (let i = 0; i < 7; i++) c.lineTo(x + Math.sin(i * 1.0472) * 3.4, y + Math.cos(i * 1.0472) * 3.4); c.stroke(); } }
-  else if (K.h === 'sao') { for (let i = 0; i < w * h / 42; i++) { const x = x0 + (i * 7919 % 97) / 97 * w, y = y0 + (i * 104729 % 89) / 89 * h, q = .6 + i % 3 * .5; c.fillStyle = i % 4 ? '#fff' : K.c; c.globalAlpha = .9; c.beginPath(); c.moveTo(x, y - q * 2); c.lineTo(x + q * .5, y - q * .5); c.lineTo(x + q * 2, y); c.lineTo(x + q * .5, y + q * .5); c.lineTo(x, y + q * 2); c.lineTo(x - q * .5, y + q * .5); c.lineTo(x - q * 2, y); c.lineTo(x - q * .5, y - q * .5); c.fill(); } }
-  else if (K.h === 'ri') { for (let i = 0; i < w * h / 30; i++) { c.fillStyle = ['#5a2f1c', '#d8935a', '#3a2620'][i % 3]; c.globalAlpha = .45; const x = x0 + (i * 7919 % 97) / 97 * w, y = y0 + (i * 104729 % 89) / 89 * h; c.beginPath(); c.ellipse(x, y, 1 + i % 4, .7 + i % 3, i, 0, TAU); c.fill(); } }
-  else if (K.h === 'caro') { c.globalAlpha = .85; for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { c.fillStyle = (i + j) % 2 ? '#14161f' : '#fff'; c.fillRect(x0 + w * .5 + i * 3, y0 + h * .62 + j * 3, 3, 3); } }
-  else if (K.h === 'ran') { const n = [K.b, '#a9ad78', '#2f3526']; for (let i = 0; i < w * h / 34; i++) { c.fillStyle = n[i % 3]; c.globalAlpha = .75; const a = (i * 7919 % 97) / 97, b = (i * 104729 % 89) / 89; c.fillRect(Math.round((x0 + a * w) / 3) * 3, Math.round((y0 + b * h) / 3) * 3, 3 + i % 2 * 3, 3); } }
-  c.restore(); }
-/** Tấm giáp: nền chuyển màu, cạnh vát sáng tối, viền đậm */
-function P(pts, k, o = {}) {
-  const c = C, p = duong(pts), xs = pts.map(q => q.at(-2)), ys = pts.map(q => q.at(-1)), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), g = c.createLinearGradient(x0, y0, x0 + (x1 - x0) * .55, y1);
-  g.addColorStop(0, sang(k, .34)); g.addColorStop(.38, k); g.addColorStop(1, toi(k, .5)); c.fillStyle = g; c.fill(p); if (!o.tron) hoaTiet(p, x0, y0, x1, y1, k);
-  c.save(); c.clip(p); c.lineJoin = 'miter'; c.translate(.9, 1.3); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.62)'; c.stroke(p); c.translate(-2, -2.7); c.strokeStyle = 'rgba(4,6,24,.5)'; c.lineWidth = 2.4; c.stroke(p);
-  c.translate(1.1, 1.4); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(160,200,255,.13)'; c.beginPath(); c.moveTo(x0 + (x1 - x0) * .2, y0); c.lineTo(x0 + (x1 - x0) * .42, y0); c.lineTo(x0 + (x1 - x0) * .16, y1); c.lineTo(x0 - 4, y1); c.fill(); c.restore();
-  c.lineJoin = 'round'; c.lineWidth = o.lw || 1.7; c.strokeStyle = INK; c.stroke(p);
-}
-const L = (x1, y1, x2, y2, w = .9, k = 'rgba(5,8,28,.7)') => { C.lineWidth = w; C.strokeStyle = k; C.lineCap = 'round'; C.beginPath(); C.moveTo(x1, y1); C.lineTo(x2, y2); C.stroke(); };
-const N = (pts, w = 1.8, k = K.g) => { const c = C; c.save(); c.lineCap = c.lineJoin = 'round'; c.shadowColor = k; c.shadowBlur = 16; c.strokeStyle = k; c.lineWidth = w; const p = new Path2D(); pts.forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](...q)); c.stroke(p); c.stroke(p); c.shadowBlur = 0; c.strokeStyle = sang(k, .75); c.lineWidth = w * .42; c.stroke(p); c.restore(); }; // vạch neon
-const O = (x, y, r, k = K.f, o = {}) => { const c = C, g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); g.addColorStop(0, sang(k, .5)); g.addColorStop(.5, k); g.addColorStop(1, toi(k, .55)); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = g; c.fill(); c.lineWidth = o.lw || 1.6; c.strokeStyle = INK; c.stroke(); }; // khớp tròn
-const G = (x, y, r, k = K.g) => { const c = C; c.save(); c.shadowColor = k; c.shadowBlur = 26; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.45, sang(k, .35)); g.addColorStop(1, k); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.fill(); c.restore(); c.lineWidth = 1.3; c.strokeStyle = INK; c.beginPath(); c.arc(x, y, r + .8, 0, TAU); c.stroke(); }; // lõi sáng
-const D = (...a) => { for (const [x, y] of a) { C.beginPath(); C.arc(x, y, .95, 0, TAU); C.fillStyle = 'rgba(5,8,28,.75)'; C.fill(); C.beginPath(); C.arc(x - .3, y - .35, .4, 0, TAU); C.fillStyle = 'rgba(255,255,255,.7)'; C.fill(); } }; // đinh tán
-const V = (x, y, w, h, n, k = INK) => { for (let i = 0; i < n; i++) { const u = y + i * h / n; C.fillStyle = k; C.fillRect(x, u, w, h / n * .58); C.fillStyle = 'rgba(255,255,255,.25)'; C.fillRect(x, u + h / n * .58, w, .5); } }; // khe tản nhiệt
-const R = (x, y, w, h, k, o) => P([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], k, o), H = (x, y, w, h, v, k, o) => P([[x + v, y], [x + w - v, y], [x + w, y + v], [x + w, y + h - v], [x + w - v, y + h], [x + v, y + h], [x, y + h - v], [x, y + v]], k, o); // hộp vát góc
-const nong = (x0, x1, r, k) => { P([[x0, -r], [x1, -r], [x1, r], [x0, r]], k, { tron: 1 }); };
-
-// ---------- 8 robot ----------
-const chanNguoi = o => () => { const { d = 0, to = 1, k = K.a, k2 = K.b } = o; C.save(); C.scale(to, to); O(0, -1, 5.4); P([[-6, -2], [6, -3], [9, 11], [-3, 13]], k2); O(4, 13, 4.2); P([[-5, 12], [2, 8], [11, 10], [13, 24], [8, 31], [-7, 31], [-9, 22]], k); P([[3, 6], [12, 9], [10, 17], [3, 15]], K.c, { tron: 1 }); L(-3, 20, 8, 20); N([[-3, 24.5], [5, 24.5]], 1.1); P([[-11, 36], [-9, 29], [7, 29], [17, 33], [18, 36]], K.f); C.restore(); };
-const RO = {
-  // Titan: xe xích bọc thép, đại bác vai
-  oc: { hip: 0, gy: -45, cao: 84,
-    chan() { P([[-41, -1], [-45, -9], [-36, -21], [33, -21], [44, -10], [39, -1]], K.f); C.save(); for (let x = -40; x < 42; x += 5) { L(x, -1.5, x + 1, 1, 2.4, INK); } C.restore(); for (const x of [-32, -16, 0, 16, 31]) { O(x, -8.5, 6.6, mix(K.f, '#8893b8', .35)); O(x, -8.5, 2.4, K.c); } P([[-40, -14], [-34, -27], [30, -27], [40, -15], [30, -13], [-31, -13]], K.a); D([-33, -20], [-14, -20], [6, -20], [28, -20]); N([[-24, -16.5], [22, -16.5]], 1.3); },
-    lung() { for (const x of [-34, -25]) { P([[x, -40], [x - 2, -72], [x + 6, -74], [x + 7, -40]], K.f); V(x, -70, 5, 12, 4, K.c); } P([[-37, -34], [-38, -58], [-22, -62], [-18, -30]], K.b); },
-    than() { P([[-24, -25], [-30, -48], [-20, -63], [14, -65], [28, -52], [25, -27]], K.a); P([[-4, -30], [-8, -48], [2, -58], [20, -56], [26, -46], [22, -30]], K.b); L(-20, -46, -9, -44); L(-18, -36, -7, -34); G(10, -43, 6.2); O(10, -43, 0); V(16, -40, 7, 10, 4); N([[-24, -47], [-17, -58], [-6, -59]], 1.4); D([-22, -31], [-13, -30], [22, -53]); },
-    dau() { P([[-2, -62], [-4, -74], [4, -83], [18, -82], [26, -73], [21, -63]], K.a); P([[6, -66], [5, -76], [24, -75], [22, -66]], INK, { tron: 1 }); N([[9, -71], [21, -70.5]], 2.6); P([[-6, -72], [-14, -90], [0, -80]], K.c); L(2, -65, 2, -78); },
-    vai() { P([[-25, -44], [-29, -62], [-14, -73], [5, -67], [8, -52], [-6, -40]], K.b); P([[-22, -58], [-13, -68], [0, -64], [2, -57], [-10, -52]], K.a); N([[-20, -47], [-7, -44.5], [3, -51]], 1.5); D([-15, -62], [-4, -60]); },
-    sung() { R(-14, -10, 22, 20, K.f); nong(4, 34, 8, K.b); P([[8, -11], [26, -11], [30, -6], [6, -6]], K.a); P([[30, -12], [46, -13], [49, -9], [49, 9], [46, 13], [30, 12]], K.a); V(33, -9, 3, 18, 3); C.fillStyle = INK; C.fillRect(46, -7, 4, 14); N([[10, 5], [28, 5]], 1.4); O(-4, 0, 6, K.c); } },
-  // Hoả Long: súng phun lửa, bình nhiên liệu, đầu rồng
-  lau: { hip: 13, hy: -31, gy: -44, cao: 90, chan1: chanNguoi({}), chan2: chanNguoi({}),
-    lung() { for (const [x, r] of [[-27, .12], [-17, -.02]]) { C.save(); C.translate(x, -46); C.rotate(-r); P([[-6, 18], [-7, -20, ...[]], [-4, -27], [4, -27], [7, -20], [6, 18]], K.a); V(-5, -14, 10, 9, 3); R(-7, 3, 14, 4, K.c, { tron: 1 }); N([[0, -23], [0, -18]], 2.2); C.restore(); } P([[-30, -30], [-26, -24], [-10, -24], [-10, -34]], K.f); },
-    than() { P([[-13, -24], [-15, -34], [13, -34], [12, -25], [6, -20], [-8, -20]], K.f); P([[-17, -33], [-22, -52], [-12, -63], [12, -64], [22, -54], [17, -34]], K.a); P([[0, -35], [-3, -50], [8, -59], [21, -53], [16, -36]], K.b); P([[4, -40], [5, -50], [16, -50], [13, -39]], INK, { tron: 1 }); for (let i = 0; i < 3; i++) N([[6.5, -48 + i * 3.4], [13.5, -48 + i * 3.4]], 1.4); D([-13, -40], [-15, -50], [-6, -58]); L(-11, -58, -7, -36); },
-    dau() { P([[-4, -62], [-7, -74], [2, -82], [15, -80], [32, -70], [30, -65], [13, -61]], K.a); P([[13, -66], [31, -67.5], [28, -61], [14, -60]], K.b); for (let i = 0; i < 3; i++) P([[17 + i * 4.4, -66.5], [19 + i * 4.4, -62.6], [20.6 + i * 4.4, -66.8]], '#ffffff', { tron: 1, lw: .8 }); N([[11, -73.5], [18, -71]], 2.8); for (const [x, y, l] of [[-3, -78, 17], [3, -81, 13]]) P([[x, y], [x - l, y - l * .72], [x + 7, y - 2]], K.c); },
-    vai() { P([[-23, -44], [-25, -58], [-12, -68], [2, -62], [4, -50], [-8, -40]], K.a); P([[-25, -58], [-34, -70], [-16, -66]], K.c); N([[-19, -48], [-8, -45], [0, -51]], 1.4); },
-    sung() { P([[-12, -5], [6, -7], [6, 7], [-10, 8]], K.f); P([[2, -9], [28, -9], [34, -5], [34, 6], [2, 9]], K.b); C.save(); C.translate(14, 12); R(-9, -4, 18, 9, K.c); C.restore(); P([[31, -7], [47, -12], [50, -8], [50, 8], [47, 12], [31, 7]], K.a); C.fillStyle = INK; C.beginPath(); C.ellipse(49, 0, 2.4, 8, 0, 0, TAU); C.fill(); N([[7, -3.4], [26, -3.4]], 1.6); D([5, 5], [28, 4]); } },
-  // Lôi Thần: bay, vòng sét sau lưng, váy giáp
-  den: { hip: 0, bay: 1, gy: -45, cao: 92,
-    lung() { C.save(); C.translate(-8, -58); C.lineWidth = 6.5; C.strokeStyle = INK; C.beginPath(); C.arc(0, 0, 29, 0, TAU); C.stroke(); C.lineWidth = 4; C.strokeStyle = K.b; C.stroke(); C.lineWidth = 1.2; C.strokeStyle = sang(K.b, .6); C.beginPath(); C.arc(0, 0, 30.4, 2.4, 5.2); C.stroke(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .2; C.save(); C.rotate(a); P([[24, -4], [35, -5.5], [39, 0], [35, 5.5], [24, 4]], K.c); G(31, 0, 1.9); C.restore(); } C.restore(); },
-    than() { P([[-15, -31], [-26, -10], [-13, -6], [-4, -28]], K.b); P([[13, -31], [24, -11], [13, -6], [4, -28]], K.b); P([[-10, -32], [-9, -8], [0, 0], [9, -8], [10, -32]], K.a); N([[0, -28], [0, -7]], 1.6); P([[-16, -31], [-21, -50], [-11, -62], [11, -62], [20, -50], [15, -31]], K.a); P([[-7, -34], [-8, -48], [4, -57], [15, -49], [11, -34]], K.b); P([[3, -40], [-2, -46], [3, -53], [9, -46]], K.c); G(3.4, -46.5, 3.2); D([-13, -37], [-15, -49], [14, -36]); L(-16, -40, -8, -40); },
-    dau() { P([[-7, -61], [-9, -73], [0, -83], [12, -82], [18, -73], [14, -62]], K.a); P([[1, -65], [0, -76], [17, -75], [14, -65]], INK, { tron: 1 }); N([[4, -72], [9, -70]], 2.4); N([[12, -70], [15.5, -71.6]], 2.2); P([[2, -80], [8, -101], [13, -81]], K.c); P([[-7, -72], [-17, -80], [-5, -79]], K.b); },
-    vai() { P([[-23, -42], [-30, -56], [-15, -67], [2, -60], [3, -49], [-8, -39]], K.b); P([[-30, -56], [-39, -52], [-25, -45]], K.c); N([[-21, -54], [-13, -61], [-3, -57]], 1.6); },
-    sung() { P([[-10, -5], [8, -7], [8, 7], [-8, 7]], K.f); R(4, -4, 32, 8, K.b); for (const s of [-1, 1]) P([[12, s * 5], [30, s * 7], [50, s * 12], [49, s * 6], [32, s * 3.4], [14, s * 2.6]], K.a); G(38, 0, 4); for (const x of [14, 21, 28]) N([[x, -3.4], [x, 3.4]], 1.4); } },
-  // Cua Thép: bốn chân, càng lớn
-  cua: { hip: 0, nhen: 1, gy: -36, cao: 74,
-    chanN() { O(0, 0, 5.6); P([[-5, -3], [4, -7], [19, -19], [24, -14], [8, 6], [-1, 6]], K.b); O(20, -15, 5); P([[15, -16], [25, -19], [31, -3], [30, 19], [25, 19], [21, 2]], K.a); N([[24, -11], [27, 3]], 1.3); P([[25, 17], [30.5, 17], [29, 26], [26, 26]], K.f); },
-    lung() { C.save(); C.translate(-30, -46); C.rotate(-.5); P([[-7, 12], [-12, -4], [-8, -22], [4, -27], [0, -12], [4, -8], [12, -20], [15, -8], [8, 10]], K.c); L(-4, 6, -3, -10); C.restore(); },
-    than() { P([[-37, -20], [-42, -36], [-24, -52], [14, -54], [36, -40], [36, -24], [18, -12], [-24, -12]], K.a); P([[-24, -48], [-8, -58], [14, -58], [24, -48], [10, -42], [-14, -42]], K.b); P([[6, -20], [8, -36], [30, -38], [35, -28], [22, -16]], K.f); for (const [x, y, r] of [[15, -28, 4.4], [25, -30, 3.4]]) G(x, y, r); N([[-34, -30], [-14, -28], [-6, -18]], 1.6); V(-28, -24, 12, 8, 3); D([-36, -36], [-18, -38], [0, -38], [-26, -16], [14, -50]); L(-14, -41, -18, -14); },
-    dau() { for (const [x, h] of [[4, 0], [18, 3]]) { P([[x - 2.4, -56], [x - 1.4, -70 + h], [x + 3, -70 + h], [x + 3.4, -54]], K.f); H(x - 5, -80 + h, 14, 11, 3.4, K.a); G(x + 4.6, -74.5 + h, 3.2); } },
-    vai() { O(-3, -37, 9, K.b); O(-3, -37, 3.6, K.c); },
-    sung() { P([[-6, -7], [14, -10], [16, 9], [-6, 8]], K.b); P([[10, -11], [28, -19], [51, -13], [44, -5], [33, -3], [14, -1]], K.c); P([[10, 11], [27, 17], [48, 12], [42, 5], [32, 4], [14, 3]], K.a); G(27, .8, 3.8); N([[18, -11], [38, -11.5]], 1.5); D([14, -6], [16, 8]); } },
-  // Phong Tốc: chân ngược, bệ tên lửa
-  xich: { hip: 8, hy: -36, gy: -47, cao: 88, chan1: () => chanGa(), chan2: () => chanGa(),
-    lung() { P([[-20, -40], [-42, -58], [-46, -70], [-22, -56]], K.b); P([[-18, -46], [-38, -78], [-28, -78], [-10, -56]], K.a); N([[-40, -62], [-24, -50]], 1.6); H(-28, -46, 14, 17, 4, K.f); V(-26, -43, 9, 9, 3, K.g); },
-    than() { P([[-10, -30], [-13, -38], [12, -38], [9, -30], [2, -27]], K.f); P([[-14, -37], [-20, -51], [-7, -64], [13, -62], [26, -49], [16, -37]], K.a); P([[4, -39], [2, -52], [13, -58], [25, -49], [16, -39]], K.b); N([[-15, -50], [-6, -59], [6, -59]], 1.6); G(10, -47, 3.6); D([-10, -42], [-13, -50]); L(-6, -40, -8, -56); },
-    dau() { P([[-2, -62], [-9, -73], [2, -81], [17, -78], [29, -68], [16, -62]], K.b); P([[5, -77], [18, -76], [28, -68.6], [14, -68]], INK, { tron: 1 }); N([[10, -73.4], [22, -70.6]], 2.4); P([[-3, -76], [-24, -88], [4, -81]], K.c); P([[-4, -70], [-18, -75], [-3, -74]], K.a); },
-    vai() { P([[-21, -46], [-22, -57], [-10, -65], [2, -59], [2, -50], [-9, -43]], K.a); N([[-17, -52], [-8, -48], [-1, -53]], 1.4); },
-    sung() { H(-8, -13, 38, 24, 5, K.b); P([[-8, -8], [-8, -13], [22, -13], [30, -8]], K.c); for (const [y, r] of [[-5, 4.4], [5, 4.4]]) { nong(26, 46, r + .6, K.f); P([[40, y - 3.6], [46, y - 3], [51, y], [46, y + 3], [40, y + 3.6]], K.c); } N([[-4, 2], [18, 2]], 1.5); D([-4, 7], [22, 7], [22, -4]); } },
-  // Ngưu Vương: sừng lớn, nắm đấm khổng lồ
-  trau: { hip: 14, hy: -30, gy: -46, cao: 94, chan1: chanNguoi({ to: .98, get k() { return K.a; } }), chan2: chanNguoi({ to: .98 }),
-    lung() { P([[-20, -34], [-36, -42], [-38, -62], [-16, -68]], K.f); for (const y of [-58, -47]) { P([[-32, y - 5], [-48, y - 2], [-48, y + 6], [-32, y + 5]], K.b); N([[-48, y], [-48, y + 4]], 2.4); } },
-    than() { P([[-14, -22], [-17, -33], [15, -33], [13, -22], [0, -17]], K.f); P([[-20, -31], [-29, -53], [-14, -67], [16, -67], [29, -53], [20, -32]], K.a); P([[-4, -33], [-9, -50], [2, -60], [20, -58], [27, -50], [19, -34]], K.b); P([[2, -38], [0, -49], [8, -55], [19, -51], [15, -38]], K.c); G(9.5, -46, 4); D([-22, -48], [-17, -36], [-14, -60], [20, -62]); L(-20, -42, -8, -42); N([[-23, -54], [-14, -62], [2, -63]], 1.5); },
-    dau() { P([[-3, -64], [-7, -76], [3, -85], [18, -84], [29, -72], [27, -63], [12, -60]], K.a); P([[13, -70], [30, -70], [30, -62], [22, -58], [12, -60]], K.b); D([22, -65], [27, -65]); N([[10, -76.5], [19, -73.5]], 2.8); P([[-2, -80], [-19, -85], [-23, -102], [-9, -93], [5, -84]], K.c); P([[15, -83], [27, -92], [25, -108], [37, -94], [26, -79]], K.c); },
-    vai() { P([[-27, -44], [-33, -61], [-17, -75], [3, -68], [6, -53], [-9, -40]], K.a); P([[-27, -61], [-17, -70], [-1, -65], [0, -59], [-14, -55]], K.b); N([[-23, -48], [-9, -45], [2, -52]], 1.6); P([[-31, -64], [-42, -70], [-26, -71]], K.c); },
-    sung() { P([[-12, -8], [12, -9], [12, 9], [-10, 9]], K.f); P([[4, -11], [22, -12], [22, 12], [4, 11]], K.b); H(18, -17, 33, 34, 6, K.a); for (const y of [-11, -3, 5]) { P([[42, y], [53, y + .6], [54, y + 6], [42, y + 6.6]], K.b); } G(29, 0, 5.4); N([[21, -12], [37, -12]], 1.6); D([22, 12], [38, 12]); } },
-  // Hải Long: tàu ngầm hai chân, buồng kính tròn
-  koi: { hip: 13, hy: -28, gy: -36, cao: 84, chan1: chanNguoi({ to: .9 }), chan2: chanNguoi({ to: .9 }),
-    lung() { P([[-24, -44], [-48, -66], [-42, -46], [-50, -32], [-24, -34]], K.a); L(-44, -58, -28, -42); L(-44, -38, -28, -39); N([[-45, -61], [-39, -47], [-46, -36]], 1.4); P([[-14, -66], [-22, -88], [6, -74], [8, -66]], K.a); L(-17, -82, -4, -68); },
-    than() { P([[-26, -30], [-34, -46], [-24, -64], [4, -71], [28, -60], [35, -44], [26, -28], [6, -22], [-14, -22]], K.b); P([[-34, -46], [-24, -64], [4, -71], [2, -58], [-12, -50], [-18, -40]], K.a); P([[-14, -22], [-26, -30], [-20, -34], [20, -33], [26, -28], [6, -22]], K.a); C.save(); const g = C.createRadialGradient(12, -56, 1, 16, -47, 17); g.addColorStop(0, '#ffffff'); g.addColorStop(.25, sang(K.g, .4)); g.addColorStop(.7, mix(K.g, '#16305e', .45)); g.addColorStop(1, '#0d1c40'); C.fillStyle = g; C.beginPath(); C.ellipse(16, -48, 15, 13, .15, 0, TAU); C.fill(); C.lineWidth = 3.4; C.strokeStyle = INK; C.stroke(); C.lineWidth = 1.6; C.strokeStyle = K.c; C.stroke(); C.strokeStyle = '#fff'; C.globalAlpha = .8; C.lineWidth = 2; C.beginPath(); C.arc(15, -48, 10, 3.5, 4.5); C.stroke(); C.restore(); D([-24, -52], [-14, -61], [-2, -66], [-14, -28], [16, -28]); N([[-26, -40], [-12, -38], [-2, -30]], 1.5); },
-    dau() { N([[12, -49], [16, -47]], 3); N([[21, -47.5], [25, -49]], 2.6); },
-    vai() { O(-6, -37, 9.5, K.a); O(-6, -37, 5, K.f); G(-6, -37, 2.4); },
-    sung() { P([[-8, -6], [14, -8], [14, 8], [-6, 7]], K.f); P([[8, -10], [32, -10], [36, -6], [36, 6], [32, 10], [8, 10]], K.a); P([[33, -7], [48, -13], [50, 0], [48, 13], [33, 7]], K.c); C.fillStyle = INK; C.beginPath(); C.ellipse(48.5, 0, 2.4, 9, 0, 0, TAU); C.fill(); for (const x of [14, 20, 26]) N([[x, -6], [x, 6]], 1.4); } },
-  // Tuyết Sương: thon, cánh pha lê
-  kem: { hip: 9, hy: -34, gy: -47, cao: 92, chan1: chanNguoi({ to: 1.07 }), chan2: chanNguoi({ to: 1.07 }),
-    lung() { for (const [a, l] of [[-2.55, 50], [-2.95, 46], [-3.4, 36]]) { C.save(); C.translate(-10, -52); C.rotate(a); C.globalAlpha = .93; P([[4, -4], [l * .55, -8], [l, 0], [l * .5, 6], [4, 4]], K.b); N([[8, 0], [l - 8, -.5]], 1.3); C.restore(); } H(-20, -60, 12, 20, 4, K.f); },
-    than() { P([[-9, -28], [-11, -37], [10, -37], [9, -28], [0, -23]], K.f); P([[-15, -31], [-17, -38], [-3, -36], [-5, -26]], K.b); P([[14, -31], [15, -38], [3, -36], [5, -26]], K.b); P([[-12, -38], [-18, -53], [-8, -64], [12, -64], [19, -53], [12, -38]], K.a); P([[-1, -40], [-4, -52], [5, -60], [17, -53], [11, -40]], K.c); P([[1, -48], [5, -54], [11, -49], [6, -43]], K.b); G(6, -48.6, 2.8); D([-9, -43], [-12, -52]); N([[-13, -52], [-6, -60], [6, -61]], 1.4); },
-    dau() { P([[-6, -62], [-8, -74], [2, -83], [14, -80], [19, -71], [13, -62]], K.a); P([[2, -66], [2, -75], [18, -74], [15, -66]], INK, { tron: 1 }); N([[5, -71], [15, -70.4]], 2.4); P([[-4, -78], [-20, -84], [-24, -66], [-15, -74], [-6, -71]], K.b); P([[3, -81], [11, -98], [11, -80]], K.b); },
-    vai() { P([[-20, -46], [-23, -57], [-11, -67], [3, -60], [3, -50], [-8, -43]], K.b); P([[-11, -67], [-18, -80], [-3, -65]], K.a); N([[-17, -52], [-8, -48], [0, -53]], 1.4); },
-    sung() { P([[-10, -5], [6, -6], [6, 6], [-8, 7]], K.f); P([[2, -7], [24, -8], [30, -3], [50, -1.6], [50, 1.6], [30, 3], [22, 8], [2, 7]], K.a); for (const [x, s] of [[20, 1], [27, .8], [34, .6]]) { P([[x, -4 * s - 1], [x + 5, -14 * s - 1], [x + 7, -4 * s]], K.b); P([[x, 4 * s + 1], [x + 5, 14 * s + 1], [x + 7, 4 * s]], K.b); } N([[6, 0], [44, 0]], 1.7); } },
-  // Ảnh Sát: ninja, phi tiêu lớn sau lưng
-  sat: { hip: 9, hy: -34, gy: -46, cao: 88, chan1: chanNguoi({ to: 1.07 }), chan2: chanNguoi({ to: 1.07 }),
-    lung() { C.save(); C.translate(-17, -56); C.rotate(.35); for (let i = 0; i < 4; i++) { C.rotate(Math.PI / 2); P([[3, -4], [13, -9], [33, -3], [15, 3], [4, 5]], K.b); N([[14, -5], [28, -3]], 1.2); } O(0, 0, 6, K.c); C.restore(); },
-    than() { P([[-10, -27], [-12, -37], [11, -37], [10, -27], [0, -22]], K.f); P([[-13, -36], [-19, -52], [-9, -63], [12, -63], [20, -52], [13, -36]], K.a); P([[0, -37], [-14, -50], [-4, -61], [4, -52], [12, -61], [18, -52], [12, -37]], K.b); N([[-10, -60], [4, -44], [14, -59]], 1.7, K.c); R(-13, -39, 26, 4, K.c, { tron: 1 }); D([-13, -48], [15, -48]); },
-    dau() { P([[-6, -61], [-10, -73], [-2, -84], [12, -84], [21, -73], [15, -62]], K.a); P([[-1, -74], [20, -77], [21, -70], [1, -68]], INK, { tron: 1 }); N([[8, -73], [17, -73.4]], 2.4); P([[1, -67], [18, -69], [13, -61], [2, -61]], K.b); P([[1, -80], [15, -80], [20, -86], [10, -84], [8, -92], [5, -84], [-4, -86]], K.c); },
-    vai() { P([[-20, -45], [-26, -55], [-12, -66], [4, -59], [2, -49], [-9, -42]], K.b); P([[-26, -55], [-36, -58], [-24, -62], [-12, -66]], K.a); N([[-18, -52], [-8, -48], [0, -53]], 1.5); },
-    sung() { P([[-10, -5], [8, -6], [8, 6], [-8, 6]], K.f); P([[2, -7], [26, -7], [30, -3], [30, 5], [4, 7]], K.a); P([[14, -8], [50, -4], [32, 0], [16, -1]], K.c); P([[14, 7], [46, 5], [30, 1], [16, 2]], '#dfe6f5'); N([[5, 3], [22, 3]], 1.4); O(-2, 0, 5, K.b); } },
-  // Ma Mút: bốn chân, vòi là nòng pháo
-  voi: { hip: 0, nhen: 2, gy: -42, cao: 88,
-    chanN() { O(0, 0, 6); P([[-8, -4], [9, -4], [10, 14], [-8, 14]], K.a); R(-9, 12, 20, 6, K.c, { tron: 1 }); P([[-8, 18], [10, 18], [13, 28], [-10, 28]], K.f); for (const x of [-6, 0, 6]) { C.fillStyle = K.c; C.fillRect(x, 24, 4, 4); } },
-    lung() { P([[-40, -40], [-50, -30], [-48, -16], [-42, -28]], K.f); },
-    than() { P([[-38, -20], [-44, -44], [-28, -66], [2, -72], [22, -62], [26, -34], [14, -18]], K.a); P([[-30, -40], [-26, -62], [-6, -67], [2, -56], [0, -34], [-18, -28]], K.b); for (const x of [-22, -12]) { P([[x, -66], [x + 1, -82], [x + 8, -82], [x + 9, -68]], K.f); G(x + 4.6, -80, 2.2); } N([[-38, -36], [-28, -24], [6, -24]], 1.7); D([-36, -46], [-24, -58], [-6, -62], [-8, -22], [-28, -24]); V(-20, -52, 13, 12, 4); },
-    dau() { P([[4, -40], [2, -66], [12, -80], [30, -80], [40, -66], [38, -46], [24, -36]], K.a); P([[8, -62], [2, -78], [-14, -80], [-18, -62], [-8, -46], [6, -48]], K.b); L(-12, -72, -2, -56); N([[-12, -64], [-4, -54]], 1.4); N([[26, -66], [35, -64]], 3); P([[16, -80], [22, -88], [30, -80]], K.c); },
-    vai() { P([[22, -40], [34, -36], [50, -44], [54, -56], [42, -48], [28, -50]], K.c); L(30, -42, 44, -47, .8); },
-    sung() { P([[-6, -10], [10, -11], [12, 10], [-4, 10]], K.f); for (let i = 0; i < 5; i++) { const w = 9.5 - i * .8; P([[8 + i * 7, -w], [16 + i * 7, -w + .4], [16 + i * 7, w - .4], [8 + i * 7, w]], i % 2 ? K.b : K.a, { tron: 1 }); } P([[41, -7], [49, -10], [51, 0], [49, 10], [41, 7]], K.c); C.fillStyle = INK; C.beginPath(); C.ellipse(49, 0, 2.2, 7, 0, 0, TAU); C.fill(); } },
-  // Ong Chúa: bay, bụng sọc, kim độc
-  ong: { hip: 0, bay: 1, gy: -42, cao: 90,
-    than() { P([[-10, -40], [-24, -38], [-34, -24], [-32, -10], [-22, -2], [-10, -8], [2, -26]], K.a); for (const q of [[[-27, -34], [-20, -38], [-6, -18], [-10, -10]], [[-34, -24], [-29, -31], [-15, -8], [-20, -3]]]) P(q, K.b, { tron: 1 }); P([[-27, -5], [-20, -3], [-31, 9]], K.c); P([[-14, -34], [-20, -50], [-8, -63], [12, -63], [21, -50], [12, -32], [-2, -28]], K.b); P([[-2, -36], [-7, -50], [4, -59], [18, -51], [11, -36]], K.a); G(6, -47, 4.6); N([[-14, -48], [-7, -58]], 1.5); for (const x of [-4, 8]) { P([[x, -30], [x + 4, -31], [x + 9, -18], [x + 5, -8], [x + 3, -18]], K.f); } },
-    dau() { P([[-5, -61], [-9, -73], [1, -84], [15, -82], [23, -71], [15, -61]], K.a); C.save(); C.beginPath(); C.ellipse(12, -72, 9, 7, .3, 0, TAU); const g = C.createRadialGradient(10, -75, 1, 12, -72, 9); g.addColorStop(0, '#fff'); g.addColorStop(.35, K.g); g.addColorStop(1, toi(K.g, .6)); C.fillStyle = g; C.shadowColor = K.g; C.shadowBlur = 16; C.fill(); C.shadowBlur = 0; C.lineWidth = 1.7; C.strokeStyle = INK; C.stroke(); C.restore(); for (const [x, l] of [[2, -7], [8, 5]]) { L(x, -82, x + l, -96, 2.6, INK); L(x, -82, x + l, -96, 1.2, K.c); G(x + l, -97, 2.2); } P([[-4, -70], [-12, -74], [-6, -78]], K.b); },
-    vai() { P([[-20, -44], [-24, -55], [-12, -65], [2, -59], [2, -49], [-9, -41]], K.a); P([[-17, -53], [-10, -60], [-2, -56], [-8, -50]], K.b); },
-    sung() { P([[-10, -5], [8, -7], [8, 7], [-8, 6]], K.f); P([[2, -8], [22, -10], [32, -5], [32, 5], [22, 10], [2, 8]], K.a); for (const x of [9, 18]) P([[x, -10], [x + 5, -10], [x + 5, 10], [x, 10]], K.b, { tron: 1 }); P([[30, -5], [52, 0], [30, 5]], K.c); N([[34, 0], [47, 0]], 1.4); } },
-  // Santa-X: robot ông già Noel, bao quà
-  santa: { hip: 14, hy: -30, gy: -45, cao: 92, chan1: chanNguoi({ to: .97 }), chan2: chanNguoi({ to: .97 }),
-    lung() { P([[-14, -34], [-34, -28], [-48, -42], [-46, -62], [-30, -72], [-16, -64]], mix(K.a, '#5a3a20', .35)); P([[-30, -72], [-38, -80], [-26, -82], [-22, -72]], mix(K.a, '#5a3a20', .2)); R(-33, -75, 13, 4, K.c, { tron: 1 }); for (const [x, y, k] of [[-40, -86, '#35c56e'], [-28, -92, '#3d8fff']]) { H(x, y, 11, 10, 1, k, { tron: 1 }); R(x + 4, y, 3, 10, K.c, { tron: 1, lw: .8 }); } L(-40, -50, -24, -40); },
-    than() { P([[-14, -22], [-17, -32], [16, -32], [14, -22], [0, -17]], K.f); P([[-19, -30], [-28, -50], [-15, -65], [16, -65], [29, -50], [20, -31]], K.a); P([[1, -32], [-2, -62], [11, -62], [12, -32]], K.b); P([[-22, -40], [-24, -46], [27, -46], [24, -39]], INK, { tron: 1 }); H(0, -48.5, 13, 11, 2, K.c, { tron: 1 }); G(6.5, -43, 2.8); D([-20, -52], [-14, -36], [20, -54]); N([[-22, -53], [-13, -61]], 1.5); },
-    dau() { P([[-5, -62], [-9, -74], [0, -85], [16, -84], [23, -74], [18, -62]], K.a); P([[0, -74], [22, -76], [22, -69], [2, -68]], INK, { tron: 1 }); N([[8, -72], [18, -72.6]], 2.6); P([[0, -68], [23, -69], [25, -60], [18, -52], [10, -55], [4, -51], [-3, -58]], K.b); L(8, -66, 9, -56); L(16, -66, 16, -56); P([[-10, -78], [-8, -84], [22, -85], [23, -79]], K.b); },
-    vai() { P([[-25, -44], [-31, -59], [-16, -71], [3, -65], [5, -52], [-9, -40]], K.a); P([[-27, -47], [-9, -41], [6, -50], [5, -56], [-9, -47], [-28, -54]], K.b); D([-16, -62], [-4, -60]); },
-    sung() { P([[-11, -7], [10, -8], [10, 8], [-9, 8]], K.f); P([[4, -9], [44, -9], [44, 9], [4, 9]], K.b); for (let i = 0; i < 4; i++) P([[8 + i * 9, -9], [13 + i * 9, -9], [9 + i * 9, 9], [4 + i * 9, 9]], K.a, { tron: 1, lw: .8 }); P([[41, -12], [50, -12], [50, 12], [41, 12]], K.c); C.fillStyle = INK; C.fillRect(48, -8, 3, 16); G(1, 0, 3.4); } },
-};
-function chanGa() { O(0, 0, 6); P([[-6, -3], [6, -4], [3, 12], [-14, 18], [-17, 11]], K.a); O(-13, 14, 4.4); P([[-17, 13], [-9, 10], [7, 29], [2, 34], [-4, 32]], K.b); N([[-11, 16], [0, 28]], 1.3); P([[-6, 36], [-4, 30], [8, 29], [20, 34], [20, 36]], K.f); P([[4, 30], [15, 31], [20, 35], [8, 35]], K.c, { tron: 1 }); }
-
-// ---------- ghép mảnh ----------
-const kho = new Map();
-function manh(id, skin, part, x0, y0, w, h) { const k = id + '|' + skin + '|' + part; let v = kho.get(k); if (v) { kho.delete(k); kho.set(k, v); return v; }
-  const cv = document.createElement('canvas'); cv.width = w * S; cv.height = h * S; const c = cv.getContext('2d'); c.scale(S, S); c.translate(-x0, -y0); const a = C, b = K; C = c; K = mau(id, skin); RO[id][part](); C = a; K = b; v = { cv, x0, y0, w, h }; kho.set(k, v); if (kho.size > 520) kho.delete(kho.keys().next().value); return v; }
-const THAN = [-64, -114, 128, 122], CHAN = [-34, -26, 72, 70], SUNG = [-20, -24, 80, 48];
-const dan = (c, m) => c.drawImage(m.cv, m.x0, m.y0, m.w, m.h);
+// ---------- mũ và hào quang ----------
 const quang = {}; const hao = k => { if (quang[k]) return quang[k]; const v = document.createElement('canvas'); v.width = v.height = 64; const c = v.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#ffffff'); g.addColorStop(.25, k); g.addColorStop(1, k + '00'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return quang[k] = v; };
-const hat = (c, x, y, s, k, a = 1) => { const g = c.globalAlpha; c.globalAlpha = g * a; c.globalCompositeOperation = 'lighter'; c.drawImage(hao(k), x - s / 2, y - s / 2, s, s); c.globalCompositeOperation = 'source-over'; c.globalAlpha = g; };
-function lua(c, x, y, r, l, k) { c.save(); c.translate(x, y); c.rotate(r); c.globalCompositeOperation = 'lighter'; for (const [w, h, q, a] of [[7, 1, k, .55], [4.4, .72, sang(k, .4), .8], [2, .45, '#ffffff', .9]]) { c.globalAlpha = a; c.fillStyle = q; c.beginPath(); c.moveTo(-w, 0); c.quadraticCurveTo(-w * .8, l * h * .5, 0, l * h); c.quadraticCurveTo(w * .8, l * h * .5, w, 0); c.fill(); } c.restore(); }
+export const hat = (c, x, y, s, k, a = 1) => { const g = c.globalAlpha; c.globalAlpha = g * a; c.globalCompositeOperation = 'lighter'; c.drawImage(hao(k), x - s / 2, y - s / 2, s, s); c.globalCompositeOperation = 'source-over'; c.globalAlpha = g; };
 const lap = (c, f, w = 2) => { if (f) { c.fillStyle = f; c.fill(); } c.lineWidth = w; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(); };
-const VE_MU = { // gốc: giữa đỉnh đầu
+export const VE_MU = { // gốc: giữa đỉnh đầu
   noel(c) { const g = c.createLinearGradient(0, -22, 0, 0); g.addColorStop(0, '#ff5a5a'); g.addColorStop(1, '#b3142b'); c.beginPath(); c.moveTo(-13, 0); c.quadraticCurveTo(-10, -23, 3, -22); c.quadraticCurveTo(-12, -28, -23, -9); c.lineTo(-19, -7); c.quadraticCurveTo(-14, -14, -8, -14); c.moveTo(-13, 0); c.quadraticCurveTo(-10, -22, 2, -22); c.quadraticCurveTo(13, -14, 13, 0); c.closePath(); lap(c, g); c.beginPath(); c.roundRect(-15, -4, 31, 8, 4); lap(c, '#fff'); c.beginPath(); c.arc(-22, -7, 5, 0, TAU); lap(c, '#fff'); },
   la(c) { c.beginPath(); c.moveTo(-27, 3); c.lineTo(1, -20); c.lineTo(29, 3); c.quadraticCurveTo(1, 9, -27, 3); const g = c.createLinearGradient(-20, 0, 25, 0); g.addColorStop(0, '#f7e6b0'); g.addColorStop(1, '#b98a3c'); lap(c, g); c.lineWidth = .9; c.strokeStyle = 'rgba(90,60,20,.6)'; for (const x of [-15, -6, 4, 14]) { c.beginPath(); c.moveTo(1, -18); c.lineTo(x * 1.3, 4); c.stroke(); } },
   vuong(c) { c.beginPath(); c.moveTo(-13, 2); c.lineTo(-16, -13); c.lineTo(-7, -6); c.lineTo(0, -18); c.lineTo(8, -6); c.lineTo(17, -13); c.lineTo(14, 2); c.closePath(); const g = c.createLinearGradient(0, -18, 0, 2); g.addColorStop(0, '#fff2a8'); g.addColorStop(1, '#e0951a'); lap(c, g); for (const [x, k] of [[-7, '#ff3b5c'], [0, '#3df2ff'], [8, '#ff3b5c']]) { c.beginPath(); c.arc(x, -2, 2.2, 0, TAU); lap(c, k, 1); } },
-  halo(c, t) { c.save(); c.translate(0, -13 + Math.sin(t * 2.5) * 1.6); c.shadowColor = '#ffe27a'; c.shadowBlur = 14; c.lineWidth = 4; c.strokeStyle = '#ffd84a'; c.beginPath(); c.ellipse(0, 0, 17, 4.6, 0, 0, TAU); c.stroke(); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.stroke(); c.restore(); },
+  halo(c, t) { c.save(); c.translate(0, -13 + Math.sin(t * 2.5) * 1.6); hat(c, 0, 0, 56, '#ffe27a', .5); c.lineWidth = 4; c.strokeStyle = '#ffd84a'; c.beginPath(); c.ellipse(0, 0, 17, 4.6, 0, 0, TAU); c.stroke(); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.stroke(); c.restore(); },
   meo(c) { for (const [x, s] of [[-10, -1], [11, 1]]) { c.beginPath(); c.moveTo(x - 7, 2); c.lineTo(x + s * 3, -16); c.lineTo(x + 7, 2); c.closePath(); lap(c, '#2b2540'); c.beginPath(); c.moveTo(x - 3.4, 0); c.lineTo(x + s * 2.4, -10); c.lineTo(x + 3.4, 0); c.closePath(); c.fillStyle = '#ff7ac4'; c.fill(); } },
   quy(c) { for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 5, 2); c.quadraticCurveTo(s * 10, -10, s * 20, -19); c.quadraticCurveTo(s * 21, -6, s * 14, 3); c.closePath(); const g = c.createLinearGradient(0, -18, 0, 2); g.addColorStop(0, '#ffcf5a'); g.addColorStop(.4, '#e02b4a'); g.addColorStop(1, '#5a0f24'); lap(c, g); } },
-  nghe(c, t) { c.lineWidth = 6; c.strokeStyle = INK; c.beginPath(); c.arc(0, 8, 17, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); c.lineWidth = 3; c.strokeStyle = '#5a5f7a'; c.stroke(); const k = `hsl(${t * 90 % 360} 100% 62%)`; c.beginPath(); c.roundRect(-5, 3, 13, 17, 5); lap(c, '#23263a'); c.save(); c.shadowColor = k; c.shadowBlur = 12; c.lineWidth = 2; c.strokeStyle = k; c.beginPath(); c.arc(1.5, 11.5, 4, 0, TAU); c.stroke(); c.restore(); },
+  nghe(c, t) { c.lineWidth = 6; c.strokeStyle = INK; c.beginPath(); c.arc(0, 8, 17, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); c.lineWidth = 3; c.strokeStyle = '#5a5f7a'; c.stroke(); const k = `hsl(${t * 90 % 360} 100% 62%)`; c.beginPath(); c.roundRect(-5, 3, 13, 17, 5); lap(c, '#23263a'); c.save(); c.lineWidth = 2.4; c.strokeStyle = k; c.beginPath(); c.arc(1.5, 11.5, 4, 0, TAU); c.stroke(); c.restore(); },
   cong(c) { c.beginPath(); c.arc(0, 1, 15, Math.PI, 0); c.closePath(); const g = c.createLinearGradient(-10, -14, 12, 2); g.addColorStop(0, '#fff27a'); g.addColorStop(1, '#e89a12'); lap(c, g); c.beginPath(); c.roundRect(-15, -1, 38, 5, 2.5); lap(c, '#ffc21f'); c.beginPath(); c.roundRect(-3, -17, 7, 17, 3); lap(c, '#ffe04a', 1.4); },
   ninja(c, t) { for (const k of [0, 1]) { c.beginPath(); c.moveTo(-14, 4); c.quadraticCurveTo(-24, 2 + Math.sin(t * 5 + k) * 5, -36, 4 + k * 8 + Math.sin(t * 5 + k + 1) * 7); c.lineTo(-34, 10 + k * 8 + Math.sin(t * 5 + k + 1) * 7); c.quadraticCurveTo(-22, 10, -13, 9); c.closePath(); lap(c, '#c4142f', 1.5); } c.beginPath(); c.moveTo(-15, 2); c.lineTo(18, 0); c.lineTo(18, 7); c.lineTo(-15, 9); c.closePath(); lap(c, '#ff2e4d'); c.beginPath(); c.roundRect(2, 1, 12, 6, 1.5); lap(c, '#dfe6f5', 1.2); },
   tiec(c) { c.beginPath(); c.moveTo(-10, 2); c.lineTo(2, -27); c.lineTo(13, 2); c.closePath(); lap(c, '#7b5cff'); c.save(); c.clip(); for (const [x, y, k] of [[-4, -4, '#ffd84a'], [4, -10, '#ff4fa0'], [6, 0, '#3df2ff'], [0, -17, '#6dff5a']]) { c.fillStyle = k; c.beginPath(); c.arc(x, y, 2.6, 0, TAU); c.fill(); } c.restore(); c.beginPath(); c.arc(2, -28, 4, 0, TAU); lap(c, '#ffd84a'); },
   phu(c) { c.beginPath(); c.ellipse(0, 1, 25, 5, -.05, 0, TAU); lap(c, '#2a1f55'); c.beginPath(); c.moveTo(-13, 0); c.quadraticCurveTo(-7, -18, -14, -32); c.quadraticCurveTo(6, -26, 13, -1); c.closePath(); const g = c.createLinearGradient(0, -30, 0, 0); g.addColorStop(0, '#6a4adf'); g.addColorStop(1, '#2a1f55'); lap(c, g); c.beginPath(); c.moveTo(-13, -6); c.lineTo(12, -7); c.lineTo(13, -1); c.lineTo(-13, 0); c.closePath(); lap(c, '#ff8a2e', 1.4); },
-  wifi(c, t) { c.lineWidth = 4; c.strokeStyle = INK; c.beginPath(); c.moveTo(0, 2); c.lineTo(0, -14); c.stroke(); c.lineWidth = 1.8; c.strokeStyle = '#cfd6e6'; c.stroke(); c.save(); c.translate(0, -15); c.shadowColor = '#3df2ff'; c.shadowBlur = 8; c.strokeStyle = '#3df2ff'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.globalAlpha = (t * 2.2 % 1) * 3 > i ? 1 : .22; c.beginPath(); c.arc(0, 0, 4 + i * 5, -2.3, -.84); c.stroke(); } c.globalAlpha = 1; c.fillStyle = '#ff3b5c'; c.beginPath(); c.arc(0, 0, 2.6, 0, TAU); c.fill(); c.restore(); },
+  wifi(c, t) { c.lineWidth = 4; c.strokeStyle = INK; c.beginPath(); c.moveTo(0, 2); c.lineTo(0, -14); c.stroke(); c.lineWidth = 1.8; c.strokeStyle = '#cfd6e6'; c.stroke(); c.save(); c.translate(0, -15); c.strokeStyle = '#3df2ff'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.globalAlpha = (t * 2.2 % 1) * 3 > i ? 1 : .22; c.beginPath(); c.arc(0, 0, 4 + i * 5, -2.3, -.84); c.stroke(); } c.globalAlpha = 1; c.fillStyle = '#ff3b5c'; c.beginPath(); c.arc(0, 0, 2.6, 0, TAU); c.fill(); c.restore(); },
 };
-function hao2(c, id, t, truoc, h) { // hào quang: phần sau và phần trước robot
+export function hao2(c, id, t, truoc, h) { // hào quang: phần sau và phần trước người
   if (id === 'khong') return; const n = 9;
   if (id === 'canh' && !truoc) { for (const s of [1, .72]) { c.save(); c.translate(-10, -52); c.rotate(-.25 + Math.sin(t * 3) * .1); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { c.save(); c.rotate(-2.1 - i * .27); c.globalAlpha *= .55; const g = c.createLinearGradient(0, 0, 66 * s, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(.4, '#7de8ff'); g.addColorStop(1, '#7a5cff00'); c.fillStyle = g; c.beginPath(); c.moveTo(0, -2); c.quadraticCurveTo(34 * s, -9, (70 - i * 5) * s, 0); c.quadraticCurveTo(34 * s, 5, 0, 2); c.fill(); c.restore(); } c.restore(); } return; }
   if (id === 'vong') { c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) { const y = -18 - i * 34 + Math.sin(t * 2 + i * 2) * 9; c.lineWidth = 3; c.strokeStyle = i ? '#ff4fc0' : '#3df2ff'; for (const [w, a] of [[6, .3], [2.4, 1]]) { c.lineWidth = w; c.globalAlpha = a; c.beginPath(); c.ellipse(0, y, 46, 11, 0, truoc ? 0 : Math.PI, truoc ? Math.PI : TAU); c.stroke(); } } c.restore(); return; }
@@ -204,36 +80,3 @@ function hao2(c, id, t, truoc, h) { // hào quang: phần sau và phần trướ
     else if (id === 'matran') { c.save(); c.globalAlpha *= e; c.fillStyle = q < .12 ? '#fff' : '#3dff8a'; c.font = '700 9px monospace'; c.fillText(String.fromCharCode(0x30a0 + ((i * 13 + Math.floor(t * 9)) % 80)), -42 + i * 10, -h * (1 - q)); c.restore(); }
     else if (id === 'set' && (t * 7 + i * 1.7) % 3 < .5) { c.save(); c.globalCompositeOperation = 'lighter'; const a = i * 2.1 + Math.floor(t * 7), x0 = Math.cos(a) * 34, y0 = -44 + Math.sin(a) * 40; for (const [w, k] of [[5, 'rgba(90,170,255,.45)'], [1.7, '#eaf6ff']]) { c.lineWidth = w; c.strokeStyle = k; c.beginPath(); c.moveTo(x0, y0); for (let k = 1; k < 5; k++) c.lineTo(x0 + Math.cos(a + .5) * k * 7 + Math.sin(k * 9 + a) * 6, y0 + Math.sin(a + .5) * k * 7 + Math.cos(k * 7 + a) * 6); c.stroke(); } c.restore(); } }
 }
-const NON = { oc: [10, -82], lau: [4, -80], den: [2, -82], cua: [4, -56], xich: [5, -79], trau: [9, -84], koi: [2, -70], kem: [5, -81], sat: [5, -83], voi: [22, -80], ong: [6, -83], santa: [7, -84] };
-
-/** Vẽ robot, gốc toạ độ ở giữa chân, mặt quay phải. o: {t,a(rad),seed,skin,hurt,charge,dead,roll,recoil} */
-export function drawChar(c, id, o) {
-  o = { t: 0, a: .7, seed: 0, look: ['goc', 'khong', 'khong', 'khong'], roll: 0, recoil: 0, charge: 0, ...o }; const r = RO[id], [sk, mu, hq] = o.look, k = mau(id, sk), song = !o.dead, t = o.t + o.seed * 1.3, b = song ? Math.sin(t * 2.2) * 1.1 : 3, buoc = o.roll * .13, di = Math.min(1, Math.abs(Math.sin(buoc)) * 2);
-  c.save(); const bay = r.bay ? (song ? -9 + Math.sin(t * 2.4) * 3 : 4) : 0;
-  if (r.bay) { c.save(); c.globalAlpha *= .3; c.fillStyle = '#000'; c.beginPath(); c.ellipse(0, 0, 22, 4, 0, 0, TAU); c.fill(); c.restore(); if (song) hat(c, 0, 0, 74, k.g, .35); }
-  if (song) hao2(c, hq, t, false, r.cao);
-  const chan = (x, s, truoc) => { const g = Math.sin(buoc + (truoc ? 0 : Math.PI)), m = manh(id, sk, truoc ? 'chan1' : 'chan2', ...CHAN); c.save(); c.translate(x, r.hy + Math.max(0, Math.cos(buoc + (truoc ? 0 : Math.PI))) * -3 * di); c.rotate(g * .3 * di * -1); if (!truoc) c.globalAlpha *= 1; dan(c, m); if (!truoc) { } c.restore(); };
-  if (r.nhen) for (const [x, y, s, n] of r.nhen === 2 ? [[-34, -28, 1, 1.6], [2, -28, 1, 3], [-24, -28, 1, 0], [14, -28, 1, 1]] : [[-20, -26, -1, 0], [18, -26, 1, 1]]) { const g = Math.sin(buoc + n * 2 + 1.5) * 3 * di; c.save(); c.translate(x + g, y); if (r.nhen === 1) c.scale(s * .82, .98); dan(c, manh(id, sk, 'chanN', ...CHAN)); c.restore(); }
-  if (r.chan2) { c.save(); chan(r.hip - 1, 1, false); c.restore(); } if (r.chan && !r.nhen) { c.save(); c.translate(Math.sin(o.roll * 1.2) * .5, 0); dan(c, manh(id, sk, 'chan', ...THAN)); c.restore(); }
-  c.save(); c.translate(0, b * .6 + bay);
-  if (song) { const f = .8 + Math.sin(t * 31) * .2 + di * .8; if (id === 'den') lua(c, 0, -2, 0, 20 * f, k.g); if (id === 'xich') lua(c, -26, -36, .9, 19 * f, k.g); if (id === 'trau') for (const y of [-56, -45]) lua(c, -48, y, 1.5, 13 * f, k.g); if (id === 'kem') lua(c, -17, -40, .5, 13 * f, k.g); if (id === 'lau') for (const x of [-30, -17]) lua(c, x, -73, Math.PI, 9 * f, '#ff9a2e'); if (id === 'oc') for (const x of [-33, -23]) hat(c, x, -78 - (t * 14 + x) % 10, 15, '#8a90b0', .3); }
-  if (id === 'ong' && song) { c.save(); c.translate(-10, -58); for (let i = 0; i < 2; i++) { c.save(); c.rotate(-2.2 - i * .55 + Math.sin(t * 46 + i) * .22); c.globalAlpha *= .62; const g = c.createLinearGradient(0, 0, 52, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(1, k.g); c.fillStyle = g; c.beginPath(); c.ellipse(27, 0, 27 - i * 6, 9 - i * 2, 0, 0, TAU); c.fill(); c.lineWidth = 1.6; c.strokeStyle = INK; c.stroke(); c.restore(); } c.restore(); lua(c, -2, -4, .1, 13 + Math.sin(t * 30) * 3, k.g); }
-  if (id === 'sat' && song) { c.save(); c.fillStyle = k.c; c.strokeStyle = INK; c.lineWidth = 1.6; for (const j of [0, 1]) { c.beginPath(); c.moveTo(-3, -66); for (let i = 1; i < 6; i++) c.lineTo(-3 - i * 9, -66 + j * 5 + i * 2 + Math.sin(t * 6 - i * .9 + j) * i * 1.7); for (let i = 5; i > 0; i--) c.lineTo(-3 - i * 9, -60 + j * 5 + i * 2 + Math.sin(t * 6 - i * .9 + j) * i * 1.7); c.closePath(); c.fill(); c.stroke(); } c.restore(); }
-  if (r.lung) { if (id === 'den') { c.save(); c.translate(-8, -58); c.rotate(song ? t * .5 : 0); c.translate(8, 58); dan(c, manh(id, sk, 'lung', ...THAN)); c.restore(); } else dan(c, manh(id, sk, 'lung', ...THAN)); }
-  c.restore();
-  if (r.chan1) chan(-r.hip + 3, 1, true);
-  c.save(); c.translate(0, b * .6 + bay); dan(c, manh(id, sk, 'than', ...THAN));
-  c.save(); c.translate(6, -62); c.rotate(song ? -(o.a - .7) * .13 : .25); c.translate(-6, 62 + (song ? b * .4 : 4)); dan(c, manh(id, sk, 'dau', ...THAN)); if (VE_MU[mu]) { c.save(); c.translate(...NON[id]); c.rotate(.04); VE_MU[mu](c, t); c.restore(); } c.restore();
-  c.save(); c.translate(0, r.gy); c.rotate(-(song ? o.a : -.35)); c.translate(-o.recoil * 9 - o.charge * 4, 0); dan(c, manh(id, sk, 'sung', ...SUNG));
-  if (o.charge && song) { const u = o.charge; hat(c, 52, 0, 26 + 62 * u + Math.sin(t * 40) * 5, k.g, .9); hat(c, 52, 0, 10 + 18 * u, '#ffffff', .9); for (let i = 0; i < 6; i++) { const q = (t * 2.3 + i / 6) % 1, a = i * 1.7 + 1; hat(c, 52 + Math.cos(a) * (1 - q) * 44, Math.sin(a) * (1 - q) * 44, 9 * q + 3, k.g, q); } }
-  c.restore(); if (r.vai) dan(c, manh(id, sk, 'vai', ...THAN));
-  if (o.hurt) { c.globalCompositeOperation = 'lighter'; c.globalAlpha *= .55; dan(c, manh(id, sk, 'than', ...THAN)); c.globalAlpha /= .55; c.globalCompositeOperation = 'source-over'; }
-  if (!song) for (let i = 0; i < 3; i++) { const q = (t * .5 + i / 3) % 1; c.globalAlpha = .4 * (1 - q); c.fillStyle = '#4a4a5c'; c.beginPath(); c.arc(-4 + i * 7 + Math.sin(t + i) * 4, -60 - q * 46, 6 + q * 13, 0, TAU); c.fill(); }
-  if (song && sk === 'lua') for (let i = 0; i < 4; i++) { const q = (t * .8 + i / 4) % 1; hat(c, -20 + i * 14 + Math.sin(t * 3 + i) * 4, -20 - q * 74, 9 * (1 - q) + 2, '#ff8a2a', 1 - q); }
-  if (song && sk === 'bang') for (let i = 0; i < 3; i++) { const q = (t * .9 + i * .37) % 1, s = Math.sin(q * Math.PI) * 14; hat(c, [-18, 14, 2][i], [-54, -36, -76][i], s, '#dffaff', .9); }
-  if (song) { c.translate(0, -b * .6 - bay); hao2(c, hq, t, true, r.cao); c.translate(0, b * .6 + bay); }
-  if (song && sk === 'vang') { const q = (t * .55) % 1.8; if (q < 1) hat(c, -26 + q * 54, -70 + q * 40, 26 * Math.sin(q * Math.PI), '#fff3b0', .9); }
-  c.restore(); c.restore();
-}
-/** Chiều cao đầu robot, để đặt tên và thanh máu */
-export const cao = id => RO[id].cao;

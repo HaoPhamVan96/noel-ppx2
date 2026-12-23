@@ -1,6 +1,6 @@
 // Vẽ địa hình phá huỷ được + vật trang trí trên mặt đất
 import { Terrain, W, H, rng, noise1 } from '../chung/terrain.js';
-import { ell, box, path, INK } from './art.js';
+import { ell, box, path, INK } from './art.js'; import { DAT, mauDat, VAT, RAI } from './canh.js';
 const PAL = { // vệt neon mép, mép dưới, thép trên, thép dưới, đèn chìm
   noel: [[250, 252, 255], [150, 178, 232], [74, 72, 132], [30, 26, 66], [255, 79, 170]], vinh: [[120, 255, 214], [70, 120, 150], [150, 146, 196], [72, 60, 128], [120, 230, 255]], ruong: [[255, 200, 90], [140, 82, 52], [150, 94, 66], [74, 40, 44], [255, 150, 60]],
   pho: [[61, 242, 255], [36, 60, 92], [52, 64, 98], [18, 22, 46], [255, 59, 92]], bang: [[255, 255, 255], [170, 214, 244], [104, 148, 196], [44, 72, 128], [125, 249, 255]], lo: [[255, 150, 60], [96, 40, 44], [86, 58, 72], [36, 22, 38], [255, 90, 30]] };
@@ -8,18 +8,20 @@ const TUYET = { noel: 1, bang: 1 }, bam = (a, b) => { let h = Math.imul(a, 37476
 
 export class Land {
   constructor(map, seed) {
-    this.map = map; this.T = new Terrain().generate(map, seed); this.pal = PAL[map]; this.cv = document.createElement('canvas'); this.cv.width = W; this.cv.height = H; this.c = this.cv.getContext('2d', { willReadFrequently: true });
-    const r = rng(seed ^ 9), N = 128; this.n2 = new Float32Array(N * N).map(() => r()); this.wob = noise1(seed + 21); this.top = new Int16Array(W * H); this.paint(0, 0, W, H, true); this.scatter(rng(seed ^ 1234)); this.mini();
+    this.map = map; this.D = DAT[map]; this.T = new Terrain().generate(map, seed); this.pal = PAL[map] || PAL.noel; this.cv = document.createElement('canvas'); this.cv.width = W; this.cv.height = H; this.c = this.cv.getContext('2d');
+    const r = rng(seed ^ 9), N = 128; this.n2 = new Float32Array(N * N).map(() => r()); this.wob = noise1(seed + 21); this.top = new Int16Array(W * H); this.paint(0, 0, W, H, true); this.scatter(rng(seed ^ 1234)); this.mocCo(rng(seed ^ 55)); this.mini();
   }
   val(x, y) { const n = this.n2, i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, a = (p, q) => n[(q & 127) * 128 + (p & 127)], u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (a(i, j) * (1 - u) + a(i + 1, j) * u) * (1 - v) + (a(i, j + 1) * (1 - u) + a(i + 1, j + 1) * u) * v; }
   /** Vẽ lại vùng; first=true tính độ sâu gốc để cỏ chỉ mọc ở mặt đất ban đầu */
   paint(x0, y0, x1, y1, first) {
     x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1)); const w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) return;
-    const img = this.c.createImageData(w, h), d = img.data, m = this.T.m, [g1, g2, d1, d2, vn] = this.pal, snow = TUYET[this.map], at = (x, y) => x < 0 || x >= W || y < 0 || y >= H ? 0 : m[y * W + x] ? 1 : 0;
+    const img = this.c.createImageData(w, h), d = img.data, m = this.T.m, [g1, g2, d1, d2, vn] = this.pal, snow = TUYET[this.map], D = this.D, mau = [0, 0, 0], val = (a, b) => this.val(a, b), at = (x, y) => x < 0 || x >= W || y < 0 || y >= H ? 0 : m[y * W + x] ? 1 : 0;
     for (let x = x0; x < x1; x++) { const gh = 15 + this.wob(x / 9, 2) * 9, wx = this.wob(x / 70, 3) * 26; let dep = 0;
       for (let y = y0; y < y1; y++) { const i = y * W + x; if (first) { dep = m[i] ? dep + 1 : 0; this.top[i] = Math.min(dep, 9999); } const v = m[i];
         const near = at(x - 1, y) + at(x + 1, y) + at(x, y - 1) + at(x, y + 1); if (!v && near < 2) continue; const o = ((y - y0) * w + x - x0) * 4; let r, g, b;
         const e = !(at(x - 3, y) && at(x + 3, y) && at(x, y - 3) && at(x, y + 3) && at(x - 2, y - 2) && at(x + 2, y - 2) && at(x - 2, y + 2) && at(x + 2, y + 2)), up = !at(x, y - 7), dp = this.top[i] || 60;
+        if (D && v !== 2) { mauDat(mau, D, x, y, dp, gh * .7 * (D.day || 1), bam, val, this.top[i] >= 60 && up); [r, g, b] = mau; if (up && !e && dp > 40) { r = r * 1.1 + 10; g = g * 1.1 + 10; b = b * 1.1 + 8; } if (e && dp > 3) { r = r * .36 + 12; g = g * .34 + 6; b = b * .38 + 18; }
+          d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = v ? (near === 4 ? 255 : 215) : near * 40; continue; }
         if (v === 2) { const s = ((x % 17) + 17) % 17 / 17, q = 1 - Math.abs(s - .35) * 1.2, jn = y % 26; r = 150 * q + 40; g = 164 * q + 44; b = 206 * q + 60; if (jn < 2) { r *= .45; g *= .45; b *= .5; } else if (jn > 11 && jn < 14 && s > .25 && s < .75) { r = 61; g = 242; b = 255; } if (s < .09) { r = 24; g = 26; b = 46; } }
         else if (!snow && dp < gh && dp > 0) { if (dp < 5) { r = g1[0]; g = g1[1]; b = g1[2]; if (dp < 2) { r += 60; g += 60; b += 60; } } else { const q = (x + dp) % 14 < 7 ? 1.12 : .84, k = dp / gh; r = g2[0] * q * (1.15 - k * .3); g = g2[1] * q * (1.15 - k * .3); b = g2[2] * q * (1.15 - k * .3); } }
         else if (snow && dp < gh && dp > 0) { const k = dp / gh; r = g1[0] * (1 - k) + g2[0] * k; g = g1[1] * (1 - k) + g2[1] * k; b = g1[2] * (1 - k) + g2[2] * k; if (dp > gh - 3) { r *= .72; g *= .72; b *= .72; } }
@@ -30,14 +32,19 @@ export class Land {
           if (snow && dp > gh + 5 && dp < gh + 9) { r = vn[0]; g = vn[1]; b = vn[2]; } if (this.map === 'lo' && Math.abs(this.val(x / 46 + 9, y / 40) - .5) < .012) { r = 255; g = 130 + n * 70; b = 40; } if (dp < gh + 5) { r *= .8; g *= .8; b *= .82; } }
         if (up && !e) { r = r * 1.12 + 16; g = g * 1.12 + 16; b = b * 1.1 + 12; } if (e && !(up && dp < 4 && snow)) { r = r * .3 + 10; g = g * .3 + 9; b = b * .3 + 24; }
         d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = v ? (near === 4 ? 255 : 215) : near * 40; } }
-    this.c.putImageData(img, x0, y0);
+    this.c.putImageData(img, x0, y0); if (this.co) this.veCo(x0, y0, x1, y1);
   }
+  /** Cỏ mọc nhô lên khỏi mặt đất */
+  mocCo(r) { if (!this.D?.la) return; this.co = []; for (let x = 6; x < W - 6; x += 5 + r() * 7) for (let y = 40, m = this.T.m; y < H - 90; y++) if (m[y * W + (x | 0)] && !m[(y - 1) * W + (x | 0)]) { if (this.top[y * W + (x | 0)] <= 1) this.co.push([x | 0, y, 6 + r() * 8, r() * 3 | 0, (r() - .5) * 6]); y += 30; } this.veCo(0, 0, W, H); }
+  veCo(x0, y0, x1, y1) { const c = this.c; c.save(); c.beginPath(); c.rect(x0, y0, x1 - x0, y1 - y0); c.clip(); c.lineCap = 'round'; for (const [x, y, h, k, l] of this.co) { if (x < x0 - 12 || x > x1 + 12 || y < y0 - 20 || y > y1 + 20 || !this.T.solid(x, y + 2)) continue; c.fillStyle = this.D.la[k]; for (const s of [-1, 0, 1]) { c.beginPath(); c.moveTo(x + s * 3 - 2, y + 3); c.quadraticCurveTo(x + s * 4, y - h * .5, x + s * 6 + l, y - h * (s ? .7 : 1)); c.quadraticCurveTo(x + s * 4 + 2, y - h * .3, x + s * 3 + 2.4, y + 3); c.fill(); } } c.restore(); }
   op(o) { this.T.op(o); if (o[0] === 0) { const [, x, y, r] = o; for (let yy = Math.max(0, y - r - 9 | 0); yy < Math.min(H, y + r + 9); yy++) for (let xx = Math.max(0, x - r - 9 | 0); xx < Math.min(W, x + r + 9); xx++) { const i = yy * W + xx; if (this.top[i] < 60 && (xx - x) ** 2 + (yy - y) ** 2 < (r + 6) ** 2) this.top[i] = 60; } this.paint(x - r - 10, y - r - 10, x + r + 10, y + r + 10);
       this.c.save(); this.c.globalCompositeOperation = 'source-atop'; const g = this.c.createRadialGradient(x, y, r * .9, x, y, r + 16); g.addColorStop(0, 'rgba(30,12,20,.62)'); g.addColorStop(1, 'rgba(30,12,20,0)'); this.c.fillStyle = g; this.c.fillRect(x - r - 18, y - r - 18, r * 2 + 36, r * 2 + 36); this.c.restore(); }
     else this.paint(o[1] - 14, o[2] - o[3] - 6, o[1] + 14, o[2] + 26); this.dirty = true; }
-  scatter(r) { this.props = []; const kinds = { noel: ['thong', 'den', 'qua', 'bien', 'nguoituyet', 'may', 'thong', 'qua', 'den'], vinh: ['holo', 'den', 'angten', 'phale', 'thung', 'holo', 'may'], ruong: ['xac', 'thung', 'phuy', 'angten', 'phuy', 'ong', 'bien'], pho: ['bien', 'may', 'den', 'ong', 'thung', 'bien', 'den'], bang: ['thong', 'phale', 'nguoituyet', 'angten', 'phale', 'thung', 'den'], lo: ['phuy', 'ong', 'angten', 'phuy', 'xac', 'thung', 'ong'] }[this.map];
+  scatter(r) { this.props = []; const kinds = { noel: ['thong', 'den', 'qua', 'bien', 'nguoituyet', 'may', 'thong', 'qua', 'den'], vinh: ['holo', 'den', 'angten', 'phale', 'thung', 'holo', 'may'], ruong: ['xac', 'thung', 'phuy', 'angten', 'phuy', 'ong', 'bien'], pho: ['bien', 'may', 'den', 'ong', 'thung', 'bien', 'den'], bang: ['thong', 'phale', 'nguoituyet', 'angten', 'phale', 'thung', 'den'], lo: ['phuy', 'ong', 'angten', 'phuy', 'xac', 'thung', 'ong'] }[this.map] || RAI[this.map];
     for (let x = 60; x < W - 60; x += 46 + r() * 80) { const y = this.T.ground(x); if (y < 0) continue; const tl = this.T.tilt(x, y); if (Math.abs(tl) > .5) continue; this.props.push({ x: Math.round(x), y, k: kinds[Math.floor(r() * kinds.length)], s: .85 + r() * .4, p: r() * 6, n: Math.floor(r() * 90), f: r() < .5 ? 1 : -1 }); } }
-  drawProps(c, x0, x1, t) { for (const p of this.props) { if (p.x < x0 - 90 || p.x > x1 + 90) continue; c.save(); c.translate(p.x, p.y + 3); c.scale(p.s * p.f, p.s); PROP[p.k](c, t + p.p, p.n, p.f); c.restore(); } }
+/** Mỗi món có ảnh riêng, cứ 5 khung hình mới vẽ lại một lần cho nhẹ */
+  drawProps(c, x0, x1, t) { const n = this.khung = (this.khung || 0) + 1; this.props.forEach((p, i) => { if (p.x < x0 - 90 || p.x > x1 + 90) return; let v = p.anh; if (!v) { v = p.anh = document.createElement('canvas'); v.width = 330; v.height = 330; } if (!p.ve || (n + i) % 5 === 0) { p.ve = 1; const q = v.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, 330, 330); q.setTransform(1.5, 0, 0, 1.5, 165, 225); PROP[p.k](q, t + p.p, p.n, p.f); }
+    c.save(); c.translate(p.x, p.y + 3); c.scale(p.s * p.f, p.s); c.drawImage(v, -110, -150, 220, 220); c.restore(); }); }
   prune(cb) { this.props = this.props.filter(p => { if (this.T.solid(p.x, p.y + 1)) return true; cb?.(p); return false; }); }
   mini() { const s = 11, cv = this.mm ||= document.createElement('canvas'); cv.width = W / s; cv.height = H / s; const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(this.cv, 0, 0, cv.width, cv.height); this.dirty = false; return cv; }
 }
@@ -59,3 +66,4 @@ const PROP = {
   phale: (c, t, n) => { const k = ['#3df2ff', '#c49aff', '#7df9ff'][n % 3]; sang(c, 2, -22, 46, k, .55 + Math.sin(t * 2) * .12); const g = c.createLinearGradient(0, -52, 0, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(.4, k); g.addColorStop(1, '#2a3a8a'); path(c, [[-17, 0], [-22, -21], [-13, -30], [-4, 0]], g, 2.2); path(c, [[-8, 0], [-8, -40], [3, -53], [11, -38], [9, 0]], g, 2.2); path(c, [[7, 0], [15, -22], [23, -17], [19, 0]], g, 2.2); path(c, [[3, -53], [1, 0]], null, 1.3, '#ffffffaa'); },
   xac: (c, t) => { path(c, [[-28, 0], [-30, -17], [-14, -29], [12, -27], [22, -12], [20, 0]], thep(c, -30, 0, '#8a6a5a'), 2.4); path(c, [[-6, -18], [16, -18], [17, -10], [-6, -9]], '#12142a', 1.8); if (Math.sin(t * 9) + Math.sin(t * 5.3) > .4) sang(c, 9, -14, 14, '#ff3b5c'); ell(c, 9, -14, 2.6, 2.6, '#ff6a7a', 0); path(c, [[-20, -26], [-34, -42], [-14, -31]], '#ffb04a', 2); path(c, [[20, 0], [30, -11], [44, -6], [46, 0]], thep(c, -12, 0, '#7684a8'), 2.2); path(c, [[14, -26], [22, -36, 30, -30]], null, 2.4, '#ff3b5c'); },
 };
+Object.assign(PROP, VAT);

@@ -1,32 +1,31 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Gunbound PPX</title><meta name="description" content="Robot bắn pháo theo lượt. Canh góc, canh lực, canh gió. Chơi chung tới 8 người.">
-<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=1"></head>
+<title>Gunbound PPX</title><meta name="description" content="Bắn pháo theo lượt với nhân vật dễ thương, thú cưng, trang bị và 46 vũ khí. Canh góc, canh lực, canh gió. Chơi chung tới 8 người.">
+<link rel="icon" href="icon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap"><link rel="stylesheet" href="style.css?v=3"></head>
 <body data-at="home">
 <canvas id="scene" aria-hidden="true"></canvas>
 
 <main class="screen" id="home">
   <a class="btn alt nho vetrang" href="../">Trang Noel PPX2</a>
   <section class="hero">
-    <h1><span>GUNBOUND</span><span>PPX</span></h1>
-    <p>Chọn robot, lắp súng, canh góc, canh lực. Đủ nộ thì tung POW.</p>
-    <label class="namebox">Tên của bạn<input id="name" maxlength="16" autocomplete="nickname"></label>
+    <div class="dauhang"><h1><span>GUNBOUND</span> <span>PPX</span></h1>
+      <div class="thebai"><canvas id="hava" width="200" height="200" aria-hidden="true"></canvas><div><label class="namebox">Tên của bạn<input id="name" maxlength="16" autocomplete="nickname"></label><div class="capnha"><b id="hcap"></b><u><i id="hxp"></i></u></div><button class="mini" id="hdanh"></button></div></div></div>
     <div class="chon"><div class="seg" id="ssize" role="group" aria-label="Số người"><button data-v="1">1v1</button><button data-v="2">2v2</button><button data-v="3">3v3</button><button data-v="4">4v4</button></div><div class="seg" id="slvl" role="group" aria-label="Độ khó của máy"><button data-v="1">Dễ</button><button data-v="2">Vừa</button><button data-v="3">Khó</button></div></div>
-    <div class="cta"><button class="btn big" id="bsolo">Chơi ngay</button><button class="btn big blue" id="bnha">Nhà chứa robot</button><button class="btn alt" id="bcreate">Tạo phòng</button><button class="btn alt" id="bjoin">Nhập mã phòng</button></div>
+    <div id="pho"><button class="nha to" id="bsolo"><canvas data-k="dau"></canvas><b>Chơi Ngay</b><span>Đấu với máy</span></button><button class="nha to" id="bpb"><canvas data-k="pb"></canvas><b>Phó Bản</b><span>Cả đội đánh boss</span></button><button class="nha" id="bcreate"><canvas data-k="phong"></canvas><b>Tạo Phòng</b></button><button class="nha" id="bren"><canvas data-k="ren"></canvas><b>Tiệm Rèn</b></button><button class="nha" id="bnha"><canvas data-k="tu"></canvas><b>Tủ Đồ</b></button><button class="nha" id="bmix"><canvas data-k="mix"></canvas><b>Mix Giùm</b></button></div>
   </section>
-  <section class="panel board"><header><h2>Tìm phòng</h2><small id="online">Đang nối…</small></header><div id="roomlist"></div></section>
+  <section class="panel board"><header><h2>Tìm phòng</h2><small id="online">Đang nối…</small></header><div id="roomlist"></div><button class="btn alt" id="bjoin">Nhập mã phòng</button></section>
 </main>
 
-<main class="screen" id="kho" hidden><header class="rtop"><button class="btn alt" id="khove">Quay lại</button><h2>Nhà chứa robot</h2><button class="btn" id="khochoi">Vào trận</button></header><div class="cho" id="cho1">
+<main class="screen" id="kho" hidden><header class="rtop"><button class="btn alt" id="khove">Quay lại</button><h2>Tủ đồ</h2><button class="btn" id="khochoi">Vào trận</button></header><div class="cho" id="cho1">
   <section class="panel" id="nha">
-    <div class="be"><canvas id="bexem"></canvas><div class="bten"><h3 id="cname"></h3><small id="crole"></small></div><p id="cbio"></p><div id="cbars"></div><div id="cweap"></div></div>
-    <div class="tu"><div class="tabhang"><nav id="tabs"></nav><button class="btn alt nho" id="ngau">Ngẫu nhiên</button></div><div id="otrang"></div><div id="luoi"></div><p id="ta"></p></div>
+    <div class="be"><div id="ngoc"><div id="otrai"></div><canvas id="bexem"></canvas><div id="ophai"></div><div id="oduoi"></div></div><div class="bten"><h3 id="cname"></h3><small id="crole"></small></div><p id="cbio"></p><div id="cso"></div><div id="cweap"></div></div>
+    <div class="tu"><div class="tabhang"><nav id="tabs"></nav><button class="btn tim nho" id="ngau">Mix giùm</button></div><div id="otrang"></div><div id="luoi"></div><p id="ta"></p></div>
   </section></div></main>
 
 <main class="screen" id="room" hidden>
   <header class="rtop"><button class="btn alt" id="leave">Rời phòng</button><h2 id="rname"></h2><button class="btn" id="copy">Mã <b id="rcode"></b> · Chép link mời</button></header>
   <div class="san"><section class="team t0"><h3>Đội Đỏ</h3><div id="team0"></div></section><section class="team t1"><h3>Đội Xanh</h3><div id="team1"></div></section></div>
-  <aside class="panel ben"><canvas id="mapve" width="600" height="300"></canvas><b id="mapten"></b><p id="mapdesc"></p><div class="opts"><label>Bản đồ<select id="rmap"></select></label><label>Số người<select id="rsize"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option></select></label><label>Mỗi lượt<select id="rturn"><option value="15">15 giây</option><option value="25">25 giây</option><option value="40">40 giây</option></select></label><label id="botwrap">Máy thêm vào<select id="botlvl"><option value="1">Dễ</option><option value="2" selected>Vừa</option><option value="3">Khó</option></select></label></div><div class="tuido"><b>Đồ mang theo</b><div id="tuido"></div><button class="btn blue" id="doido">Đổi robot, skin, súng</button></div></aside>
+  <aside class="panel ben"><button id="doimap" type="button" aria-label="Đổi bản đồ"><canvas id="mapve" width="600" height="300"></canvas><span>Đổi bản đồ</span></button><b id="mapten"></b><p id="mapdesc"></p><div class="opts"><label>Kiểu chơi<select id="rpb"></select></label><label>Số người<select id="rsize"><option value="1">1 vs 1</option><option value="2">2 vs 2</option><option value="3">3 vs 3</option><option value="4">4 vs 4</option></select></label><label>Mỗi lượt<select id="rturn"><option value="15">15 giây</option><option value="25">25 giây</option><option value="40">40 giây</option></select></label><label id="botwrap"><span id="botchu">Máy thêm vào</span><select id="botlvl"><option value="1">Dễ</option><option value="2" selected>Vừa</option><option value="3">Khó</option></select></label></div><div class="tuido"><b>Đồ mang theo</b><div id="tuido"></div><div class="haidnut"><button class="btn blue" id="doido">Đổi đồ</button><button class="btn tim" id="mixphong">Mix giùm</button></div></div></aside>
   <section class="panel chat"><div id="rlog" class="log" aria-live="polite"></div><form id="rchat"><input maxlength="120" placeholder="Nhắn cả phòng…" aria-label="Tin nhắn"><button class="btn nho">Gửi</button></form></section>
   <div class="gobox"><button class="btn huge" id="go">Vào trận</button><small id="gonote"></small></div>
 </main>
@@ -36,26 +35,31 @@
   <div id="top"><div id="order" aria-label="Thứ tự lượt"></div><div id="clock"><div id="timer">–</div></div><div id="wind"><svg viewBox="-50 -30 100 60" aria-hidden="true"><path id="windarrow" d="M-40-9H8V-24L42 0 8 24V9H-40L-28 0Z"/></svg><div><b id="windnum">0</b><small>Gió</small></div></div></div>
   <div id="side"><canvas id="minimap" width="400" height="220"></canvas><div id="sidebtn"><button class="mini" id="kieu"></button><button class="mini" id="mute"></button><button class="mini" id="quit">Rời trận</button></div><div id="feed"></div></div>
   <div id="gtalk"><div id="glog" class="log"></div><form id="gchat"><input maxlength="120" placeholder="Enter để chat" aria-label="Tin nhắn"><button type="button" class="mini" id="nhanhbtn">Chat nhanh</button></form><div id="nhanh" hidden></div></div>
+  <div id="bossbar" hidden><b id="bossten"></b><div><i id="bossfill"></i><span id="bossmau"></span></div></div>
   <div id="banner"></div><div id="xemnote">Bạn đang xem trận này</div>
   <div id="touch"><button data-hold="l" aria-label="Đi trái">◀</button><button data-hold="r" aria-label="Đi phải">▶</button><button data-hold="u" aria-label="Tăng góc">▲</button><button data-hold="d" aria-label="Giảm góc">▼</button></div>
   <div id="items"></div>
   <div id="hud">
-    <div id="powbox"><b>Đủ nộ! Chọn POW</b><div id="pows"></div></div>
+    <div id="powbox"></div>
     <canvas id="dial" width="300" height="300"></canvas>
     <div id="bars">
-      <div class="row1"><div id="weapons"></div><div class="ten"><b id="gunname"></b><span id="gundesc"></span></div></div>
+      <div class="row1"><div id="weapons"></div><div class="ten"><b><i id="gunname"></i> <em id="combo"></em></b><span id="gundesc"></span></div></div>
+      <div id="theluc"><span>Thể lực</span><div><i id="tlfill"></i><i id="tlxem"></i><u class="vach"></u><b id="tltext"></b></div><span id="luotke"></span></div>
       <div id="power"><div id="powfill"></div><div class="ticks"></div><div id="lastpow"></div><span id="huongdan"></span><b id="pownum"></b></div>
       <div class="so" aria-hidden="true"><i>10</i><i>20</i><i>30</i><i>40</i><i>50</i><i>60</i><i>70</i><i>80</i><i>90</i><i>100</i></div>
-      <div class="row2"><div class="g hp"><i id="hpfill"></i><span id="hptext"></span></div><div class="g move"><i id="movefill"></i><span>Di chuyển ← →</span></div><button class="mini" id="boluot">Bỏ lượt (P)</button></div>
+      <div class="row2"><div class="g hp"><i id="hpfill"></i><span id="hptext"></span></div><div class="g move"><i id="movefill"></i><span>Đi ← →</span></div><button class="mini" id="boluot">Bỏ lượt (P)</button></div>
     </div>
+    <button id="petbtn"></button>
     <button id="rage" aria-label="POW"><b>POW</b><i id="ragenum"></i><kbd>B</kbd></button>
     <button id="firebtn" data-hold="fire">Bắn</button>
   </div>
-  <div id="over" hidden><div class="panel"><h2 id="overtitle"></h2><div id="stats"></div><div class="acts giua"><button class="btn alt" id="backroom">Về phòng</button><button class="btn big" id="again">Đánh tiếp</button></div></div></div>
+  <div id="over" hidden><div class="panel"><h2 id="overtitle"></h2><div id="stats"></div><div id="thuong"><div class="capnha"><b id="ocap"></b><u><i id="oxp"></i></u><em id="othem"></em></div><h3 id="baichu"></h3><div id="bai"></div></div><div class="acts giua"><button class="btn alt" id="backroom">Về phòng</button><button class="btn big" id="again">Đánh tiếp</button></div></div></div>
 </main>
 
-<dialog id="dlg"><form id="fcreate"><h2>Tạo phòng</h2><label>Tên phòng<input name="rname" maxlength="28" placeholder="Để trống sẽ tự đặt"></label><fieldset><legend>Số người</legend><label><input type="radio" name="size" value="1"><span>1v1</span></label><label><input type="radio" name="size" value="2" checked><span>2v2</span></label><label><input type="radio" name="size" value="3"><span>3v3</span></label><label><input type="radio" name="size" value="4"><span>4v4</span></label></fieldset><label>Bản đồ<select name="map" id="cmap"></select></label><label class="tick"><input type="checkbox" name="kin"> Phòng kín, chỉ vào bằng mã</label><div class="acts"><button type="button" class="btn alt" data-close>Đóng</button><button class="btn">Tạo phòng</button></div></form>
+<dialog id="dlg"><form id="fcreate"><h2>Tạo phòng</h2><label>Tên phòng<input name="rname" maxlength="28" placeholder="Để trống sẽ tự đặt"></label><fieldset><legend>Số người</legend><label><input type="radio" name="size" value="1"><span>1v1</span></label><label><input type="radio" name="size" value="2" checked><span>2v2</span></label><label><input type="radio" name="size" value="3"><span>3v3</span></label><label><input type="radio" name="size" value="4"><span>4v4</span></label></fieldset><div><label>Bản đồ</label><button type="button" class="mapnut" id="cmap"><canvas width="240" height="120"></canvas><b></b><i>Đổi</i></button><input type="hidden" name="map" value="rand"></div><label class="tick"><input type="checkbox" name="kin"> Phòng kín, chỉ vào bằng mã</label><div class="acts"><button type="button" class="btn alt" data-close>Đóng</button><button class="btn">Tạo phòng</button></div></form>
 <form id="fjoin" hidden><h2>Vào phòng</h2><label>Mã phòng<input id="joincode" maxlength="4" autocomplete="off" placeholder="K7QM"></label><div class="acts"><button type="button" class="btn alt" data-close>Đóng</button><button class="btn">Vào phòng</button></div></form></dialog>
+<dialog id="dpb" aria-label="Phó bản"><div class="dmtop"><h2>Phó bản</h2><button type="button" class="btn alt nho" id="pbdong">Đóng</button></div><div id="pbluoi"></div><p id="pbta"></p><div class="pbday"><div class="seg" id="pbsize" role="group" aria-label="Số người trong đội"><button data-v="1">1 người</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div><div class="seg" id="pblvl" role="group" aria-label="Độ khó"><button data-v="1">Dễ</button><button data-v="2">Vừa</button><button data-v="3">Khó</button></div></div><div class="acts"><button type="button" class="btn blue" id="pbru">Rủ bạn vào</button><button type="button" class="btn big" id="pbvao">Đánh luôn</button></div></dialog>
+<dialog id="dmap" aria-label="Chọn bản đồ"><div class="dmtop"><h2>Chọn bản đồ</h2><button type="button" class="btn alt nho" id="dmdong">Đóng</button></div><div id="mapluoi"></div></dialog>
 <dialog id="hoi"><form method="dialog"><h2>Rời trận?</h2><p id="hoichu"></p><div class="acts"><button class="btn alt" value="">Ở lại</button><button class="btn" value="ok">Rời trận</button></div></form></dialog>
 <div id="toast" role="status"></div>
-<script type="module" src="js/main.js?v=1"></script></body></html>
+<script type="module" src="js/main.js?v=3"></script></body></html>
