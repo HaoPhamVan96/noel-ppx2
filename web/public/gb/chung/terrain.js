@@ -1,0 +1,83 @@
+// Địa hình dạng bitmask. Chỉ dùng phép tính số học thuần để server và mọi trình duyệt sinh ra giống hệt nhau.
+export const W = 2200, H = 1200;
+
+export function rng(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+export function noise1(seed) {
+  const r = rng(seed), v = new Float64Array(512); for (let i = 0; i < 512; i++) v[i] = r();
+  const n = x => { const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f); return v[i & 511] * (1 - s) + v[(i + 1) & 511] * s; };
+  return (x, oct = 3) => { let a = 1, s = 0, t = 0; for (let o = 0; o < oct; o++) { s += n(x + o * 37.7) * a; t += a; a *= .5; x *= 2; } return s / t * 2 - 1; };
+}
+
+export class Terrain {
+  constructor() { this.m = new Uint8Array(W * H); }
+  copyFrom(t) { this.m.set(t.m); return this; }
+  solid(x, y) { x = Math.floor(x); y = Math.floor(y); return x >= 0 && x < W && y >= 0 && y < H && this.m[y * W + x] !== 0; }
+  /** y đầu tiên có đất tính từ y trở xuống, -1 nếu là vực */
+  ground(x, y = 0) { x = Math.floor(x); if (x < 0 || x >= W) return -1; for (let i = Math.max(0, Math.floor(y)); i < H; i++) if (this.m[i * W + x]) return i; return -1; }
+  circle(cx, cy, r, v) {
+    const y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(H - 1, Math.ceil(cy + r));
+    for (let y = y0; y <= y1; y++) { const dy = y - cy, q = r * r - dy * dy; if (q < 0) continue; const d = Math.sqrt(q);
+      this.m.fill(v, y * W + Math.max(0, Math.ceil(cx - d)), y * W + Math.min(W - 1, Math.floor(cx + d)) + 1); }
+  }
+  /** op: [0,x,y,r] khoét tròn | [1,x,y,h] mọc thân tre cao h từ y */
+  op(o) {
+    if (o[0] === 0) this.circle(o[1], o[2], o[3], 0);
+    else for (let x = o[1] - 8; x <= o[1] + 8; x++) for (let y = o[2] - o[3]; y < o[2] + 20; y++)
+      if (x >= 0 && x < W && y >= 0 && y < H && !this.m[y * W + x]) this.m[y * W + x] = 2;
+  }
+  /** Độ dốc mặt đất (rad), dương = dốc lên về bên phải */
+  tilt(x, y) {
+    const s = dx => { for (let i = -20; i < 26; i++) if (this.solid(x + dx, y + i)) return i; return 26; };
+    const t = Math.atan2(s(-14) - s(14), 28); return Math.max(-.7, Math.min(.7, t));
+  }
+  island(cx, hw, top, depth, nz, seedOff = 0) {
+    for (let x = Math.max(0, Math.floor(cx - hw)); x <= Math.min(W - 1, cx + hw); x++) {
+      const u = Math.abs(x - cx) / hw, e = 1 - u * u, t = Math.round(top(x, u) + (u > .9 ? (u - .9) * (u - .9) * 3000 : 0));
+      const b = Math.round(t + depth * Math.sqrt(Math.max(0, e)) * (.82 + .22 * nz(x / 60 + seedOff, 3)) + 10 * nz(x / 11 + 9, 1));
+      for (let y = Math.max(0, t); y < Math.min(H, b); y++) this.m[y * W + x] = 1;
+    }
+  }
+  generate(map, seed) {
+    this.m.fill(0); const n = noise1(seed), r = rng(seed ^ 77), bump = (x, c, w) => { const u = (x - c) / w; return u * u < 1 ? (1 - u * u) * (1 - u * u) : 0; };
+    if (map === 'vinh') {
+      this.island(390, 330, x => 700 + 60 * n(x / 190) - 150 * bump(x, 250, 170), 340, n);
+      this.island(1100, 260, x => 640 + 40 * n(x / 130 + 40) - 190 * bump(x, 1100 + (r() > 2 ? 1 : 0), 150), 420, n, 5);
+      this.island(1810, 330, x => 700 + 60 * n(x / 190 + 80) - 150 * bump(x, 1950, 170), 340, n, 11);
+      this.island(735, 78, x => 470 + 10 * n(x / 40), 70, n); this.island(1465, 78, x => 470 + 10 * n(x / 40 + 9), 70, n);
+    } else if (map === 'ruong') {
+      this.island(1100, 1030, x => { const h = 660 + 130 * n(x / 420 + 3) + 60 * bump(x, 1100, 400), q = 44, k = Math.floor(h / q), f = h / q - k;
+        return (k + (f < .72 ? f * .12 : .0864 + (f - .72) * 3.263)) * q; }, 420, n);
+    } else if (map === 'pho') {
+      this.island(480, 420, x => 720 + 40 * n(x / 200) - 60 * bump(x, 300, 200), 330, n);
+      this.island(1720, 420, x => 720 + 40 * n(x / 200 + 50) - 60 * bump(x, 1900, 200), 330, n, 7);
+      this.island(1100, 235, x => 780 + 22 * n(x / 90), 230, n, 3);
+      for (let x = 760; x <= 1440; x++) { const u = (x - 1100) / 340, y = Math.round(500 + 80 * u * u); for (let i = 0; i < 40; i++) this.m[(y + i) * W + x] = 1;
+        }
+    } else if (map === 'noel') {
+      this.island(455, 420, x => 700 + 46 * n(x / 170) - 120 * bump(x, 250, 210) - 40 * bump(x, 640, 120), 360, n);
+      this.island(1745, 420, x => 700 + 46 * n(x / 170 + 60) - 120 * bump(x, 1950, 210) - 40 * bump(x, 1560, 120), 360, n, 9);
+      this.island(1100, 175, x => 700 + 16 * n(x / 60) - 90 * bump(x, 1100, 120), 300, n, 4);
+      this.island(800, 92, x => 470 + 10 * n(x / 40), 66, n); this.island(1400, 92, x => 470 + 10 * n(x / 40 + 9), 66, n);
+    } else if (map === 'bang') {
+      this.island(1100, 1020, x => { const u = Math.abs(x - 1100) / 1000; return 830 - 330 * u * u * (1.6 - .6 * u) + 46 * n(x / 120) + 16 * n(x / 34 + 20); }, 400, n);
+      this.island(820, 110, x => 500 + 12 * n(x / 40), 80, n); this.island(1380, 110, x => 500 + 12 * n(x / 40 + 30), 80, n);
+    } else {
+      this.island(1100, 1000, x => 770 + 42 * n(x / 170) - 340 * bump(x, 1100, 330) + 170 * bump(x, 1100, 105) - 60 * bump(x, 260, 200) - 60 * bump(x, 1940, 200), 400, n);
+      this.island(560, 95, x => 470 + 10 * n(x / 40), 70, n); this.island(1640, 95, x => 470 + 10 * n(x / 40 + 9), 70, n);
+    }
+    return this;
+  }
+  /** Điểm xuất phát cho nửa trái (side 0) hoặc phải (side 1) */
+  spawns(side, count, rand) {
+    const out = [], lo = side ? 1240 : 140, hi = side ? 2060 : 960, seg = (hi - lo) / count;
+    for (let i = 0; i < count; i++) { let best = null;
+      for (let k = 0; k < 60; k++) { const x = Math.round(lo + seg * (i + .15 + .7 * rand())), y = this.ground(x); if (y < 0) continue;
+        const wide = this.ground(x - 30, y - 60) > 0 && this.ground(x + 30, y - 60) > 0, s = Math.abs(this.tilt(x, y)) + (wide ? 0 : 2); if (!best || s < best.s) best = { x, y, s }; if (s < .3) break; }
+      out.push(best || { x: side ? 1800 : 400, y: this.ground(side ? 1800 : 400) }); }
+    return out;
+  }
+}

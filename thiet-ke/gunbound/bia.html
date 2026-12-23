@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="../../web/public/gb/style.css"><body style="margin:0;overflow:hidden;background:#000"><canvas id="v" width="1200" height="600" style="display:block;width:100vw"></canvas><script type="module">
+import { Background } from '../../web/public/gb/js/bg.js'; import { drawChar } from '../../web/public/gb/js/ro.js'; import { drawProj } from '../../web/public/gb/js/art.js';
+await document.fonts.load('italic 700 90px "Chakra Petch"'); await document.fonts.load('italic 700 90px "Chakra Petch"','ộ');
+const c=v.getContext('2d'); new Background('noel',5).draw(c,1200,600,4);
+const g=c.createLinearGradient(0,330,0,600);g.addColorStop(0,'#0a082600');g.addColorStop(1,'#0a0826e0');c.fillStyle=g;c.fillRect(0,0,1200,600);
+const R=(id,x,y,s,l,f,a)=>{c.save();c.translate(x,y);c.scale(s*f,s);drawChar(c,id,{t:1.3,a,look:l,charge:.7});c.restore()};
+R('xich',250,540,4.2,['neon','khong','khong','khong'],1,.5);R('lau',960,545,4.4,['hoang','khong','khong','khong'],-1,.5);R('santa',610,590,4.6,['goc','khong','khong','khong'],1,.8);
+for(const [k,x,y,s] of [['ga',470,150,2.6],['bon',760,130,2.4],['noi',610,90,2.2]]){c.save();c.translate(x,y);c.scale(s,s);drawProj(c,k,0,0,.3,1);c.restore()}
+document.title='xong';
+</script>

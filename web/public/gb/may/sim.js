@@ -1,0 +1,120 @@
+import { G, VMAX } from '../chung/data.js';
+import { W, H } from '../chung/terrain.js';
+import { fireWeapon } from './weapons.js';
+
+const DT = 1 / 60, BODY = 28, WINDK = 5.5;
+const r1 = v => Math.round(v * 2) / 2;
+
+/** Mô phỏng trọn một phát bắn; trả về dòng thời gian để client phát lại. */
+export class Sim {
+  constructor(terrain, players, wind, owner, { mult = 1, nhe = 1 } = {}) {
+    this.T = terrain; this.P = players; this.wind = wind; this.owner = owner; this.mult = mult; this.nhe = nhe;
+    this.t = 0; this.pr = []; this.q = []; this.events = []; this.tracks = []; this.ops = []; this.dealt = {}; this.booms = [];
+  }
+  static view(p) { return { id: p.id, team: p.team, x: p.x, y: p.y, hp: p.hp, alive: p.alive, def: p.def, maxHp: p.maxHp, shield: p.shield, hu: [], hong: (p.hu || []).includes('giap'), kvx: 0, vy: 0 }; }
+  ev(e, o = {}) { this.events.push({ t: +this.t.toFixed(3), e, ...o }); }
+  after(s, fn) { this.q.push({ t: this.t + s, fn }); }
+  dig(x, y, r) { const o = [0, Math.round(x), Math.round(y), Math.round(r)]; this.T.op(o); this.ops.push(o); this.ev('op', { o }); }
+  grow(x, y, h) { const o = [1, Math.round(x), Math.round(y), Math.round(h)]; this.T.op(o); this.ops.push(o); this.ev('op', { o });
+    for (const p of this.P) if (p.alive && Math.abs(p.x - x) < 14) { let c = 0; while (this.T.solid(p.x, p.y - 1) && c++ < 220) p.y--; p.lift = true; } }
+
+  spawn(o) {
+    const p = { grav: 1, wind: 1, rad: 5, ax: 0, dmg: 100, r: 40, c: 32, arm: 0, own: .4, age: 0, ttl: 14, ...o };
+    p.bx = p.x; p.by = p.y; p.tr = { k: p.k, t0: +this.t.toFixed(3), p: [r1(p.x), r1(p.y)] }; p.n = 0;
+    this.tracks.push(p.tr); this.pr.push(p); return p;
+  }
+  aimFrom(p, f, deg) {
+    const tl = this.T.tilt(p.x, p.y), a = deg * Math.PI / 180, ang = f > 0 ? a + tl : Math.PI - a + tl;
+    return { ang, x: p.x - 34 * Math.sin(tl) + Math.cos(ang) * 46, y: p.y - 34 * Math.cos(tl) - Math.sin(ang) * 46 };
+  }
+  shoot(p, f, deg, pow, key, dual) {
+    const go = () => {
+      const m = this.aimFrom(p, f, deg);
+      this.launch = (o, da = 0, ps = 1) => { const a = m.ang + da * Math.PI / 180, v = VMAX * Math.max(.05, pow) * ps; this.ev('fire', { x: r1(m.x), y: r1(m.y), k: o.k });
+        return this.spawn({ dir: Math.cos(m.ang) >= 0 ? 1 : -1, x: m.x, y: m.y, vx: Math.cos(a) * v, vy: -Math.sin(a) * v, ...o }); };
+      fireWeapon(this, key);
+    };
+    go(); if (dual) this.after(.85, () => { if (p.alive) go(); });
+    return this.run();
+  }
+  end(p) { if (p.dead) return; p.dead = true; p.tr.p.push(r1(p.x), r1(p.y)); p.tr.t1 = +(this.t).toFixed(3); }
+  explode(p) { this.end(p); this.boom(p.x, p.y, p); if (p.also) p.also(this, p); }
+  boom(x, y, { dmg, r, c = r * .85, k = 'shell', push = 40, burn, chill, hu, up = 0, heal = 0 }) {
+    this.ev('boom', { x: r1(x), y: r1(y), r, k }); this.booms.push([x, y]);
+    if (c > 0) this.dig(x, y, c);
+    for (const p of this.P) { if (!p.alive) continue;
+      const dx = p.x - x, dy = p.y - 24 - y, d = Math.max(0, Math.hypot(dx, dy) - BODY); if (d > r) continue;
+      const f = 1 - .6 * d / r; if (heal && p.team === this.owner.team) { this.heal(p, heal * f); continue; } this.hurt(p, dmg * f);
+      const s = dx >= 0 ? 1 : -1; p.kvx += s * push * this.nhe * f * (Math.abs(dx) < 3 ? .3 : 1); if (push > 60 || up) p.vy = -(push * .7 + up) * f;
+      if (burn && p.alive) { p.burn = Math.max(p.burn || 0, burn); this.ev('status', { who: p.id, s: 'burn' }); }
+      if (hu && p.alive && !p.shield && p.team !== this.owner.team && !p.hu.includes(hu)) { p.hu.push(hu); this.ev('status', { who: p.id, s: hu }); }
+      if (chill && p.alive) { p.chill = true; this.ev('status', { who: p.id, s: 'chill' }); }
+    }
+  }
+  heal(p, v) { v = Math.min(Math.round(v), p.maxHp - p.hp); if (!p.alive || v <= 0) return; p.hp += v; this.ev('heal', { who: p.id, v, hp: p.hp }); }
+  hurt(p, v) {
+    if (!p.alive) return;
+    if (p.team === this.owner.team) v *= .5;
+    v = Math.max(1, Math.round(v * this.mult * (1 - p.def) * (p.shield ? .5 : 1) * (p.hong ? 1.25 : 1))); p.hp = Math.max(0, p.hp - v);
+    this.dealt[p.id] = (this.dealt[p.id] || 0) + v; this.ev('dmg', { who: p.id, v, hp: p.hp });
+    if (p.hp <= 0) this.die(p, 'ko');
+  }
+  die(p, how) { p.alive = false; p.hp = 0; this.ev('die', { who: p.id, how, x: r1(p.x), y: r1(p.y) }); }
+  nearestFoe(x, y) { let b = null, bd = 1e9; for (const p of this.P) if (p.alive && p.team !== this.owner.team) { const d = Math.hypot(p.x - x, p.y - 26 - y); if (d < bd) { bd = d; b = p; } } return b; }
+  steer(p, rate) {
+    const e = this.nearestFoe(p.x, p.y); if (!e) return; const v = Math.hypot(p.vx, p.vy), a = Math.atan2(p.vy, p.vx), b = Math.atan2(e.y - 26 - p.y, e.x - p.x);
+    let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const m = rate * DT, n = a + Math.max(-m, Math.min(m, d)); p.vx = Math.cos(n) * v; p.vy = Math.sin(n) * v;
+  }
+  stepProj(p) {
+    p.age += DT; if (p.step) p.step(this, p); if (p.dead) return;
+    const ox = p.x, oy = p.y;
+    p.vx += (p.ax + this.wind.x * WINDK * p.wind) * DT; p.vy += (G * p.grav + this.wind.y * WINDK * p.wind) * DT;
+    p.bx += p.vx * DT; p.by += p.vy * DT; let nx = p.bx, ny = p.by;
+    if (p.helix) { const v = Math.hypot(p.vx, p.vy) || 1, o = p.helix.a * Math.min(1, p.age * 2.5) * Math.sin(p.age * p.helix.w + p.helix.ph); nx += -p.vy / v * o; ny += p.vx / v * o; }
+    if (p.roll) { // lăn theo mặt đất
+      let y = Math.round(oy), climb = 0; while (this.T.solid(nx, y + p.rad - 1) && climb++ < 14) y--; 
+      if (climb >= 14) { p.x = ox; return this.explode(p); }
+      if (this.T.solid(nx, y + p.rad)) p.vy = 0; else { let d = Math.max(1, Math.round(p.vy * DT)); while (d-- > 0 && !this.T.solid(nx, y + p.rad)) y++; }
+      ny = p.by = y; if (p.age > p.rollEnd) { p.x = nx; p.y = ny; return this.explode(p); }
+    }
+    const n = Math.max(1, Math.ceil(Math.hypot(nx - ox, ny - oy) / 4));
+    for (let i = 1; i <= n; i++) {
+      const x = p.x = ox + (nx - ox) * i / n, y = p.y = oy + (ny - oy) * i / n;
+      for (const q of this.P) { if (!q.alive || (q.id === this.owner.id && p.age < p.own) || (p.seen && p.seen[q.id]) || Math.hypot(q.x - x, q.y - 26 - y) > BODY + p.rad) continue;
+        if (p.pierce) { (p.seen ||= {})[q.id] = 1; this.boom(q.x, q.y - 24, p); continue; }
+        return p.onHit ? p.onHit(this, p, q) : this.explode(p); }
+      if (!p.ghost && !p.roll && p.age > p.arm && this.T.solid(x, y)) return p.onHit ? p.onHit(this, p, null) : this.explode(p);
+    }
+    if (p.x < -350 || p.x > W + 350 || p.y > H + 60 || p.age > p.ttl) return this.end(p);
+    if (++p.n % 2 === 0) p.tr.p.push(r1(p.x), r1(p.y));
+  }
+  bounce(p, k) { // phản xạ theo pháp tuyến mặt đất
+    let gx = 0, gy = 0; for (let a = 0; a < 16; a++) { const c = Math.cos(a * Math.PI / 8), s = Math.sin(a * Math.PI / 8); if (this.T.solid(p.x + c * 9, p.y + s * 9)) { gx -= c; gy -= s; } }
+    const l = Math.hypot(gx, gy); if (l < .1) { gx = 0; gy = -1; } else { gx /= l; gy /= l; }
+    const d = p.vx * gx + p.vy * gy; if (d < 0) { p.vx = (p.vx - 2 * d * gx) * k; p.vy = (p.vy - 2 * d * gy) * k; }
+    let c = 0; while (this.T.solid(p.x, p.y) && c++ < 40) { p.x += gx; p.y += gy; } p.bx = p.x; p.by = p.y;
+  }
+  stepPlayer(p) {
+    if (!p.alive) return false; const g = this.T.solid(p.x, p.y);
+    if (g && Math.abs(p.kvx) < 12 && p.vy >= 0 && !p.lift) { p.kvx = 0; p.vy = 0; if (p.tr) { p.tr.p.push(r1(p.x), p.y); p.tr.t1 = +this.t.toFixed(3); p.tr = null; } return false; }
+    p.lift = false; if (!p.tr) { p.tr = { who: p.id, t0: +this.t.toFixed(3), p: [r1(p.x), p.y] }; p.tn = 0; this.tracks.push(p.tr); }
+    if (p.kvx) { const nx = p.x + p.kvx * DT; let y = p.y, c = 0; while (this.T.solid(nx, y - 1) && c++ < 7) y--; if (c >= 7) p.kvx = 0; else { p.x = nx; p.y = y; } }
+    if (p.vy < 0) { let d = Math.round(-p.vy * DT); while (d-- > 0 && !this.T.solid(p.x, p.y - 50)) p.y--; p.vy += 900 * DT; }
+    else if (!this.T.solid(p.x, p.y)) { p.vy += 900 * DT; let d = Math.max(1, Math.round(p.vy * DT)); while (d-- > 0 && !this.T.solid(p.x, p.y)) p.y++; }
+    else { p.vy = 0; p.kvx *= .86; }
+    if (p.y > H + 30) { this.die(p, 'fall'); p.tr.p.push(r1(p.x), p.y); p.tr.t1 = +this.t.toFixed(3); p.tr = null; return false; }
+    if (++p.tn % 2 === 0) p.tr.p.push(r1(p.x), p.y); return true;
+  }
+  run(max = 22) {
+    let busy = true;
+    while (busy && this.t < max) {
+      this.t += DT;
+      for (let i = 0; i < this.q.length;) if (this.q[i].t <= this.t) this.q.splice(i, 1)[0].fn(); else i++;
+      for (const p of [...this.pr]) if (!p.dead) this.stepProj(p);
+      this.pr = this.pr.filter(p => !p.dead); busy = this.pr.length > 0 || this.q.length > 0;
+      for (const p of this.P) if (this.stepPlayer(p)) busy = true;
+    }
+    for (const p of this.pr) this.end(p); for (const p of this.P) if (p.tr) { p.tr.t1 = this.t; p.tr = null; }
+    for (const p of this.P) { p.x = Math.round(p.x); } this.dur = this.t; return this;
+  }
+}
