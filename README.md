@@ -14,10 +14,20 @@ Trang mini game Giáng sinh của team PPX2: https://noel-ppx2-9561.web.app
 | Tạo nhánh riêng | `git switch -c ten-viec` |
 | Đẩy lên GitHub | `bash day.sh "ghi chú"` (PowerShell: `.\day "ghi chú"`) |
 | Gộp vào main | `git switch main`, `git merge ten-viec`, `bash day.sh` |
-| Đưa lên web | ở nhánh main: `bash len-web.sh` (cần quyền Firebase) |
+| Đưa lên web | tự chạy khi `main` trên GitHub có code mới, mất khoảng 1 phút |
 
 `day.sh` tự lưu, kéo bản mới, gộp rồi mới đẩy. Có xung đột thì nó dừng và chỉ file cần sửa. Sửa xong chạy lại.
 **Không dùng `git push --force`.**
+
+## Nối Firebase (chủ dự án làm một lần)
+Trong thư mục `web`, chạy `npx -y firebase-tools@16.0.1 init hosting:github` và trả lời:
+- kho: `HaoPhamVan96/noel-ppx2`
+- run a build script: **N**
+- automatic deployment when a PR is merged: **N**
+
+Lệnh này tự tạo khoá và cất vào GitHub. Các file nó tạo thêm trong `.github/workflows` thì xoá đi, kho đã có sẵn `len-web.yml`.
+
+Sửa `web/database.rules.json` thì chủ dự án phải tự đưa lên: ở nhánh main chạy `bash len-web.sh`.
 
 ## Chạy thử trên máy
 `python -m http.server 8126` ở thư mục gốc, mở http://localhost:8126/web/public/index.html

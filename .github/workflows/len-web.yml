@@ -1,0 +1,36 @@
+# main trên GitHub thay đổi thì tự đưa lên https://noel-ppx2-9561.web.app
+name: Đưa lên web
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/len-web.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: len-web
+  cancel-in-progress: false
+jobs:
+  len-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KHOA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_NOEL_PPX2_9561 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiểm tra code
+        run: |
+          if git grep -nE '^(<<<<<<< |>>>>>>> )' -- web; then echo "::error::Còn dấu xung đột chưa sửa"; exit 1; fi
+          for f in $(git ls-files 'web/public/*.js'); do node --check "$f"; done
+          node -e 'JSON.parse(require("fs").readFileSync("web/database.rules.json"));JSON.parse(require("fs").readFileSync("web/firebase.json"))'
+      - name: Chưa có khoá Firebase
+        if: env.KHOA == ''
+        run: echo "::warning::Chưa nối Firebase nên chưa đưa lên web. Xem mục Nối Firebase trong README."
+      - name: Đưa lên Firebase
+        if: env.KHOA != ''
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_NOEL_PPX2_9561 }}
+          projectId: noel-ppx2-9561
+          channelId: live
+          entryPoint: web
