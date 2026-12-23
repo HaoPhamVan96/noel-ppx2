@@ -266,7 +266,7 @@ export const NC0 = [5, 5, 5, 5, 5, 5, 5, 5, 0, 1, 3, 4];
 /** Mỗi cấp cường hoá trang bị cộng gì: nhẫn Công, vòng Thủ, dây Máu, tay trái thể lực */
 export const RENTB = [['cong', .5], ['thu', .5], ['mau', 14], ['tl', 3]];
 /** Vũ khí cường hoá mạnh thêm bao nhiêu phần trăm. Đủ +12 được thưởng thêm */
-export const suc = n => n * 1.5 + (n >= RENMAX ? 4 : 0);
+export const suc = (n = 0) => n * 1.5 + (n >= RENMAX ? 4 : 0);
 /** Cộng hết chỉ số của trang bị, cường hoá và đá. bo là tên bộ nếu đeo đủ ba món */
 export function chiSo(p) { const r = { cong: 0, thu: 0, nhanh: 0, may: 0, mau: 0, tl: 0, bo: '' }, tb = p?.tb; if (!tb || p.boss) return r; const them = so => { for (const [s, v] of Object.entries(so)) r[s] += v; }; for (const k of tb.slice(0, 3)) them(BO[k].so); if (tb[0] === tb[1] && tb[1] === tb[2]) r.bo = tb[0]; if (tb[3] === 'khien') r.thu += 3;
   if (p.nc) { RENTB.forEach(([k, v], i) => { r[k] += v * p.nc[4 + i]; }); for (const d of p.nc.slice(8)) them(DA[DA_IDS[d]].so); } return r; }

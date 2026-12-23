@@ -1,6 +1,6 @@
 // Nhân vật chibi: đầu to, tóc nhiều lọn, mắt long lanh, quần áo riêng từng bé. Mỗi bé ghép từ vài mảnh vẽ sẵn nên chạy nhẹ.
-import { mau, NHUOM, VE_MU, hao2, hat } from './ro.js'; import { VE_KINH, VE_CANH } from './do.js'; import { veCam, quangCam, laNem } from './cam.js';
-const TAU = Math.PI * 2, PI = Math.PI, S = 4, VIEN = '#43202f', DA = ['#fff3e6', '#ffe0c8', '#f2ab8a'];
+import { mau, NHUOM, VE_MU, hao2, hat } from './ro.js'; import { VE_KINH, VE_CANH } from './do.js'; import { khoTam, danTam } from './tam.js'; import { veCam, quangCam, laNem } from './cam.js';
+const TAU = Math.PI * 2, PI = Math.PI, VIEN = '#43202f', DA = ['#fff3e6', '#ffe0c8', '#f2ab8a'];
 const hex = h => { if (h.length === 4) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }, mix = (a, b, t) => { const p = hex(a), q = hex(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 export const sg = (k, t = .4) => mix(k, '#ffffff', t), toi = (k, t = .3) => mix(k, '#4a1648', t);
 /** Viền cùng tông với màu tô, đậm hơn, cho mềm mắt */
@@ -127,10 +127,11 @@ function sung(c, K, id) { const G = (y0, y1, k) => { const g = c.createLinearGra
   else { E(c, -5, -3, 11, 10, G(-13, 7, m)); E(c, -5, -3, 5.4, 5.4, G(-9, 3, K.g === m ? '#ffffff' : K.g), 1.8); B(4, -7, 19, 10, 4, '#fff'); for (const x of [9, 15]) B(x, -8, 3, 12, 1.4, m, 1.5); E(c, 27, -2, 7.6, 7.6, cau(c, 27, -2, 8, K.g, .7, .15)); E(c, 30, -2, 3.2, 4.4, '#ffffffcc', 0); }
   c.globalAlpha = .6; c.beginPath(); c.roundRect(-6, -7.5, 24, 2.4, 1.2); c.fillStyle = '#fff'; c.fill(); c.globalAlpha = 1; }
 
-const kho = new Map();
+const kho = khoTam(); let S = 4; // độ nét của mảnh, chọn theo cỡ thật trên màn hình
+const net = c => { const m = c.getTransform(), z = Math.hypot(m.a, m.b) * 1.08; return z <= 1 ? 1 : z <= 1.5 ? 1.5 : z <= 2 ? 2 : z <= 3 ? 3 : z <= 4 ? 4 : z <= 6 ? 6 : 8; };
 /** Ảnh vẽ sẵn của một mảnh */
-const manh = (id, sk, ten, x, y, w, h, f) => { const k = id + sk + ten; let m = kho.get(k); if (!m) { const cv = document.createElement('canvas'); cv.width = w * S; cv.height = h * S; const c = cv.getContext('2d'); c.scale(S, S); c.translate(-x, -y); f(c, mau(id, sk), id); m = { cv, x, y, w, h }; if (kho.size > 900) kho.clear(); kho.set(k, m); } return m; };
-const dan = (c, m) => c.drawImage(m.cv, m.x, m.y, m.w, m.h);
+const manh = (id, sk, ten, x, y, w, h, f) => { const m = kho(id + sk + ten + '@' + S, w * S, h * S, c => { c.scale(S, S); c.translate(-x, -y); f(c, mau(id, sk), id); }); m.o = [x, y, w, h]; return m; };
+const dan = (c, m) => danTam(c, m, ...m.o);
 /** Mũ kín thì ép tóc và cất đồ cài tóc. Số là độ cao đặt mũ */
 const KIN = { noel: -20, la: -19, vuong: -23, cong: -18, phu: -19, tiec: -24, meo: -22, quy: -21 }, HO = { halo: -34, nghe: -17, ninja: -17, wifi: -28 };
 const canhTay = (c, x, y, u, v, k) => { const vi = vien(k); const mx = (x + u) / 2 - 3, my = Math.max(y, v) + 2; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(mx, my, u, v); c.lineCap = 'round'; c.lineWidth = 9.4; c.strokeStyle = vi; c.stroke(); c.lineWidth = 6.6; c.strokeStyle = k; c.stroke(); };
@@ -139,7 +140,7 @@ const canhTay = (c, x, y, u, v, k) => { const vi = vien(k); const mx = (x + u) /
 const N = 13;
 /** Vẽ một bé, gốc toạ độ ở giữa chân, mặt quay phải. o: {t,a(rad),seed,look,hurt,charge,dead,roll,recoil,vk vũ khí đang cầm,cap cấp cường hoá} */
 export function drawChar(c, id, o) {
-  o = { t: 0, a: .7, seed: 0, look: [], roll: 0, recoil: 0, charge: 0, ...o }; const [sk = 'goc', mu = 'khong', hq = 'khong', , kt = 'goc', mt = 'goc', ki = 'khong', cn = 'khong'] = o.look || [], B = { ...BE[id], ...(kt !== 'goc' && { kt }), ...(mt !== 'goc' && { toc: NHUOM[mt][1] }) }, song = !o.dead, t = o.t + o.seed * 1.3, K = mau(id, sk), buoc = o.roll * .16, di = Math.min(1, Math.abs(Math.sin(buoc)) * 2), tho = song ? Math.sin(t * 2.6) : 0, nhun = tho * .8 - Math.abs(Math.sin(buoc)) * 3 * di, xep = mu in KIN || id === 'voi' || id === 'santa';
+  S = net(c); o = { t: 0, a: .7, seed: 0, look: [], roll: 0, recoil: 0, charge: 0, ...o }; const [sk = 'goc', mu = 'khong', hq = 'khong', , kt = 'goc', mt = 'goc', ki = 'khong', cn = 'khong'] = o.look || [], B = { ...BE[id], ...(kt !== 'goc' && { kt }), ...(mt !== 'goc' && { toc: NHUOM[mt][1] }) }, song = !o.dead, t = o.t + o.seed * 1.3, K = mau(id, sk), buoc = o.roll * .16, di = Math.min(1, Math.abs(Math.sin(buoc)) * 2), tho = song ? Math.sin(t * 2.6) : 0, nhun = tho * .8 - Math.abs(Math.sin(buoc)) * 3 * di, xep = mu in KIN || id === 'voi' || id === 'santa';
   const tk = B.kt + B.toc, dau = (ten, f) => manh(id, sk, ten + tk, -56, -62, 112, 120, (q, K) => f(q, K, B));
   c.save(); if (B.bay && song) { c.globalAlpha *= .22; E(c, 0, 0, 17, 3.6, '#2a1024', 0); c.globalAlpha /= .22; c.translate(0, -6 + Math.sin(t * 3) * 2.2); } if (!song) { c.translate(0, 2); c.rotate(-.12); }
   if (song) hao2(c, hq, t, false, 95);
