@@ -2,6 +2,8 @@
 
 Trang mini game Giáng sinh của team PPX2: https://noel-ppx2-9561.web.app
 
+**Máy mới: đọc [HUONG-DAN.md](HUONG-DAN.md) trước.**
+
 ## Cài lần đầu
 1. Cài [Git](https://git-scm.com) và [Node.js](https://nodejs.org).
 2. `git clone https://github.com/HaoPhamVan96/noel-ppx2.git`
@@ -20,12 +22,9 @@ Trang mini game Giáng sinh của team PPX2: https://noel-ppx2-9561.web.app
 **Không dùng `git push --force`.**
 
 ## Nối Firebase (chủ dự án làm một lần)
-Trong thư mục `web`, chạy `npx -y firebase-tools@16.0.1 init hosting:github` và trả lời:
-- kho: `HaoPhamVan96/noel-ppx2`
-- run a build script: **N**
-- automatic deployment when a PR is merged: **N**
-
-Lệnh này tự tạo khoá và cất vào GitHub. Các file nó tạo thêm trong `.github/workflows` thì xoá đi, kho đã có sẵn `len-web.yml`.
+1. Tải khoá ở Firebase: Project settings, Service accounts, **Generate new private key**.
+2. Cất nội dung file đó vào GitHub: Settings, Secrets and variables, Actions, tên `FIREBASE_SERVICE_ACCOUNT_NOEL_PPX2_9561`.
+3. Xoá file khoá trên máy. Không bao giờ để nó trong kho.
 
 Sửa `web/database.rules.json` thì chủ dự án phải tự đưa lên: ở nhánh main chạy `bash len-web.sh`.
 
