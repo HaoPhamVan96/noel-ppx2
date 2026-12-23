@@ -1,0 +1,1 @@
+const fs=require('fs'),D=__dirname,png=require('./png.js');eval(['art','scene','nan','krampus','linh','canh','xe','nen','nhen','viec','moi','moi2','nuong'].filter(f=>fs.existsSync(D+'/'+f+'.js')).map(f=>fs.readFileSync(D+'/'+f+'.js','utf8')).join('\n')+'\n'+fs.readFileSync(process.argv[2],'utf8'));

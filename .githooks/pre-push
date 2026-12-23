@@ -1,0 +1,13 @@
+#!/bin/sh
+# Chặn đẩy đè: nếu trên GitHub có code mà máy này chưa kéo về thì không cho đẩy, kể cả --force.
+zero=0000000000000000000000000000000000000000
+while read lref lsha rref rsha; do
+  [ "$rsha" = "$zero" ] && continue
+  if [ "$lsha" = "$zero" ]; then
+    [ "$rref" = refs/heads/main ] && { echo "Không được xoá nhánh main."; exit 1; }
+    continue
+  fi
+  if ! git merge-base --is-ancestor "$rsha" "$lsha" 2>/dev/null; then
+    echo "DỪNG: $rref trên GitHub có code máy này chưa kéo về. Chạy: bash day.sh \"ghi chú\""; exit 1
+  fi
+done

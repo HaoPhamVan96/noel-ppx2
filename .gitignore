@@ -1,0 +1,13 @@
+.firebase/
+firebase-debug.log
+node_modules/
+.env*
+.claude/settings.local.json
+# file chỉ dùng để thử trên máy
+web/public/test*.html
+web/public/two.html
+web/public/kit.js
+web/public/sim.js
+web/public/*.test.js
+web/public/*.cu.js
+web/public/ca/*.cu.js
