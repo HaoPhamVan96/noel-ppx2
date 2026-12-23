@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf8"><title>Bìa Xì Dách</title><style>body{margin:0;background:#222}canvas{display:block;width:1200px;height:600px}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@900&display=swap"><script src="../web/public/bai/la.js"></script><canvas id="c" width="1600" height="800"></canvas><script>
+/* mở bằng Edge ẩn, chụp 1200x600 rồi lưu thành web/public/xd/bia.jpg */
+(async()=>{try{await document.fonts.load('900 80px "Be Vietnam Pro"','AKQJ210')}catch{}const im=new Image;im.src='../web/public/bai/ban.jpg';await im.decode();const x=document.getElementById('c').getContext('2d');
+x.drawImage(im,0,40,1600,800,0,0,1600,800);x.globalCompositeOperation='color';x.fillStyle='#8a1430';x.globalAlpha=.8;x.fillRect(0,0,1600,800);x.globalCompositeOperation='source-over';x.globalAlpha=1;
+let g=x.createRadialGradient(900,400,100,900,400,950);g.addColorStop(0,'#ffe0803a');g.addColorStop(.45,'#0000');g.addColorStop(1,'#000b');x.fillStyle=g;x.fillRect(0,0,1600,800);
+const la=(k,X,Y,r,s)=>{x.save();x.translate(X,Y);x.rotate(r);x.scale(s,s);x.shadowColor='#000b';x.shadowBlur=34;x.shadowOffsetX=6;x.shadowOffsetY=16;x.drawImage(k,-150,-210);x.restore()};
+const lung=LA.lung();[[250,220,-.4,.6],[330,610,.3,.6],[1440,180,.5,.6],[1420,650,-.35,.6]].forEach(a=>la(lung,...a));
+la(LA.matBai(33),560,430,-.3,1.05);la(LA.matBai(42),1240,420,.3,1.05);la(LA.matBai(44),780,400,-.1,1.42);la(LA.matBai(47),1030,400,.13,1.42);
+let q=7;const R=()=>(q=q*16807%2147483647)/2147483647;for(let i=0;i<150;i++){x.globalAlpha=.25+R()*.6;x.fillStyle='#fff';x.beginPath();x.arc(R()*1600,R()*800,1+R()*4.5,0,7);x.fill()}})()</script>

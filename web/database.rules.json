@@ -46,6 +46,17 @@
         "$other": { ".validate": false }
       }
     },
+    "xidach": {
+      ".read": "auth != null",
+      ".indexOn": ["best", "at"],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['best','at'])",
+        "best": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && (!data.exists() || newData.val() >= data.val())" },
+        "at": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
     "wishes": {
       ".read": "auth != null",
       ".indexOn": ["at"],

@@ -36,6 +36,8 @@ Bản này chỉ chơi 1 mình được, vì phần online chỉ có trên trang
 - `web/public/index.html`: trang chủ, Đại náo, Đại chiến, xếp hạng
 - `web/public/contra.js`, `bd/`: Biệt Đội Noel
 - `web/public/banca.js`, `ca/`: Bắn cá
+- `web/public/bai.js`, `bai/`: Tiến Lên (lá bài `bai/la.js`, nền bàn và kiểu ghế trong `bai/` dùng chung với Xì Dách)
+- `web/public/xidach.js`, `xd/`: Xì Dách
 - `web/public/cloud.js`: phần nối mạng dùng chung
 - `web/database.rules.json`: quyền đọc ghi dữ liệu
 - `thiet-ke/`: bản thiết kế, code vẽ hình
