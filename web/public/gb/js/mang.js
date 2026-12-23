@@ -39,9 +39,9 @@ export class Mang {
   async tao(opt, u, solo) { const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random() * 32 | 0]).join(''), ph = this.moi(code, u); ph.solo = solo;
     ph.R = new Room(code, opt, (m, to) => this.phat(ph, m, to), () => this.khai()); if (!solo) { await this.noi(ph); if (this.ph !== ph) return; }
     ph.R.on(this.peer, { t: 'join', ...ph.u }); return ph; }
-  async noi(ph) { const net = await mo(ph.code, (k, v) => this.den(ph, k, v), on => this.doiMang(ph, on)); if (this.ph !== ph) return net.leave(); ph.net = net; ph.on = 1; if (ph.R) net.set('c-' + this.peer, JSON.stringify({ n: ph.u.name, q: [] })); this.nhip(ph); }
+  async noi(ph) { const net = await mo(ph.code, (k, v) => this.den(ph, k, v), on => this.doiMang(ph, on)); if (this.ph !== ph) return net.leave(); ph.net = net; ph.on = 1; this.thoai?.co(ph); if (ph.R) net.set('c-' + this.peer, JSON.stringify({ n: ph.u.name, q: [] })); this.nhip(ph); }
   /** Đường mạng của máy này đứt hoặc nối lại. Nối lại thì xin vào đúng ghế cũ */
-  doiMang(ph, on) { if (this.ph !== ph || !ph.net) return; ph.on = on; ph.im = 0; this.nhan({ t: 'mang', on }); if (on && !ph.R) this.xinVao(ph); }
+  doiMang(ph, on) { if (this.ph !== ph || !ph.net) return; ph.on = on; ph.im = 0; this.nhan({ t: 'mang', on }); if (on) this.thoai?.lai(); if (on && !ph.R) this.xinVao(ph); }
   xinVao(ph) { ph.next = null; ph.buf.clear(); this.lenh(ph, { t: 'join', ...ph.u, xem: ph.xem }); this.hen(ph); }
   /** Không ai trả lời: còn giữ được trận dở thì tự dựng lại, không thì báo phòng đã đóng */
   hen(ph) { clearTimeout(ph.han); ph.han = setTimeout(() => { if (this.ph !== ph || ph.next || ph.R) return; const d = ph.du || this.anh(ph); if (d && ph.on) return this.dung(ph, d); this.roi(); this.nhan({ t: 'hong', m: 'Phòng này không còn nữa.' }); }, ph.du ? 5000 : 8000); }
@@ -57,8 +57,8 @@ export class Mang {
   choiTiep(d, u) { if (!d.solo) return this.vao(d.code, u, 0, d); const ph = this.moi(d.code, u); ph.solo = true; this.dung(ph, d); }
   /** Chủ phòng mới nhận những người đang có mặt. Ai đang xin vào thì xử lý đúng lời xin của họ */
   donNguoi(ph, quen) { for (const [p, v] of Object.entries(ph.tho || {})) { let q = [], n = 'Khách'; try { ({ q, n } = JSON.parse(v.p)); } catch { } if (!quen.has(p) && q.some(x => x[1].t === 'join')) this.lenhDen(ph, p, v); else { ph.last.set(p, q.at(-1)?.[0] || 0); ph.R.join(p, { name: n, xem: !quen.has(p) }); } } }
-  moi(code, u) { this.roi(); return this.ph = { code, u: { ...u, kh: this.kh }, seq: 0, out: [], q: [], cmd: 0, buf: new Map(), c: new Set(), last: new Map(), ep: 1, room: null, start: null, turn: null, ops: [] }; }
-  roi() { const ph = this.ph; if (!ph) return; this.ph = null; if (ph.R && !ph.solo) { ph.R.gone(this.peer); this.day(ph); } ph.R?.destroy(); clearInterval(ph.iv); clearTimeout(ph.han); clearTimeout(ph.tk); ph.net?.leave(); this.khai(); }
+  moi(code, u) { this.roi(); this.ph = { code, u: { ...u, kh: this.kh }, seq: 0, out: [], q: [], cmd: 0, buf: new Map(), c: new Set(), last: new Map(), ep: 1, room: null, start: null, turn: null, ops: [] }; this.thoai?.moi(this.ph); return this.ph; }
+  roi() { const ph = this.ph; if (!ph) return; this.thoai?.roi(); this.ph = null; if (ph.R && !ph.solo) { ph.R.gone(this.peer); this.day(ph); } ph.R?.destroy(); clearInterval(ph.iv); clearTimeout(ph.han); clearTimeout(ph.tk); ph.net?.leave(); this.khai(); }
   gui(m) { const ph = this.ph; if (!ph) return; if (ph.R) ph.R.on(this.peer, m); else this.lenh(ph, m); }
   lenh(ph, m) { const q = ph.q, l = q.at(-1); if (l && l[1].t === m.t && (m.t === 'aim' || m.t === 'pos' || m.t === 'do' || m.t === 'cam')) q.pop(); q.push([++ph.cmd, m]); while (q.length > 8 || JSON.stringify(q).length > 1700) q.shift();
     if (!ph.cho) ph.cho = setTimeout(() => { ph.cho = 0; if (this.ph === ph) ph.net.set('c-' + this.peer, JSON.stringify({ n: ph.u.name, q })); }, 50); }
@@ -73,7 +73,7 @@ export class Mang {
   canh(ph) { const t = Date.now(), ngu = t - (ph.nhipCu || t) > 2500; ph.nhipCu = t; if (ph.R || !ph.im || !ph.on) return; if (ngu) ph.im = Math.max(ph.im, t + 9000); if (t > ph.im && ph.next) { ph.im = 0; ph.c.delete(ph.chu); if (ph.tho) delete ph.tho[ph.chu]; this.thay(ph); } }
   // ----- nhận -----
   den(ph, k, v) {
-    if (this.ph !== ph) return; const [loai, peer] = k.split('-');
+    if (this.ph !== ph) return; const [loai, peer] = k.split('-'); if (loai === 'm' || loai === 'v') return this.thoai?.den(ph, k, v);
     if (loai === 'c') { if (peer === this.peer) return; if (v) { ph.c.add(peer); if (ph.R) this.lenhDen(ph, peer, v); else ph.tho = { ...ph.tho, [peer]: v }; } else { ph.c.delete(peer); if (ph.tho) delete ph.tho[peer]; if (ph.R) { if (!ph.R.who(peer) && !ph.R.xem.some(x => x.peer === peer)) return; ph.R.gone(peer); } else if (peer === ph.chu) this.thay(ph); } return; }
     if (loai !== 'h' || !v?.s || peer === this.peer) return; let o; try { o = JSON.parse(v.s); } catch { return; }
     if (ph.R) { if (o.e > ph.ep || o.e === ph.ep && peer < this.peer) { ph.R.destroy(); ph.R = null; ph.ep = o.e; ph.next = null; ph.chu = peer; this.xinVao(ph); } return; } // người khác đã lên làm chủ
