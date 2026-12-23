@@ -5,15 +5,20 @@ import { Terrain, W, rng } from '../chung/terrain.js';
 import { Sim } from './sim.js';
 import { think } from './bot.js';
 import { goi } from '../chung/goi.js';
+import { BIEN, LA, LA_ROI, LA_DAI } from '../chung/bien.js';
 import { okLook, boNgauNhien } from '../js/ro.js';
+import { VUI } from './vui.js';
 
-const pick = a => a[Math.floor(Math.random() * a.length)], TICK = 33;
+const pick = a => a[Math.floor(Math.random() * a.length)], TICK = 33, TU_LUC = 1.25, GIU = 120000; // GIU: giữ ghế cho người rớt mạng
 const BOTS = ['Máy Tèo', 'Máy Tí', 'Máy Mít', 'Máy Bưởi', 'Máy Ổi', 'Máy Mận', 'Máy Sóc', 'Máy Bông'];
+/** Mã nhận ra người cũ, đã băm nên gửi cho cả phòng cũng không ai dùng lại được */
+const bam = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (const k of String(s)) { const c = k.charCodeAt(0); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+const maCua = m => Array.isArray(m.kh) && m.kh.length === 2 && m.kh.every(k => typeof k === 'string' && k.length > 7) ? m.kh.map(bam) : null, MAY = ' (máy)';
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').trim().slice(0, n);
 
 export class Room {
   constructor(code, { name, size, map, turn, kin, pb }, emit, onChange = () => {}) {
-    Object.assign(this, { code, name, size, map, kin: !!kin, pb: Object.hasOwn(BOSS, pb) ? pb : '', turnSec: turn || TURN_SEC, emit, onChange, players: [], xem: [], phase: 'lobby', timer: null, nextId: 1, ops: [] });
+    Object.assign(this, { code, name, size, map, kin: !!kin, pb: Object.hasOwn(BOSS, pb) ? pb : '', turnSec: turn || TURN_SEC, emit, onChange, players: [], xem: [], phase: 'lobby', timer: null, nextId: 1, ops: [], bienLuc: 3, laLuc: 5 });
   }
   info() { return { c: this.code, n: this.name, h: this.humans(), k: this.players.length, x: this.cho(), m: this.map, b: this.pb, p: this.phase === 'lobby' ? 0 : 1, a: this.kin ? 1 : 0, v: this.xem.length }; }
   /** Tổng số chỗ ngồi. Phó bản chỉ có một đội */
@@ -22,7 +27,7 @@ export class Room {
   cast(m) { this.emit(m); }
   sync() { this.cast(this.lobbyMsg()); this.onChange(); }
   lobbyMsg() { return { t: 'room', code: this.code, name: this.name, size: this.size, map: this.map, turn: this.turnSec, kin: this.kin, pb: this.pb, phase: this.phase === 'lobby' ? 'lobby' : 'play', xem: this.xem.length,
-    players: this.players.map(p => ({ id: p.id, peer: p.peer || 0, name: p.name, team: p.team, char: p.char, bag: p.bag, sup: p.sup, pet: p.pet, tb: p.tb, nc: p.nc, bt: p.bt, boss: p.boss || '', con: p.con || 0, r: p.r || 0, look: p.look, ok: p.host || !p.peer || !!p.ok, host: !!p.host, bot: p.bot || 0 })) }; }
+    players: this.players.map(p => ({ id: p.id, peer: p.peer || 0, ma: p.ma || 0, mat: p.mat ? 1 : 0, name: p.name + (p.mat ? MAY : ''), team: p.team, char: p.char, bag: p.bag, sup: p.sup, pet: p.pet, tb: p.tb, nc: p.nc, bt: p.bt, boss: p.boss || '', con: p.con || 0, r: p.r || 0, look: p.look, ok: p.host || !p.peer || !!p.ok, host: !!p.host, bot: p.bot || 0 })) }; }
   chat(from, m, sys) { this.cast({ t: 'chat', from: from?.name, team: from?.team ?? 2, id: from?.id, m, sys }); }
   count(t) { return this.players.filter(p => p.team === t).length; }
   humans() { return this.players.filter(p => p.peer).length; }
@@ -30,22 +35,32 @@ export class Room {
 
   // ---------- vào, ra ----------
   add(u, team = this.pb || this.count(0) <= this.count(1) ? 0 : 1) {
-    const M = mixDo(), p = { id: this.nextId++, peer: u.peer || null, name: u.name, bot: u.bot || 0, team, char: u.char || pick(CHAR_IDS.filter(c => !this.players.some(q => q.char === c))), bag: okBag(u.bag) ? u.bag : M.bag, sup: okSup(u.sup) ? u.sup : M.sup, pet: okPet(u.pet) ? u.pet : M.pet, tb: okTb(u.tb) ? u.tb : M.tb, nc: okNc(u.nc) ? u.nc : M.nc, bt: okBt(u.bt) ? u.bt : [1 + Math.floor(Math.random() * 20), 'tan'], look: okLook(u.look) ? u.look : boNgauNhien(), ok: false, host: !!u.peer && !this.players.some(q => q.host) };
+    const M = mixDo(), p = { id: this.nextId++, peer: u.peer || null, name: u.name, bot: u.bot || 0, team, char: u.char || pick(CHAR_IDS.filter(c => !this.players.some(q => q.char === c))), bag: okBag(u.bag) ? u.bag : M.bag, sup: okSup(u.sup) ? u.sup : M.sup, pet: okPet(u.pet) ? u.pet : M.pet, tb: okTb(u.tb) ? u.tb : M.tb, nc: okNc(u.nc) ? u.nc : M.nc, bt: okBt(u.bt) ? u.bt : [1 + Math.floor(Math.random() * 20), 'tan'], look: okLook(u.look) ? u.look : boNgauNhien(), ok: false, ma: u.ma || null, mat: 0, host: !!u.peer && !this.players.some(q => q.host) };
     this.players.push(p); return p;
   }
   addBot(team, lvl) { if (this.phase === 'lobby' && this.count(team) < this.size) this.add({ name: BOTS.find(n => !this.players.some(p => p.name === n)) || 'Máy', bot: Math.max(this.pb ? 2 : 1, [1, 2, 3].includes(lvl) ? lvl : 2) }, team); }
   fill(lvl = 2) { for (const t of this.pb ? [0] : [0, 1]) while (this.count(t) < this.size) this.addBot(t, lvl); }
   /** Người mới: ngồi ghế trống, không có thì thay một máy, hết chỗ thì xem */
   join(peer, m) {
-    const name = clean(m.name, 16) || 'Khách'; let p = this.who(peer);
+    const name = clean(m.name, 16) || 'Khách', ma = maCua(m); let p = this.who(peer);
+    if (!p && !m.xem && this.phase !== 'lobby' && (p = this.gheCu(ma))) return this.veGhe(p, peer, name, ma);
     if (!p) {
-      const char = Object.hasOwn(CHARS, m.char) ? m.char : null; this.xem = this.xem.filter(x => x.peer !== peer);
-      if (this.phase === 'lobby' && this.players.length < this.cho()) p = this.add({ ...m, peer, name, char, bot: 0 });
-      else { const h = t => this.players.filter(q => q.team === t && q.peer).length, b = this.players.filter(q => !q.peer && !q.boss && (this.phase === 'lobby' || q.alive)).sort((a, b) => h(a.team) - h(b.team) || (b.hp || 0) - (a.hp || 0))[0];
-        if (b && !m.xem) { p = b; Object.assign(p, { peer, name, bot: 0, host: !this.players.some(q => q.host) }); if (this.phase === 'lobby') this.mac(p, m); else if (okLook(m.look)) p.look = m.look; if (okBt(m.bt)) p.bt = m.bt; p.ok = false; } else this.xem.push({ peer, name }); }
+      const char = Object.hasOwn(CHARS, m.char) ? m.char : null, cuX = this.xem.find(x => x.peer === peer); this.xem = this.xem.filter(x => x.peer !== peer);
+      if (this.phase === 'lobby' && !m.xem && this.players.length < this.cho()) p = this.add({ ...m, peer, name, char, bot: 0, ma });
+      else { const h = t => this.players.filter(q => q.team === t && q.peer).length, b = this.players.filter(q => !q.peer && !q.boss && !(q.mat && Date.now() - q.mat < GIU) && (this.phase === 'lobby' || q.alive)).sort((a, b) => h(a.team) - h(b.team) || (b.hp || 0) - (a.hp || 0))[0];
+        if (b && !m.xem) { p = b; Object.assign(p, { peer, name, ma, mat: 0, bot: 0, host: !this.players.some(q => q.host) }); if (this.phase === 'lobby') this.mac(p, m); else if (okLook(m.look)) p.look = m.look; if (okBt(m.bt)) p.bt = m.bt; p.ok = false; } else this.xem.push({ ...cuX, peer, name, ma: m.xem ? null : ma }); }
+      if (!p) this.emit({ t: 'diem', d: this.xem.at(-1).diem ??= 20, moi: 1 }, peer);
       this.emit({ t: 'me', id: p ? p.id : -1, code: this.code }, peer); this.sync(); this.chat(null, p ? `${name} vào phòng` : `${name} vào xem`, 1);
     } else { this.emit({ t: 'me', id: p.id, code: this.code }, peer); this.emit(this.lobbyMsg(), peer); }
     if (this.phase !== 'lobby') this.emit(this.startMsg(), peer);
+  }
+  /** Ghế của người này trong trận: cùng tab thì lấy lại ngay, cùng máy thì chỉ lấy ghế đang trống */
+  gheCu(ma) { return ma && (this.players.find(p => p.ma?.[0] === ma[0]) || this.players.find(p => !p.peer && p.ma?.[1] === ma[1])) || null; }
+  /** Người rớt mạng quay lại: trả đúng nhân vật, máu và đồ đang có. Đang tới lượt thì được tự bắn tiếp */
+  veGhe(p, peer, name, ma) {
+    this.xem = this.xem.filter(x => x.peer !== peer); Object.assign(p, { peer, name, ma, mat: 0, bot: 0, host: p.host || !this.players.some(q => q.host) }); const luot = this.cur === p && this.phase === 'turn' && !this.bot?.charged;
+    if (luot) { this.bot = null; this.deadline = Math.max(this.deadline, Date.now() + 12000); }
+    this.emit({ t: 'me', id: p.id, code: this.code }, peer); this.sync(); this.emit(this.startMsg(), peer); if (luot) this.cast(this.turnMsg()); this.chat(null, `${name} đã vào lại trận`, 1);
   }
   /** Mặc đồ mới cho một người, món nào sai thì bỏ qua */
   mac(p, m) { if (Object.hasOwn(CHARS, m.char)) p.char = m.char; for (const [k, ok] of [['bag', okBag], ['sup', okSup], ['pet', okPet], ['tb', okTb], ['nc', okNc], ['bt', okBt], ['look', okLook]]) if (ok(m[k])) p[k] = m[k]; }
@@ -53,13 +68,14 @@ export class Room {
     const x = this.xem.find(x => x.peer === peer); if (x) { this.xem = this.xem.filter(q => q !== x); return this.sync(); }
     const p = this.who(peer); if (!p) return; const name = p.name; p.peer = null; p.dir = 0;
     if (p.host) { p.host = false; const n = this.players.find(q => q.peer); if (n) n.host = true; }
-    if (this.phase === 'lobby') this.players = this.players.filter(q => q !== p); else { p.bot = 2; p.name = BOTS.find(n => !this.players.some(q => q.name === n)) || 'Máy'; if (this.cur === p && this.phase === 'turn') this.bot = { at: Date.now() + 600, g: think(this, p) }; }
-    this.chat(null, `${name} rời phòng${this.phase === 'lobby' ? '' : ', máy đánh thay'}`, 1); this.sync();
+    if (this.phase === 'lobby') this.players = this.players.filter(q => q !== p); else { p.bot = 2; p.mat = Date.now(); if (this.cur === p && this.phase === 'turn') this.bot = { at: Date.now() + 600, g: think(this, p) }; }
+    this.chat(null, `${name} rời phòng${this.phase === 'lobby' ? '' : ', máy đánh thay. Vào lại là chơi tiếp'}`, 1); this.sync();
+    if (p.mat) { const x = this.xem.find(x => x.ma && x.ma[1] === p.ma?.[1]); if (x) this.veGhe(p, x.peer, x.name, x.ma); }
   }
   on(peer, m) {
     if (m.t === 'join') return this.join(peer, m); const p = this.who(peer);
     if (m.t === 'chat') { const s = clean(m.m, 120), f = p || this.xem.find(x => x.peer === peer); if (s && f) this.chat(f, s); return; }
-    if (!p) return; const H = p.host && this.phase === 'lobby', L = this.phase === 'lobby', turn = this.phase === 'turn' && this.cur === p && !this.bot;
+    if (!p) return this.khan(peer, m); if (m.t === 'ma') return this.maLam(p, m.k); const H = p.host && this.phase === 'lobby', L = this.phase === 'lobby', turn = this.phase === 'turn' && this.cur === p && !this.bot;
     if (m.t === 'char' && L && Object.hasOwn(CHARS, m.c)) { p.char = m.c; this.sync(); }
     else if (m.t === 'do' && L) { this.mac(p, m); this.sync(); }
     else if (m.t === 'ok' && L) { p.ok = !!m.v; this.sync(); }
@@ -80,58 +96,70 @@ export class Room {
   start(lvl = 2) {
     const cho = this.players.filter(p => p.peer && !p.host && !p.ok); if (cho.length) return this.send(this.players.find(p => p.host), { t: 'err', m: `Chưa sẵn sàng: ${cho.map(p => p.name).join(', ')}` });
     if (this.pb) this.thaBoss(lvl); else if (!this.count(0) || !this.count(1)) this.fill(lvl);
-    this.mapId = this.map === 'rand' ? this.pb ? BOSS[this.pb].map : pick(MAP_IDS) : this.map; this.seed = Math.floor(Math.random() * 1e9); this.T = new Terrain().generate(this.mapId, this.seed); this.ops = []; this.turnNo = 0; this.cur = null; this.giong = false;
+    this.mapId = this.map === 'rand' ? this.pb ? BOSS[this.pb].map : pick(MAP_IDS) : this.map; this.seed = Math.floor(Math.random() * 1e9); this.T = new Terrain().generate(this.mapId, this.seed); this.ops = []; this.turnNo = 0; this.cur = null; this.giong = false; this.bienLuc = 2 + Math.floor(Math.random() * 4); this.laLuc = 3 + Math.floor(Math.random() * 4); this.giuGio = false;
     const r = rng(this.seed + 5);
     for (const t of [0, 1]) { const ps = this.players.filter(p => p.team === t), sp = this.T.spawns(t, ps.length, r);
       ps.forEach((p, i) => { const c = CHARS[p.char], hp = p.boss ? p.con ? 260 : mauBoss(this.count(0), p.lvl) : Math.round(c.hp + chiSo(p).mau); Object.assign(p, { x: sp[i].x, y: sp[i].y, f: t ? -1 : 1, a: 45, hp, maxHp: hp, gau: !p.boss && p.tb[3] === 'gau', gian: false, chan: false, alive: true, delay: Math.random() * 60 + (p.peer ? 0 : 60), rage: p.tb[3] === 'keo' ? 45 : 0, shield: !p.boss && p.tb[3] === 'khien', burn: 0, burnN: 0, chill: false, hu: [], nay: [], docN: 0,
-        items: Object.fromEntries(p.sup.map(k => [k, 0])), pcd: 0, tl: tlMax(p), an: 0, mien: false, dealt: 0, kills: 0, dung: new Set(), move: 0, fx: {} }); p.def = this.giap(p); }); }
-    this.phase = 'intro'; this.rollWind(true); this.sync(); this.cast(this.startMsg()); this.wait(2600, () => this.nextTurn()); this.run();
+        items: Object.fromEntries(p.sup.map(k => [k, 0])), pcd: 0, tk: null, phep: 0, xin: false, to: 0, giuKhien: false, tl: tlMax(p), an: 0, mien: false, dealt: 0, kills: 0, dung: new Set(), move: 0, fx: {} }); p.def = this.giap(p); }); }
+    this.vuiMoi(); this.khanMoi(); this.phase = 'intro'; this.rollWind(true); this.sync(); this.cast(this.startMsg()); this.wait(2600, () => this.nextTurn()); this.run();
   }
   /** Boss và hai bé con ra trận, hết trận thì đi */
   thaBoss(lvl) { const B = BOSS[this.pb], l = [1, 2, 3].includes(lvl) ? lvl : 2; this.players = this.players.filter(p => !p.boss);
     for (const con of [1, 0, 1]) { const p = this.add({ name: con ? B.con : B.name, bot: con ? 1 : l, char: 'voi', tb: ['trang', 'trang', 'trang', 'nuoc'], pet: 'dua', bt: [con ? 5 : 60, 'tan'] }, 1); Object.assign(p, { boss: this.pb, con, lvl: l, r: con ? 0 : B.r }); } }
   run() { clearInterval(this.timer); this.timer = setInterval(() => this.nhip(), TICK); }
   nhip() { if (this.phase === 'lobby') return; try { this.tick(); } catch (e) { console.error('Lỗi trong phòng', e); this.finish(-1); } }
-  pub(p) { return { id: p.id, name: p.name, team: p.team, char: p.char, bag: p.bag, sup: p.sup, pet: p.pet, tb: p.tb, nc: p.nc, bt: p.bt, boss: p.boss || '', con: p.con || 0, r: p.r || 0, look: p.look, bot: p.bot, x: p.x, y: p.y, f: p.f, a: Math.round(p.a * 10) / 10, hp: p.hp, maxHp: p.maxHp, alive: p.alive, rage: Math.round(p.rage), shield: p.shield, burn: p.burnN > 0, bn: [p.burn, p.burnN], chill: p.chill, hu: [...new Set([...p.nay, ...p.hu])], docN: p.docN, an: p.an, tl: p.tl, items: p.items, pcd: p.pcd, delay: Math.round(p.delay), dealt: p.dealt, kills: p.kills }; }
-  startMsg() { return { t: 'start', map: this.mapId, seed: this.seed, ops: this.ops, wind: this.wind, players: this.players.map(p => this.pub(p)), turn: this.phase === 'turn' ? this.turnMsg() : null }; }
-  turnMsg() { return { t: 'turn', id: this.cur.id, n: this.turnNo, wind: this.wind, left: Math.max(0, this.deadline - Date.now()), total: this.turnSec * 1000, move: this.cur.move, order: this.order(), mult: this.mult(), players: this.players.map(p => { const o = this.pub(p); delete o.bag; delete o.sup; delete o.pet; delete o.tb; delete o.nc; delete o.bt; delete o.look; delete o.maxHp; return o; }) }; }
+  pub(p) { return { id: p.id, name: p.name + (p.mat ? MAY : ''), team: p.team, char: p.char, bag: p.bag, sup: p.sup, pet: p.pet, tb: p.tb, nc: p.nc, bt: p.bt, boss: p.boss || '', con: p.con || 0, r: p.r || 0, look: p.look, bot: p.bot, x: p.x, y: p.y, f: p.f, a: Math.round(p.a * 10) / 10, hp: p.hp, maxHp: p.maxHp, alive: p.alive, rage: Math.round(p.rage), shield: p.shield, burn: p.burnN > 0, bn: [p.burn, p.burnN], chill: p.chill, hu: [...new Set([...p.nay, ...p.hu])], docN: p.docN, an: p.an, tl: p.tl, items: p.items, pcd: p.pcd, delay: Math.round(p.delay), dealt: p.dealt, kills: p.kills, phep: p.phep || 0, xin: p.xin ? 1 : 0, to: p.to || 0 }; }
+  startMsg() { return { t: 'start', map: this.mapId, seed: this.seed, ops: this.ops, ...this.vuiMang(), wind: this.wind, players: this.players.map(p => this.pub(p)), turn: this.phase === 'turn' ? this.turnMsg() : null }; }
+  turnMsg() { return { t: 'turn', id: this.cur.id, n: this.turnNo, ...this.vuiMang(), wind: this.wind, left: Math.max(0, this.deadline - Date.now()), total: this.turnSec * 1000, move: this.cur.move, order: this.order(), mult: this.mult(), players: this.players.map(p => { const o = this.pub(p); delete o.bag; delete o.sup; delete o.pet; delete o.tb; delete o.nc; delete o.bt; delete o.look; delete o.maxHp; return o; }) }; }
   order() { const v = this.players.filter(p => p.alive).map(p => ({ id: p.id, d: p.delay })), out = []; if (this.cur?.alive) { out.push(this.cur.id); v.find(q => q.id === this.cur.id).d += 600; }
     while (out.length < 8 && v.length) { v.sort((a, b) => a.d - b.d); out.push(v[0].id); v[0].d += 620; } return out; }
   mult() { return this.turnNo > 45 ? 2 : this.turnNo > 28 ? 1.5 : 1; }
   rollWind(force) { if (!force && Math.random() < .55) return; const s = Math.round(Math.random() ** 1.3 * 24), a = Math.random() * Math.PI * 2; this.wind = { s, a: +a.toFixed(3), x: +(Math.cos(a) * s).toFixed(2), y: +(Math.sin(a) * s * .5).toFixed(2) }; }
   wait(ms, fn) { this.nextAt = Date.now() + ms; this.nextFn = fn; }
+  /** Chuyện lạ của bản đồ, xen giữa hai lượt. Không bao giờ hạ gục ai, chỉ làm trận đổi chiều */
+  troi() {
+    const L = LA[this.mapId]; if (!L || this.turnNo < this.laLuc) return false; this.laLuc = this.turnNo + 5 + Math.floor(Math.random() * 4); this.phase = 'wait'; this.cur = null;
+    const S = this.players.filter(p => p.alive), nguoi = S.filter(p => !p.boss), m = { t: 'troi', k: this.mapId, h: Math.random() < .5 ? -1 : 1, p: [] };
+    if (L.kieu === 'roi') { const xa = [...S].sort(() => Math.random() - .5).slice(0, 3); for (const p of xa) { const x = Math.max(20, Math.min(W - 20, Math.round(p.x + (Math.random() - .5) * 240))), y = this.T.ground(x); if (y > 0) m.p.push([x, y]); } }
+    else if (L.kieu === 'qua') { const p = pick(nguoi.length ? nguoi : S); m.p.push([p.x, p.y]); m.id = p.id; } else if (L.kieu === 'gio') { const s = 17 + Math.floor(Math.random() * 8), a = (m.h > 0 ? 0 : Math.PI) + (Math.random() - .5) * .9; this.wind = { s, a: +a.toFixed(3), x: +(Math.cos(a) * s).toFixed(2), y: +(Math.sin(a) * s * .5).toFixed(2) }; this.giuGio = true; m.wind = this.wind; }
+    if (L.kieu === 'roi' && !m.p.length) return false; this.cast(m);
+    const mau = (p, v, k) => { v = v > 0 ? Math.min(v, p.maxHp - p.hp) : -Math.min(-v, p.hp - 1); if (v) { p.hp += v; this.cast({ t: 'hp', id: p.id, v, hp: p.hp, k }); } };
+    this.wait(LA_ROI * 1000, () => { if (L.kieu === 'hoi') for (const p of nguoi) mau(p, 160, 'heal'); else if (L.kieu === 'no') for (const p of nguoi) this.them(p, 25); else if (L.kieu === 'qua') { const p = this.players.find(p => p.id === m.id); mau(p, 300, 'heal'); this.them(p, 30); }
+      else if (L.kieu === 'roi') for (const p of S) for (const [x, y] of m.p) { const d = Math.hypot(p.x - x, p.y - y) - (p.r || 0); if (d > 78) continue; mau(p, -Math.round(150 * (1 - .5 * Math.max(0, d) / 78) * (1 - (p.def || 0)) * (p.shield ? .5 : 1)), 'burn'); if (p.r || p.hp < 260) continue; if (L.doc) p.docN = 2; if (L.lanh) p.chill = true; if (L.chay) { p.burn = 35; p.burnN = 2; } }
+      this.wait((LA_DAI - LA_ROI) * 1000, () => this.nextTurn()); }); return true;
+  }
   nextTurn() {
-    if (this.checkEnd()) return;
+    if (this.checkEnd() || this.vui() || this.vuiLuot !== this.turnNo && this.troi()) return;
     { const b = this.players.find(p => p.r); if (b && !b.alive) for (const q of this.players) if (q.con && q.alive) { q.alive = false; q.hp = 0; this.cast({ t: 'ko', id: q.id }); } if (this.checkEnd()) return; if (b && !b.gian && b.hp < b.maxHp * .5) { b.gian = true; b.rage = RAGE_MAX; this.cast({ t: 'gian', id: b.id }); } }
     if (this.pb && this.turnNo > 30 + 12 * this.count(0)) { /* phó bản kéo dài quá thì giông nổi lên, ai cũng mất máu, để trận luôn có kết thúc */
       if (!this.giong) { this.giong = true; this.chat(null, 'Giông nổi lên, mỗi lượt ai cũng mất máu!', 1); } for (const q of this.players) if (q.alive) { const v = Math.min(q.hp, Math.round(q.maxHp * .07)); q.hp -= v; this.cast({ t: 'hp', id: q.id, v: -v, hp: q.hp, k: 'burn' }); if (q.hp <= 0) { q.alive = false; this.cast({ t: 'ko', id: q.id }); } } if (this.checkEnd()) return; }
     const p = this.players.filter(p => p.alive).sort((a, b) => a.delay - b.delay)[0], base = p.delay; for (const q of this.players) q.delay -= base;
-    this.cur = p; this.turnNo++; p.shield = false; p.chan = !p.boss && !!PETS[p.pet].chan; p.tl = tlMax(p); p.pcd = Math.max(0, p.pcd - 1); for (const k in p.items) p.items[k] = Math.max(0, p.items[k] - 1); p.dung = new Set(); p.fx = {}; p.an = Math.max(0, p.an - 1); p.nay = p.hu; p.hu = []; p.mienKhoa = !!biKhoa(p.nay); /* vừa bị khoá thì không bị khoá tiếp lượt kế */ p.move = p.r || p.nay.includes('dinh') ? 0 : Math.round(this.di(p) * (p.chill ? .3 : 1)); p.chill = false; this.them(p, 17); this.rollWind();
+    this.cur = p; this.turnNo++; this.diVat(); p.shield = p.giuKhien; p.giuKhien = false; p.chan = !p.boss && !!PETS[p.pet].chan; p.tl = tlMax(p); p.pcd = Math.max(0, p.pcd - 1); for (const k in p.items) p.items[k] = Math.max(0, p.items[k] - 1); p.dung = new Set(); p.fx = {}; p.an = Math.max(0, p.an - 1); p.nay = p.hu; p.hu = []; p.mienKhoa = !!biKhoa(p.nay); /* vừa bị khoá thì không bị khoá tiếp lượt kế */ p.move = p.r || p.nay.includes('dinh') ? 0 : Math.round(this.di(p) * (p.chill ? .3 : 1)); p.chill = false; this.them(p, 17); if (this.giuGio) this.giuGio = false; else this.rollWind();
     if (p.burnN > 0 || p.docN > 0) { const v = Math.min((p.burnN-- > 0 ? Math.round(p.burn * 1.6) : 0) + (p.docN-- > 0 ? 55 : 0), p.hp); p.burnN = Math.max(0, p.burnN); p.docN = Math.max(0, p.docN); p.hp -= v; this.cast({ t: 'hp', id: p.id, v: -v, hp: p.hp, k: 'burn' }); if (p.hp <= 0) { p.alive = false; this.cast({ t: 'ko', id: p.id }); this.phase = 'wait'; return this.wait(1500, () => this.nextTurn()); } }
     const hoi = p.boss ? 0 : (PETS[p.pet].hoi || 0) + (chiSo(p).bo === 'tim' ? 35 : 0) + (p.gau && p.hp < p.maxHp * .35 ? (p.gau = false, 300) : 0); if (hoi && p.hp < p.maxHp) { const v = Math.min(hoi, p.maxHp - p.hp); p.hp += v; this.cast({ t: 'hp', id: p.id, v, hp: p.hp, k: 'heal' }); }
     if (p.r) p.nay = p.nay.filter(k => k !== 'bang'); if (p.nay.includes('bang')) { p.nay = []; p.mien = true; p.delay += 520; this.cast({ t: 'skip', id: p.id, bang: 1 }); this.phase = 'wait'; return this.wait(1300, () => this.nextTurn()); }
     p.mien = false; this.batDau(p);
   }
-  batDau(p) { this.phase = 'turn'; this.began = Date.now(); this.deadline = this.began + this.turnSec * 1000; this.cast(this.turnMsg()); this.bot = p.peer ? null : { at: Date.now() + 700, g: think(this, p) }; }
+  batDau(p) { this.phase = 'turn'; this.began = Date.now(); this.deadline = this.began + this.turnSec * 1000; this.cast(this.turnMsg()); this.bot = p.peer ? null : { at: Date.now() + 700, g: think(this, p) }; this.maHen(); }
   checkEnd() { const a = [0, 1].map(t => this.players.some(p => p.team === t && p.alive)); if (a[0] && a[1]) return false; this.finish(a[0] ? 0 : a[1] ? 1 : -1); return true; }
   finish(win) {
-    clearInterval(this.timer); this.timer = null; this.phase = 'lobby'; this.cur = null; this.nextFn = null; this.bot = null; const boss = this.pb; for (const p of this.players) p.ok = false;
-    this.cast({ t: 'over', win, pb: boss, stats: this.players.filter(p => !p.con).map(p => ({ id: p.id, name: p.name, team: p.team, char: p.char, look: p.look, bag: p.bag, nc: p.nc, bt: p.bt, boss: p.boss || '', dealt: p.dealt || 0, kills: p.kills || 0 })).sort((a, b) => b.dealt - a.dealt) }); this.players = this.players.filter(p => !p.boss); this.sync();
+    clearInterval(this.timer); this.timer = null; this.phase = 'lobby'; this.cur = null; this.nextFn = null; this.bot = null; const boss = this.pb, lay = this.danhHieu(); this.khanCuoi(win); for (const p of this.players) p.ok = false;
+    this.cast({ t: 'over', win, pb: boss, stats: this.players.filter(p => !p.con).map(p => ({ id: p.id, name: p.name, team: p.team, char: p.char, look: p.look, bag: p.bag, nc: p.nc, bt: p.bt, boss: p.boss || '', dealt: p.dealt || 0, kills: p.kills || 0, lay: lay[p.id] || '', pha: p.tk?.pha || 0 })).sort((a, b) => b.dealt - a.dealt) }); this.players = this.players.filter(p => !p.boss && !p.mat); this.sync();
   }
   tick() {
     const now = Date.now();
     if (this.nextFn) { if (now < this.nextAt) return; const f = this.nextFn; this.nextFn = null; return f(); }
-    if (this.phase !== 'turn') return; const p = this.cur;
+    if (this.phase !== 'turn') return; const p = this.cur; this.maTick(now);
     if (this.bot) { if (now < this.bot.at) return; const b = this.bot;
       if (!b.plan) { const t = performance.now(); let r; do r = b.g.next(); while (!r.done && performance.now() - t < 7); if (r.done) { b.plan = r.value; b.at = now + 250; p.f = r.value.f; this.cast({ t: 'pos', id: p.id, x: p.x, y: p.y, f: p.f, m: p.move }); this.cast({ t: 'aim', id: p.id, a: +b.plan.a.toFixed(1) }); this.cast({ t: 'cam', id: p.id, w: b.plan.w }); } return; }
       if (b.plan.items.length) { b.at = now + 480; return this.useItem(p, b.plan.items.shift()); }
       p.a = b.plan.a; if (!b.charged) { b.charged = true; b.at = now + 300 + 1300 * b.plan.p; return this.cast({ t: 'charge', id: p.id, on: 1 }); }
-      return this.fire(p, b.plan.a, b.plan.p, b.plan.w); }
+      const l = b.lech ? (Math.random() < .5 ? -1 : 1) : 0; /* bị ma che mắt thì bắn lệch */ return this.fire(p, b.plan.a + l * (4 + Math.random() * 6), b.plan.p + l * (.03 + Math.random() * .05), b.plan.w); }
     if (now > this.deadline + 1500) { this.tru(p); p.delay += 520; p.nay = []; this.cast({ t: 'skip', id: p.id }); this.phase = 'wait'; this.wait(700, () => this.nextTurn()); }
   }
   /** Máy người chơi tự đi cho mượt, trọng tài kiểm tra lại quãng đường và chỗ đứng */
   setPos(p, m) {
-    if (![m.x, m.y].every(Number.isInteger)) return; if (m.f === 1 || m.f === -1) p.f = m.f; const d = Math.abs(m.x - p.x);
+    if (![m.x, m.y].every(Number.isInteger) || Date.now() - (p.truotLuc || 0) < 350) return; if (m.f === 1 || m.f === -1) p.f = m.f; const d = Math.abs(m.x - p.x);
     if (d && d <= p.move + 1 && m.x > 5 && m.x < W - 5 && this.T.solid(m.x, m.y) && !this.T.solid(m.x, m.y - 6)) { p.x = m.x; p.y = m.y; p.move = Math.max(0, Math.min(p.move - d, m.m | 0)); }
     this.cast({ t: 'pos', id: p.id, x: p.x, y: p.y, f: p.f, m: p.move });
   }
@@ -176,29 +204,34 @@ export class Room {
       else if (k === 'khien') p.shield = true; else if (k === 'an') p.an = 2; else if (k === 'no') p.rage = Math.min(RAGE_MAX, p.rage + 50); else if (k === 'gio') this.rollWind(true); }
     xong(1);
   }
+  /** Tới lúc bản đồ nổi chuyện thì chọn trước chỗ đạn sẽ bị ném tới: người bắn, một người bất kỳ, hoặc chỗ trống. Không báo trước cho ai */
+  chonBien(p) { if (this.turnNo < this.bienLuc || !BIEN[this.mapId]) return null; const L = this.players.filter(q => q.alive), r = Math.random(), q = r < .3 ? p : r < .8 ? pick(L) : null, x = q ? q.x : 120 + Math.random() * (W - 240);
+    return { k: this.mapId, sau: .45 + Math.random() * .8, den: { x, y: q ? q.y - (q.r || 26) : Math.max(300, this.T.ground(Math.round(x))) } }; }
   fire(p, a, pow, w) {
     const K = kit(p); if (this.cur !== p || this.phase !== 'turn' || !Number.isFinite(a) || !Number.isFinite(pow) || !K[w]) return;
     const C = CHARS[p.char]; if (w >= POW0 && (p.rage < RAGE_MAX || biKhoa(p.nay))) w -= POW0;
     a = Math.max(C.aim[0], Math.min(C.aim[1], a)); pow = Math.max(.03, Math.min(1, pow)); p.a = a; if (p.nay.includes('choang')) a += (Math.random() < .5 ? -1 : 1) * (3 + Math.random() * 4); this.phase = 'shot'; this.bot = null; const plane = !!p.fx.plane, big = w >= POW0 && !plane, fx = Object.keys(p.fx), D = tinhDo(fx, big), bang = !!p.fx.bang;
     for (const q of this.players) q.def = this.giap(q); const C2 = chiSo(p), bk = !plane && Math.random() * 100 < C2.may, sau = p.delay;
     const V = this.players.map(Sim.view), me = V.find(v => v.id === p.id);
-    const pet = PETS[p.pet], ru = p.fx.thu && p.pet === 'may' && !plane, s = new Sim(this.T, V, this.gio(p), me, { mult: this.mult() * D.he * this.manh(p) * (1 + (C2.cong + (w >= 0 && !p.boss ? suc(p.nc?.[w % POW0 - 2] || 0) : 0)) / 100) * (big && C2.bo === 'lua' ? 1.12 : 1) * (bk ? C2.bo === 'la' ? 1.8 : 1.5 : 1) * (big ? 1 : pet.suc || 1) * (p.fx.thu && p.pet === 'soi' ? 1.6 : 1) * (p.nay.includes('yeu') ? .67 : 1), nhe: (this.turnNo <= this.players.length ? .4 : 1) * (D.n > 1 || D.tia ? .45 : 1), hoi: D.he * 1.5, bang, dan: !!p.fx.dan }).shoot(me, p.f, a, pow, plane ? 'plane' : K[w].key, D);
-    this.ops.push(...s.ops); p.nay = []; if (big) p.rage = 0; this.tru(p); p.delay += (plane ? 450 : K[w].delay) + (Date.now() - this.began) / 1000 * 6; p.delay = sau + (p.delay - sau) * (1 - Math.min(40, C2.nhanh) / 100) * (p.r ? [1, 1, .72, .56, .46][this.count(0)] : p.con ? 1.5 : 1);
+    const pet = PETS[p.pet], ru = p.fx.thu && p.pet === 'may' && !plane, he = this.mult() * D.he * this.manh(p) * (1 + (C2.cong + (w >= 0 && !p.boss ? suc(p.nc?.[w % POW0 - 2] || 0) : 0)) / 100) * (big && C2.bo === 'lua' ? 1.12 : 1) * (bk ? C2.bo === 'la' ? 1.8 : 1.5 : 1) * (big ? 1 : pet.suc || 1) * (p.fx.thu && p.pet === 'soi' ? 1.6 : 1) * (p.nay.includes('yeu') ? .67 : 1) * (p.xin ? 1.5 : 1), s = new Sim(this.T, V, this.gio(p), me, { mult: Number.isFinite(he) ? he : 1, nhe: (this.turnNo <= this.players.length ? .4 : 1) * (D.n > 1 || D.tia ? .45 : 1), hoi: D.he * 1.5, bang, dan: !!p.fx.dan, bien: plane ? null : this.chonBien(p), luat: plane ? '' : this.luat?.k, vat: this.vat }).shoot(me, p.f, a, pow, plane ? 'plane' : K[w].key, D);
+    if (s.daBien) this.bienLuc = this.turnNo + 3 + Math.floor(Math.random() * 4); this.ops.push(...s.ops); p.nay = []; if (big) p.rage = 0; this.tru(p); p.delay += (plane ? 450 : K[w].delay) + (Date.now() - this.began) / 1000 * 6; p.delay = sau + (p.delay - sau) * (1 - Math.min(40, C2.nhanh) / 100) * (p.r ? [1, 1, .72, .56, .46][this.count(0)] : p.con ? 1.5 : 1);
     for (const v of V) { const q = this.players.find(q => q.id === v.id), d = s.dealt[v.id] || 0; if (q.alive && !v.alive && q.team !== p.team) p.kills++;
       if (ru && d && v.alive && !v.shield && !v.mienKhoa && q.team !== p.team && !v.hu.includes('choang')) { v.hu.push('choang'); s.ev('status', { who: q.id, s: 'choang' }); }
       if (d && q.team !== p.team) { p.dealt += d; if (!big) this.them(p, d / 26); } if (d) this.them(q, d / 20); if (v.mat) q.rage = Math.max(0, q.rage - v.mat); if (q.shield && !v.shield) q.shield = false;
       q.x = v.x; q.y = v.y; q.hp = v.hp; q.alive = v.alive; if (v.burn) { q.burn = v.burn; q.burnN = 2; } if (v.chill) q.chill = true; if (d) { q.an = 0; if (!bang) q.hu = q.hu.filter(k => k !== 'bang'); } if (v.hu.length && q.chan && q.alive) { q.chan = false; const bo = v.hu.shift(); s.events = s.events.filter(e => !(e.e === 'status' && e.who === q.id && e.s === bo)); s.ev('chan', { who: q.id }); } for (const k of v.hu) if (k === 'doc') q.docN = 3; else if (!q.hu.includes(k)) q.hu.push(k); }
-    this.cast({ t: 'shot', id: p.id, bk: bk ? 1 : 0, fx: big ? fx.filter(k => !['x2', 'x3', 'tia'].includes(k)) : fx, w: plane ? -1 : w, a: +a.toFixed(1), f: p.f, p: +pow.toFixed(3), dur: +s.dur.toFixed(2), tracks: goi(s.tracks), ev: s.events }); this.wait(s.dur * 1000 + 1100, () => this.nextTurn());
+    p.xin = false; /* tung POW thì cả màn dừng lại một nhịp để tụ lực */ const tre = big ? TU_LUC : 0; this.cast({ t: 'shot', id: p.id, tre, bk: bk ? 1 : 0, fx: big ? fx.filter(k => !['x2', 'x3', 'tia'].includes(k)) : fx, w: plane ? -1 : w, a: +a.toFixed(1), f: p.f, p: +pow.toFixed(3), dur: +s.dur.toFixed(2), tracks: goi(s.tracks), ev: s.events }); this.vuiSau(p, s); this.wait((s.dur + tre) * 1000 + 1100, () => this.nextTurn());
   }
   /** Chủ phòng cũ rời đi: người tiếp theo dựng lại phòng từ những gì máy mình đang giữ */
   static tiep(s, me, emit, onChange) {
     const { room, start, turn, ops } = s, r = new Room(room.code, room, emit, onChange); r.nextId = 1 + Math.max(0, ...room.players.map(p => p.id));
-    r.players = room.players.filter(p => room.phase !== 'lobby' || p.peer !== s.cu).map(p => ({ ...p, peer: p.peer && p.peer !== s.cu ? p.peer : null, host: p.peer === me }));
-    for (const p of r.players) if (!p.peer && !p.bot) { p.bot = 2; p.name = BOTS.find(n => !r.players.some(q => q.name === n)) || 'Máy'; }
+    r.players = room.players.filter(p => room.phase !== 'lobby' || p.peer !== s.cu).map(p => ({ ...p, peer: p.peer && p.peer !== s.cu ? p.peer : null, host: p.peer === me, mat: p.mat ? Date.now() : 0, name: p.mat && p.name.endsWith(MAY) ? p.name.slice(0, -MAY.length) : p.name }));
+    for (const p of r.players) if (!p.peer && !p.bot) { p.bot = 2; p.mat = Date.now(); }
     if (room.phase === 'lobby' || !start) { if (room.phase !== 'lobby') r.phase = 'lobby'; return r; }
-    r.mapId = start.map; r.seed = start.seed; r.ops = ops; r.T = new Terrain().generate(start.map, start.seed); for (const o of ops) r.T.op(o); r.wind = turn?.wind || start.wind; r.turnNo = turn?.n || 0;
-    for (const p of r.players) { const a = start.players.find(q => q.id === p.id), b = turn?.players.find(q => q.id === p.id), l = s.live(p.id); Object.assign(p, { ...a, ...b, ...l, id: p.id, name: p.name, bot: p.bot, peer: p.peer, bag: p.bag, sup: p.sup, pet: okPet(p.pet) ? p.pet : 'soi', tb: okTb(p.tb) ? p.tb : ['trang', 'trang', 'trang', 'nuoc'], nc: okNc(p.nc) ? p.nc : NC0, lvl: p.bot || 2, look: p.look, gau: false, fx: {}, dung: new Set(), mien: false, mienKhoa: false, move: 0, nay: [] }); p.def = r.giap(p); [p.burn, p.burnN] = (b || a).bn; if (p.id === turn?.id) p.delay += 560; }
+    r.mapId = start.map; r.seed = start.seed; r.ops = ops; r.T = new Terrain().generate(start.map, start.seed); for (const o of ops) r.T.op(o); r.wind = turn?.wind || start.wind; r.turnNo = turn?.n || 0; r.laLuc = r.turnNo + 3 + Math.floor(Math.random() * 4); r.bienLuc = r.turnNo + 2 + Math.floor(Math.random() * 3);
+    for (const p of r.players) { const a = start.players.find(q => q.id === p.id), b = turn?.players.find(q => q.id === p.id), l = s.live(p.id); Object.assign(p, { ...a, ...b, ...l, id: p.id, name: p.name, bot: p.bot, peer: p.peer, bag: p.bag, sup: p.sup, pet: okPet(p.pet) ? p.pet : 'soi', tb: okTb(p.tb) ? p.tb : ['trang', 'trang', 'trang', 'nuoc'], nc: okNc(p.nc) ? p.nc : NC0, lvl: p.bot || 2, look: p.look, gau: false, fx: {}, dung: new Set(), mien: false, mienKhoa: false, move: 0, nay: [] }); p.def = r.giap(p); [p.burn, p.burnN] = (b || a).bn; if (!p.alive) p.hp = 0; if (p.id === turn?.id && s.daBan !== false) p.delay += 560; }
+    r.vuiMoi(); r.vat = (turn?.vat || start.vat || []).map(v => ({ ...v })); r.vid = 1 + Math.max(0, ...r.vat.map(v => v.id)); r.luat = turn?.luat || null; r.tn = turn?.tn || 0;
     r.phase = 'wait'; r.wait(900, () => r.nextTurn()); r.run(); return r;
   }
   destroy() { clearInterval(this.timer); }
 }
+Object.assign(Room.prototype, VUI);

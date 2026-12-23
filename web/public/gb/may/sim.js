@@ -1,19 +1,23 @@
 import { G, VMAX, biKhoa } from '../chung/data.js';
 import { W, H } from '../chung/terrain.js';
 import { fireWeapon } from './weapons.js';
+import { BIEN, DAI } from '../chung/bien.js';
+import { TRANG } from '../chung/vui.js';
 
 const DT = 1 / 60, BODY = 28, WINDK = 5.5;
 /** Bán kính thân và tâm người, boss to hơn nhiều */
-const than = p => p.r || BODY, tam = p => p.r ? p.y - p.r + 2 : p.y - 26;
+const than = p => p.r || (p.to ? 44 : BODY), tam = p => p.r ? p.y - p.r + 2 : p.y - (p.to ? 42 : 26);
 const r1 = v => Math.round(v * 2) / 2;
 
 /** Mô phỏng trọn một phát bắn; trả về dòng thời gian để client phát lại. */
 export class Sim {
-  constructor(terrain, players, wind, owner, { mult = 1, nhe = 1, hoi = 1.5, bang = false, dan = false } = {}) {
+  constructor(terrain, players, wind, owner, { mult = 1, nhe = 1, hoi = 1.5, bang = false, dan = false, bien = null, luat = '', vat = [] } = {}) {
+    this.luat = luat || ''; this.g = luat === 'trang' ? TRANG : 1; this.vat = vat.map(v => ({ ...v })); this.trungV = []; // luật của vòng này, hộp quà và gà trên bản đồ
+    this.bien = bien; // sự kiện bất ngờ của bản đồ: { k, sau, den: {x, y} }
     this.T = terrain; this.P = players; this.wind = wind; this.owner = owner; this.mult = mult; this.nhe = nhe; this.hoi = hoi; this.bang = bang; this.dan = dan;
     this.t = 0; this.pr = []; this.q = []; this.events = []; this.tracks = []; this.ops = []; this.dealt = {}; this.booms = [];
   }
-  static view(p) { return { id: p.id, team: p.team, x: p.x, y: p.y, hp: p.hp, alive: p.alive, def: p.def, maxHp: p.maxHp, shield: p.shield, hu: [], hong: (p.hu || []).includes('giap'), mien: !!p.mien, mienKhoa: !!p.mienKhoa, an: p.an || 0, r: p.r || 0, kvx: 0, vy: 0 }; }
+  static view(p) { return { id: p.id, team: p.team, x: p.x, y: p.y, hp: p.hp, alive: p.alive, def: p.def, maxHp: p.maxHp, shield: p.shield, hu: [], hong: (p.hu || []).includes('giap'), mien: !!p.mien, mienKhoa: !!p.mienKhoa, an: p.an || 0, r: p.r || 0, to: p.to || 0, kvx: 0, vy: 0 }; }
   ev(e, o = {}) { this.events.push({ t: +this.t.toFixed(3), e, ...o }); }
   /** Hẹn giờ, nhớ đúng nòng súng của loạt đang bắn */
   after(s, fn) { const L = this.launch; this.q.push({ t: this.t + s, fn: () => { this.launch = L; fn(); } }); }
@@ -47,7 +51,7 @@ export class Sim {
   explode(p) { this.end(p); this.boom(p.x, p.y, p); if (p.also) p.also(this, p); }
   boom(x, y, { dmg, r, c = r * .85, k = 'shell', push = 40, burn, chill, hu, up = 0, heal = 0 }) {
     this.ev('boom', { x: r1(x), y: r1(y), r, k }); this.booms.push([x, y]);
-    if (c > 0) this.dig(x, y, c);
+    if (this.vat.length) this.chamVat(x, y, r * .8); if (c > 0) this.dig(x, y, c);
     for (const p of this.P) { if (!p.alive) continue;
       const dx = p.x - x, dy = tam(p) + 2 - y, d = Math.max(0, Math.hypot(dx, dy) - than(p)); if (d > r) continue;
       const f = 1 - .6 * d / r; if (heal && p.team === this.owner.team) { this.heal(p, heal * f * this.hoi); continue; } this.hurt(p, dmg * f);
@@ -58,6 +62,8 @@ export class Sim {
       if (chill && p.alive) { p.chill = true; this.ev('status', { who: p.id, s: 'chill' }); }
     }
   }
+  /** Đạn hoặc vụ nổ chạm hộp quà, chạm gà */
+  chamVat(x, y, r) { for (const v of this.vat) if (!v.vo && Math.hypot(v.x - x, v.y - 16 - y) < r + 26) { v.vo = 1; this.trungV.push(v); this.ev('vat', { id: v.id, k: v.k, x: v.x, y: v.y - 16 }); } }
   heal(p, v) { v = Math.min(Math.round(v), p.maxHp - p.hp); if (!p.alive || v <= 0) return; p.hp += v; this.ev('heal', { who: p.id, v, hp: p.hp }); }
   hurt(p, v) {
     if (!p.alive) return;
@@ -72,11 +78,29 @@ export class Sim {
     const e = this.nearestFoe(p.x, p.y); if (!e) return; const v = Math.hypot(p.vx, p.vy), a = Math.atan2(p.vy, p.vx), b = Math.atan2(tam(e) - p.y, e.x - p.x);
     let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const m = rate * DT, n = a + Math.max(-m, Math.min(m, d)); p.vx = Math.cos(n) * v; p.vy = Math.sin(n) * v;
   }
+  /** Vận tốc để rơi đúng (x, y) sau T giây */
+  nem(p, x, y, T) { return [(x - p.bx) / T, (y - p.by) / T - G * this.g * p.grav * T / 2]; }
+  /** Cắt đường bay cũ, nối đường mới ở chỗ khác, để bên xem không vẽ vệt ngang màn */
+  nhay(p, x, y) { p.tr.p.push(r1(p.x), r1(p.y)); p.tr.t1 = +this.t.toFixed(3); p.x = p.bx = x; p.y = p.by = y; p.tr = { k: p.k, t0: +this.t.toFixed(3), p: [r1(x), r1(y)] }; p.n = 0; this.tracks.push(p.tr); }
+  /** Bản đồ nổi chuyện: túm viên đạn đang bay và cả những viên bay gần nó */
+  noiBien(p) {
+    const b = this.bien, loai = BIEN[b.k].loai, D = DAI[loai], { x, y } = b.den, X = p.x, Y = p.y, xa = x + (Math.random() - .5) * 180, cao = Math.max(-300, y - 330); this.bien = null; this.daBien = true;
+    this.ev('bien', { x: r1(X), y: r1(Y), k: b.k, d: D, x2: r1(loai === 'cong' ? xa : x), y2: r1(loai === 'cong' ? cao : y), h: x >= X ? 1 : -1 }); let i = 0;
+    for (const q of this.pr) { if (q.dead || !q.grav || q.roll || Math.hypot(q.x - X, q.y - Y) > 170) continue; Object.assign(q, { bat: { loai, t: 0, D, x: x + (i % 2 ? -1 : 1) * i * 16, y, X, Y, g: i * 1.3, xa, cao }, helix: null, dan: false, ax: 0, wind: 0, ghost: false, ttl: q.ttl + 4 }); i++; }
+  }
+  /** Một bước của viên đạn đang bị túm. Trả về true nếu bước này đã tự di chuyển xong */
+  stepBat(p) {
+    const b = p.bat, T = b.t += DT;
+    if (b.loai === 'cuon') { const u = Math.min(1, T / b.D), g = b.g + T * 15, r = 14 + Math.sin(u * Math.PI) * 46; p.x = p.bx = b.X + Math.cos(g) * r; p.y = p.by = b.Y - u * 90 + Math.sin(g) * r * .3; if (++p.n % 2 === 0) p.tr.p.push(r1(p.x), r1(p.y)); if (u >= 1) { p.bat = null; [p.vx, p.vy] = this.nem(p, b.x, b.y, 1.15 + Math.abs(b.x - p.x) / 2200); } return true; }
+    if (b.loai === 'cong') { if (T < .12) return true; this.nhay(p, b.xa + b.g * 14, b.cao); [p.vx, p.vy] = this.nem(p, b.x, b.y, .75); p.bat = null; return true; }
+    const con = (b.loai === 'thoi' ? 1.7 : 1.5) - T, [vx, vy] = this.nem(p, b.x, b.y, Math.max(.35, con)), k = Math.min(1, DT * (b.loai === 'thoi' ? 5 : 8)); p.vx += (vx - p.vx) * k; p.vy += (vy - p.vy) * k; if (T > b.D) p.bat = null; return false;
+  }
   stepProj(p) {
-    p.age += DT; if (p.giam) p.dmg = p.d0 * Math.max(.5, Math.min(1, 1 - (p.age - .6) * .45)); if (p.step) p.step(this, p); if (p.dead) return;
+    if (this.bien && p.age > this.bien.sau && p.grav > .3 && !p.roll && !p.bat) this.noiBien(p);
+    p.age += DT; if (p.bat && this.stepBat(p)) return; if (p.giam) p.dmg = p.d0 * Math.max(.5, Math.min(1, 1 - (p.age - .6) * .45)); if (p.step && !p.bat) p.step(this, p); if (p.dead) return;
     if (p.dan && !p.roll && p.age > .3) { const e = this.nearestFoe(p.x, p.y); if (e && Math.hypot(e.x - p.x, tam(e) - p.y) < 430) { p.grav = .15; p.wind = 0; this.steer(p, 5); } }
     const ox = p.x, oy = p.y;
-    p.vx += (p.ax + this.wind.x * WINDK * p.wind) * DT; p.vy += (G * p.grav + this.wind.y * WINDK * p.wind) * DT;
+    p.vx += (p.ax + this.wind.x * WINDK * p.wind) * DT; p.vy += (G * this.g * p.grav + this.wind.y * WINDK * p.wind) * DT;
     p.bx += p.vx * DT; p.by += p.vy * DT; let nx = p.bx, ny = p.by;
     if (p.helix) { const v = Math.hypot(p.vx, p.vy) || 1, o = p.helix.a * Math.min(1, p.age * 2.5) * Math.sin(p.age * p.helix.w + p.helix.ph); nx += -p.vy / v * o; ny += p.vx / v * o; }
     if (p.roll) { // lăn theo mặt đất
@@ -87,11 +111,11 @@ export class Sim {
     }
     const n = Math.max(1, Math.ceil(Math.hypot(nx - ox, ny - oy) / 4));
     for (let i = 1; i <= n; i++) {
-      const x = p.x = ox + (nx - ox) * i / n, y = p.y = oy + (ny - oy) * i / n;
+      const x = p.x = ox + (nx - ox) * i / n, y = p.y = oy + (ny - oy) * i / n; if (this.vat.length) this.chamVat(x, y, p.rad);
       for (const q of this.P) { if (!q.alive || (q.id === this.owner.id && p.age < p.own) || (p.seen && p.seen[q.id]) || Math.hypot(q.x - x, tam(q) - y) > than(q) + p.rad) continue;
         if (p.pierce) { (p.seen ||= {})[q.id] = 1; this.boom(q.x, tam(q) + 2, p); continue; }
         return p.onHit ? p.onHit(this, p, q) : this.explode(p); }
-      if (!p.ghost && !p.roll && p.age > p.arm && this.T.solid(x, y)) return p.onHit ? p.onHit(this, p, null) : this.explode(p);
+      if (!p.ghost && !p.roll && p.age > p.arm && this.T.solid(x, y)) { if (this.luat === 'nay' && p.grav > .3 && !p.pierce && !p.bat && (p.conNay ??= 2) > 0) { p.conNay--; this.bounce(p, .74); this.ev('bounce', { x: r1(p.x), y: r1(p.y) }); return; } return p.onHit ? p.onHit(this, p, null) : this.explode(p); }
     }
     // Đạn chỉ hết khi rơi khỏi đáy, vì gió có thể thổi nó quay lại. Thứ bay thẳng không rơi thì hết khi ra xa hẳn màn hình
     if (p.y > H + 60 || (p.grav ? p.x < -1600 || p.x > W + 1600 : p.x < -420 || p.x > W + 420 || p.y < -900)) return this.end(p); if (p.age > p.ttl) return p.no ? this.explode(p) : this.end(p);
