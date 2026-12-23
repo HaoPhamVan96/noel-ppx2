@@ -54,7 +54,7 @@ git merge ten-viec
 ```
 `main` trên GitHub có code mới trong thư mục `web` thì web tự cập nhật. Xem kết quả ở https://github.com/HaoPhamVan96/noel-ppx2/actions: dấu xanh là xong, dấu đỏ là web vẫn giữ bản cũ. Có cảnh báo "Chưa nối Firebase" nghĩa là chủ dự án chưa cất khoá, web chưa đổi.
 
-Đổi `web/database.rules.json` thì báo chủ dự án, file này phải đưa lên bằng tay.
+`web/database.rules.json` (quyền đọc ghi dữ liệu) cũng tự lên cùng lúc. Trước khi sửa file này thì báo chủ dự án.
 
 ## 7. Không được làm
 - `git push --force`, `git reset --hard`, `git clean`, `git checkout -- .`

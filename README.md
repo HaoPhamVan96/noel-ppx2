@@ -26,7 +26,7 @@ Trang mini game Giáng sinh của team PPX2: https://noel-ppx2-9561.web.app
 2. Cất nội dung file đó vào GitHub: Settings, Secrets and variables, Actions, tên `FIREBASE_SERVICE_ACCOUNT_NOEL_PPX2_9561`.
 3. Xoá file khoá trên máy. Không bao giờ để nó trong kho.
 
-Sửa `web/database.rules.json` thì chủ dự án phải tự đưa lên: ở nhánh main chạy `bash len-web.sh`.
+`web/database.rules.json` cũng tự lên cùng lúc. Sai file này thì mất phần online hoặc lộ dữ liệu, nên sửa phải xem kỹ.
 
 ## Chạy thử trên máy
 `python -m http.server 8126` ở thư mục gốc, mở http://localhost:8126/web/public/index.html

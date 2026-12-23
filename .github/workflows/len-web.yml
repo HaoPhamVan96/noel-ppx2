@@ -26,11 +26,11 @@ jobs:
       - name: Chưa có khoá Firebase
         if: env.KHOA == ''
         run: echo "::warning::Chưa nối Firebase nên chưa đưa lên web. Xem mục Nối Firebase trong README."
-      - name: Đưa lên Firebase
+      - name: Đưa trang và quyền dữ liệu lên Firebase
         if: env.KHOA != ''
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_NOEL_PPX2_9561 }}
-          projectId: noel-ppx2-9561
-          channelId: live
-          entryPoint: web
+        working-directory: web
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/khoa.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          (umask 077; printf '%s' "$KHOA" > "$GOOGLE_APPLICATION_CREDENTIALS")
+          npx -y firebase-tools@16.0.1 deploy --only hosting,database --project noel-ppx2-9561 --non-interactive
