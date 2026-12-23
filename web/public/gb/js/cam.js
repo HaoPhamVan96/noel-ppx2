@@ -1,5 +1,5 @@
 // Vũ khí cầm trên tay. Đồ ném thì cầm đúng món đó, súng thì mỗi loại một dáng riêng, đạn ló ra ở đầu nòng.
-import { GUNS, GUN_IDS } from '../chung/data.js'; import { drawTinh } from './art.js'; import { hat } from './ro.js'; import { khoTam, danTam, bongVien } from './tam.js';
+import { GUNS, GUN_IDS, CAM_DO } from '../chung/data.js'; import { drawTinh } from './art.js'; import { hat } from './ro.js'; import { khoTam, danTam, bongVien } from './tam.js';
 const TAU = Math.PI * 2;
 const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), tr = (a, b, t) => { const p = hx(a), q = hx(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const sg = (k, t = .5) => tr(k, '#ffffff', t), toi = (k, t = .35) => tr(k, '#3a1440', t), vien = k => tr(k, '#38102c', .74);
@@ -20,13 +20,13 @@ const DANG = {
 };
 const MAUS = ['#f0506a', '#3a9cf0', '#ff9a3a', '#7a6af0', '#3ec48a', '#f07ab8', '#36c4dc', '#9ad04a'];
 /** Đồ to nhỏ khác nhau nên chỉnh cho vừa tay */
-const CO = { gach: 1.9, dep: 1.8, noi: 1.5, tivi: 1.4, ro: 1.5, ga: 1.5, phim: 1.55, tra: 1.6, mam: 1.6, bua: 1.6, quat: 1.45, bon: 1.35, riu: 1.8, cung: 1.75, na: 2.1, dba: 1.6, luu: 1.9, chao: 1.75, tu: 1.55, thuoc: 1.8 };
+const CO = { gach: 1.9, dep: 1.8, noi: 1.5, tivi: 1.4, ro: 1.5, ga: 1.5, phim: 1.55, tra: 1.6, mam: 1.6, bua: 1.6, quat: 1.45, bon: 1.35, riu: 1.8, cung: 1.75, na: 2.1, dba: 1.6, luu: 1.9, chao: 1.75, tu: 1.55, thuoc: 1.8, phi: 1.9, bmr: 1.8, cvong: 1.65, sam: 1.65, tui: 1.55, mic: 1.6, ak: 1.55, thut: 1.6, riuda: 1.6, thuong: 1.4, guom: 1.5, nothan: 1.6, tre: 1.45, nathan: 1.75, phung: 1.45, longt: 1.4, hai: 1.55, holo: 1.75, traub: 1.6, riuma: 1.55 };
 const GOC = { riu: .05, bua: .02, dep: 0, chao: 0 };
 const kho = khoTam(), ve = (c, vk, S) => { c.scale(S, S); c.translate(40, 44); const g = GUNS[vk];
-  if (g.loai === 'Đồ Ném') { c.save(); c.translate(27, 1); c.scale((CO[vk] || 1.6) * .7, (CO[vk] || 1.6) * .7); drawTinh(c, vk, GOC[vk] ?? .02); c.restore(); }
+  if (CAM_DO.has(g.loai)) { c.save(); c.translate(27, 1); c.scale((CO[vk] || 1.6) * .7, (CO[vk] || 1.6) * .7); drawTinh(c, vk, GOC[vk] ?? .02); c.restore(); }
   else { c.save(); c.translate(g.loai === 'Thẳng' ? 45 : 31, g.loai === 'Thẳng' ? -1 : -1.5); c.scale(.92, .92); drawTinh(c, vk, GOC[vk] ?? .02); c.restore(); DANG[g.loai](c, MAUS[GUN_IDS.indexOf(vk) % 8]); }
 }, anh = (vk, S, vien) => kho(vk + (vien ? '~' : '') + '@' + S, 100 * S, 80 * S, c => vien ? bongVien(c, 100 * S, 80 * S, S, 1.5, vien, q => ve(q, vk, S)) : ve(c, vk, S));
-export const laNem = vk => GUNS[vk]?.loai === 'Đồ Ném';
+export const laNem = vk => CAM_DO.has(GUNS[vk]?.loai);
 /** Màu hào quang theo cấp cường hoá */
 export const mauRen = n => n >= 12 ? '#ffc83a' : n >= 9 ? '#c06aff' : n >= 6 ? '#4ab8ff' : n >= 3 ? '#6ae07a' : '';
 /** Quầng sáng cường hoá, vẽ sau lưng nhân vật để không che mặt */
@@ -35,4 +35,4 @@ export function quangCam(c, vk, t, n) { const k = mauRen(n); if (!k) return; con
 export function veCam(c, vk, t, n = 0, S = 0, vien = '') { if (!S) { const m = c.getTransform(), z = Math.hypot(m.a, m.b) * 1.35; S = z <= 1.5 ? 1.5 : z <= 2 ? 2 : z <= 3 ? 3 : z <= 4 ? 4 : 6; } danTam(c, anh(vk, Math.min(6, S), vien), -40, -44, 100, 80); if (vien) return; const k = mauRen(n);
   if (n >= 6) for (let i = 0; i < (n >= 12 ? 5 : n >= 9 ? 3 : 1); i++) { const q = (t * .9 + i / 5) % 1, a = i * 2.4; hat(c, 24 + Math.cos(a) * 20, 6 - q * 30 + Math.sin(a) * 6, 15 * Math.sin(q * Math.PI), i % 2 ? '#ffffff' : k, 1); } }
 /** Ảnh vũ khí cầm tay để đặt lên trang */
-export function anhCam(vk, size = 60, n = 0) { const v = document.createElement('canvas'); v.width = v.height = size * 2; v.style.width = v.style.height = size + 'px'; const c = v.getContext('2d'), s = size * 2 / 84; c.translate(size, size); c.scale(s, s); c.rotate(-.28); c.translate(laNem(vk) ? -24 : -12, laNem(vk) ? 3 : 1); quangCam(c, vk, 1.1, n); veCam(c, vk, 1.1, n); return v; }
+export function anhCam(vk, size = 60, n = 0) { const v = document.createElement('canvas'); v.width = v.height = size * 2; v.style.width = v.style.height = size + 'px'; const c = v.getContext('2d'), s = size * 2 / (laNem(vk) ? 72 : 84); c.translate(size, size); c.scale(s, s); c.rotate(-.28); c.translate(laNem(vk) ? -24 : -12, laNem(vk) ? 3 : 1); quangCam(c, vk, 1.1, n); veCam(c, vk, 1.1, n); return v; }

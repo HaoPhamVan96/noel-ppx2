@@ -168,6 +168,30 @@ Object.assign(GUNS, {
   tu:    { name: 'Tủ Lạnh',       loai: 'Đồ Ném', hu: 'chill', desc: 'Rất nặng, bay gần, nổ to và lạnh cóng.', delay: 640 },
   thuoc: { name: 'Hộp Thuốc',     loai: 'Đồ Ném', hu: 'yeu', desc: 'Ba hộp một lúc. Đồng đội trúng thì hồi máu, địch trúng thì yếu.', delay: 520 },
 });
+Object.assign(GUNS, {
+  phi:   { name: 'Phi Tiêu',       loai: 'Cổ Điển', hu: 'giap', desc: 'Ba phi tiêu xoè ra, bay nhanh. Lượt sau tới sớm.', delay: 470 },
+  bmr:   { name: 'Boomerang',      loai: 'Cổ Điển', hu: 'choang', desc: 'Trúng rồi bật lên, rơi xuống trúng thêm phát nữa.', delay: 570 },
+  cvong: { name: 'Pháo Cầu Vồng',  loai: 'Cổ Điển', hu: 'mu', desc: 'Bảy viên bảy màu rơi thành một hàng dài.', delay: 600 },
+  sam:   { name: 'Sấm Sét',        loai: 'Cổ Điển', hu: 'choang', desc: 'Trúng đâu thì ba tia sét đánh xuống chỗ đó.', delay: 610 },
+  tui:   { name: 'Túi Vũ Khí',     loai: 'Cổ Điển', desc: 'Rơi ra năm món bất kỳ, mỗi món một hiệu ứng.', delay: 590 },
+  mic:   { name: 'Mic Karaoke',    loai: 'Cổ Điển', hu: 'cam', desc: 'Bốn đợt sóng nhạc, đợt sau rộng hơn đợt trước.', delay: 600 },
+  ak:    { name: 'Súng AK',        loai: 'Cổ Điển', hu: 'yeu', desc: 'Ba loạt, mỗi loạt bốn viên, đường bay căng.', delay: 600 },
+  thut:  { name: 'Thụt Bồn Cầu',   loai: 'Cổ Điển', hu: 'dinh', desc: 'Dính chặt vào địch, một chút sau thì phụt nổ.', delay: 580 },
+  riuda: { name: 'Rìu Đá',         loai: 'Cổ Điển', hu: 'giap', desc: 'Chém một phát, lưỡi đá lăn tiếp theo dốc.', delay: 580 },
+  thuong:{ name: 'Thương Cổ',      loai: 'Cổ Điển', hu: 'giap', desc: 'Cắm sâu vào đất, nổ ba phát nối nhau.', delay: 590 },
+  guom:  { name: 'Gươm Thuận Thiên', loai: 'Thần Binh', hu: 'giap', desc: 'Kiếm khí chém xuyên qua mọi địch trên đường bay.', delay: 610 },
+  nothan:{ name: 'Nỏ Thần',        loai: 'Thần Binh', hu: 'giap', desc: 'Một phát bay ra năm mũi tên vàng.', delay: 590 },
+  tre:   { name: 'Tre Thánh Gióng', loai: 'Thần Binh', hu: 'yeu', desc: 'Cắm xuống là măng mọc lên, hất địch bay.', delay: 590 },
+  nathan:{ name: 'Ná Thần Gà Vàng', loai: 'Thần Binh', hu: 'yeu', desc: 'Gà vàng bay tới đỉnh rồi bổ nhào vào địch.', delay: 620 },
+  phung: { name: 'Kích Phượng Lửa', loai: 'Thần Binh', hu: 'burn', desc: 'Phượng lửa bay qua, rải lửa suốt đường đi.', delay: 620 },
+  longt: { name: 'Gậy Cuồng Long', loai: 'Thần Binh', hu: 'burn', desc: 'Rồng con tự lượn nhẹ về phía địch.', delay: 620 },
+  hai:   { name: 'Lưỡi Hái',       loai: 'Thần Binh', hu: 'yeu', desc: 'Địch mất bao nhiêu máu, bạn được hồi gần một nửa.', delay: 620 },
+  holo:  { name: 'Hồ Lô Như Ý',    loai: 'Thần Binh', hu: 'doc', desc: 'Lên đỉnh thì mở nắp, phun năm luồng khí độc.', delay: 610 },
+  traub: { name: 'Búa Đầu Trâu',   loai: 'Thần Binh', hu: 'choang', desc: 'Nện xuống, đất rung chạy ra hai bên.', delay: 620 },
+  riuma: { name: 'Rìu Ma',         loai: 'Thần Binh', hu: 'doc', desc: 'Thả ra ba đầu lâu tự đi tìm địch.', delay: 620 },
+});
+/** Loại cầm đúng món đồ trên tay, không vẽ thân súng */
+export const CAM_DO = new Set(['Thần Binh', 'Cổ Điển', 'Đồ Ném']);
 for (const [k, h] of Object.entries({ tia: 'giap', laze: 'mu', axit: 'giap', cau: 'chill', phao: 'mu', lua: 'burn', luoi: 'choang', emp: 'cam', chuong: 'choang', hut: 'dinh', moc: 'dinh', khoan: 'giap', lien: 'yeu', nay: 'choang' })) GUNS[k].hu = h;
 export const GUN_IDS = Object.keys(GUNS);
 /** Chiêu POW riêng của từng súng: [tên, mô tả, hiệu ứng, hàm bắn nếu khác tên súng]. Súng robot dùng chiêu của robot */
@@ -218,6 +242,26 @@ const CHIEU = {
   chao:  ['Chảo Trời Giáng', 'Cái chảo khổng lồ rơi xuống, hất cả đám bay lên.', 'choang'],
   tu:    ['Kho Đông Lạnh', 'Tủ lạnh khổng lồ vỡ ra, đá lạnh văng khắp nơi.', 'chill'],
   thuoc: ['Tiệm Thuốc Bay', 'Mười hai hộp thuốc rơi xuống, cứu bạn và làm yếu địch.', 'yeu'],
+  phi:   ['Vạn Tiêu', 'Mười sáu phi tiêu bay ra, tự lượn về phía địch.', 'giap'],
+  bmr:   ['Lốc Boomerang', 'Sáu boomerang khổng lồ quét qua quét lại.', 'choang'],
+  cvong: ['Mưa Cầu Vồng', 'Mười bốn quả cầu bảy màu dội xuống.', 'mu'],
+  sam:   ['Lôi Đình', 'Mười ba tia sét đánh dọc một dải đất dài.', 'choang'],
+  tui:   ['Đổ Cả Túi', 'Mười sáu món đồ bất kỳ đổ xuống đầu địch.', ''],
+  mic:   ['Hát Lệch Tông', 'Bảy đợt sóng nhạc cực rộng, địch khỏi dùng đồ.', 'cam'],
+  ak:    ['Xả Hết Băng', 'Ba mươi viên quét lên quét xuống.', 'yeu'],
+  thut:  ['Thông Cống', 'Chín cây thụt rơi xuống rồi nước phun ngập trời.', 'dinh'],
+  riuda: ['Bánh Đá Khổng Lồ', 'Bốn bánh đá to lăn cán qua mọi địch.', 'giap'],
+  thuong:['Thương Trời', 'Năm cây thương khổng lồ cắm xuống từ trên cao.', 'giap'],
+  guom:  ['Thuận Thiên Giáng Thế', 'Tám thanh kiếm bay tới, rồi gươm khổng lồ rơi xuống.', 'giap'],
+  nothan:['Vạn Tiễn Cổ Loa', 'Bốn đợt tên vàng, hai mươi tám mũi.', 'giap'],
+  tre:   ['Nhổ Tre Đánh Giặc', 'Ba tia: ba cây tre khổng lồ lao tới.', 'yeu'],
+  nathan:['Đàn Gà Vàng', 'Chín con gà vàng cùng bổ nhào.', 'yeu'],
+  phung: ['Phượng Hoàng Lửa', 'Phượng khổng lồ bay xuyên mọi thứ, lửa rơi như mưa.', 'burn'],
+  longt: ['Rồng Điên', 'Rồng lớn đuổi theo địch, cắn đi cắn lại.', 'burn'],
+  hai:   ['Gặt Hồn', 'Ba lưỡi hái khổng lồ quét qua, hồi máu cho bạn.', 'yeu'],
+  holo:  ['Tam Khí Hồ Lô', 'Ba tia: ba hồ lô khổng lồ, nổ xong còn để lại khói độc.', 'doc'],
+  traub: ['Trâu Điên Húc', 'Năm con trâu chạy húc dọc mặt đất.', 'choang'],
+  riuma: ['Quỷ Đầu Lâu', 'Mười hai đầu lâu trồi lên, đuổi theo địch.', 'doc'],
 };
 for (const [k, [name, desc, hu, key]] of Object.entries(CHIEU)) GUNS[k].pow = { key: 'p_' + (key || k), name, desc, hu: hu || undefined, delay: 900 };
 /** Súng của một người trong trận: 0-1 súng robot, 2-5 súng mang theo. POW của súng i nằm ở i + POW0 */

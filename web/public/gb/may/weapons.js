@@ -1,4 +1,5 @@
 import { H } from '../chung/terrain.js';
+import { BINH } from './binh.js';
 const rand = (a, b) => a + Math.random() * (b - a);
 const first = fn => (s, p, who) => { s.explode(p); fn(s, p, who); };
 
@@ -180,5 +181,6 @@ const FIRE = {
   plane: s => s.launch({ k: 'plane', wind: .6, grav: .8, rad: 0, own: 99, onHit(s, p, who) { if (who) { (p.seen ||= {})[who.id] = 1; return; } s.end(p);
     const o = s.owner; let y = Math.round(p.y), c = 0; while (s.T.solid(p.x, y - 1) && c++ < 60) y--; o.x = Math.round(p.x); o.y = y; s.ev('tele', { who: o.id, x: o.x, y: o.y }); } }),
 };
+Object.assign(FIRE, BINH({ goi, mua, roi, first, rand }));
 export const fireWeapon = (s, key) => FIRE[key](s);
 export const WEAPON_KEYS = Object.keys(FIRE);

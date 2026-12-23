@@ -1,4 +1,5 @@
 // Toàn bộ nhân vật, đạn và biểu tượng được vẽ bằng vector trên canvas.
+import { veBinh } from './binh.js';
 export const INK = '#3d1c30';
 const TAU = Math.PI * 2;
 let TINH = false; const st = (c, f, lw = 3, s = INK) => { if (TINH) lw *= .66; if (f) { c.fillStyle = f; c.fill(); } if (lw) { c.lineWidth = lw; c.strokeStyle = s; c.lineJoin = c.lineCap = 'round'; c.stroke(); } };
@@ -91,6 +92,7 @@ export const SPIN = new Set(['spiral', 'ball', 'lava', 'lamp', 'wisp', 'beacon',
 /** Những thứ chỉ quay trái phải, không xoay theo hướng bay */
 export const LAT = new Set(['sleigh', 'tuan', 'ong', 'drone']);
 for (const k of ['gach', 'dep', 'noi', 'tivi', 'ro', 'trai0', 'trai1', 'trai2', 'trung', 'phim', 'nut', 'tra', 'chau1', 'mam', 'bua', 'quat', 'bon', 'da', 'tulanh', 'riu', 'cuoi', 'luu', 'chao', 'tu', 'thuoc']) SPIN.add(k); LAT.add('ga'); LAT.add('gato');
+Object.assign(PROJ, veBinh({ ell, box, path, line, lg, rg, lo, shine, mat, INK, PROJ })); for (const k of ['phi', 'bmr', 'causet', 'sam', 'tui', 'mic', 'not', 'riuda', 'banhda', 'hai', 'holo', 'khoi', 'traub', 'riuma', 'dau', ...[0, 1, 2, 3, 4, 5, 6].map(i => 'cv' + i)]) SPIN.add(k); LAT.add('bo');
 /** Đạn 'to_…' là bản khổng lồ, dùng cho POW */
 for (const k of Object.keys(PROJ)) { PROJ['to_' + k] = (c, t) => { c.scale(2.5, 2.5); PROJ[k](c, t); }; if (SPIN.has(k)) SPIN.add('to_' + k); if (LAT.has(k)) LAT.add('to_' + k); }
 /** Vẽ đứng yên để cầm tay: nét mảnh, không quầng sáng */
