@@ -1,11 +1,11 @@
 /* Số người đang ở từng trò (một người mở nhiều tab chỉ tính một), hiện ở góc phải mỗi ô trên bảng chọn trò.
-   Mỗi tab trang Noel tự ghi mình đang mở trò nào vào phòng chung "lobby" (ô `o`). Gunbound là trang riêng nên đếm ở sảnh của nó.
+   Mỗi tab trang Noel tự ghi mình đang mở trò nào vào phòng chung "lobby" (ô `o`). Gunbound và Drift PPX là trang riêng nên đếm ở sảnh của từng trò.
    Rê chuột (hoặc chạm vào dòng tổng) thì hiện tên từng người. */
 (async()=>{
 const TRO={ca:'.t4',bd:'.t3',duel:'.t2',game:'.t1',bai:'.t6',xidach:'.t7'},o={},dem=(k,n)=>{const e=o[k];if(!e)return;e.hidden=false;e.classList.toggle('khong',!n);e.lastChild.textContent=n+' online';e.setAttribute('aria-label',n+' người đang ở trò này')};
-for(const[k,q]of[...Object.entries(TRO),['gb','.t8']]){const t=document.querySelector(q+' .tr');if(!t)continue;const b=document.createElement('b');b.className='onl';b.hidden=true;b.append(document.createElement('i'),'');t.append(b);o[k]=b}
+for(const[k,q]of[...Object.entries(TRO),['gb','.t8'],['dua','.t9']]){const t=document.querySelector(q+' .tr');if(!t)continue;const b=document.createElement('b');b.className='onl';b.hidden=true;b.append(document.createElement('i'),'');t.append(b);o[k]=b}
 const tong=document.createElement('button');tong.type='button';tong.id='tongonl';tong.setAttribute('aria-expanded','false');tong.hidden=true;tong.append(document.createElement('i'),'');document.querySelector('.in.chon .hi')?.append(tong);
-const TEN={ca:'Bắn Cá',bd:'Biệt Đội',duel:'Đại chiến',game:'Đại náo',bai:'Tiến Lên',xidach:'Xì Dách',gb:'Gunbound',rank:'Xem hạng'};let ai=new Map,toi='',user=null,dsk=null,neo=null,hen=0;
+const TEN={ca:'Bắn Cá',bd:'Biệt Đội',duel:'Đại chiến',game:'Đại náo',bai:'Tiến Lên',xidach:'Xì Dách',gb:'Gunbound',dua:'Drift PPX',rank:'Xem hạng'};let ai=new Map,toi='',user=null,dsk=null,neo=null,hen=0;
 /* bảng tên */
 const st=document.createElement('style');st.textContent=`#tongonl{border:0;box-shadow:none;min-height:36px;cursor:pointer;transform:none}#tongonl:focus-visible{outline:3px solid #ffd465;outline-offset:3px}
 #onlds{position:fixed;z-index:70;width:min(290px,calc(100vw - 24px));max-height:min(340px,60dvh);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#04161df5;color:#fff;box-shadow:0 10px 30px #0008,0 0 0 1px #ffffff24;font:600 15px/1.35 "Be Vietnam Pro",sans-serif;text-align:left}#onlds[hidden]{display:none}
@@ -21,9 +21,9 @@ const re=(e,k)=>{e.addEventListener('pointerenter',x=>x.pointerType==='mouse'&&m
 B.addEventListener('pointerenter',()=>clearTimeout(hen));B.addEventListener('pointerleave',x=>x.pointerType==='mouse'&&lui());
 let cham='';tong.addEventListener('pointerdown',e=>cham=e.pointerType);tong.onclick=()=>{const c=cham;cham='';if(c==='mouse'||dsk!=='*')mo(tong,'*');else dong()};
 addEventListener('pointerdown',e=>{if(neo&&!B.contains(e.target)&&!neo.contains(e.target))dong()});addEventListener('keydown',e=>{if(e.key==='Escape')dong()});addEventListener('hashchange',dong);addEventListener('scroll',()=>neo&&dong(),{passive:true});addEventListener('doi-ten',()=>neo&&liet());
-let peers=[];const gb=new Map,ve=()=>{const n={},all=new Map,them=(i,k)=>{if(!all.has(i))all.set(i,new Set);if(k)all.get(i).add(k)};for(const i of gb.values())them(i,'gb');for(const p of peers){const k=p.presence?.o;them(p.by,typeof k=='string'&&Object.hasOwn(TEN,k)?k:'');if(typeof k=='string'&&Object.hasOwn(TRO,k))(n[k]??=new Set).add(p.by)}ai=all;for(const k in TRO)dem(k,n[k]?.size||0);dem('gb',new Set(gb.values()).size);const t=all.size;tong.hidden=!t;tong.lastChild.textContent=t+' người đang online';if(neo)liet()};
+let peers=[];const gb=new Map,dua=new Map,ve=()=>{const n={},all=new Map,them=(i,k)=>{if(!all.has(i))all.set(i,new Set);if(k)all.get(i).add(k)};for(const i of gb.values())them(i,'gb');for(const i of dua.values())them(i,'dua');for(const p of peers){const k=p.presence?.o;them(p.by,typeof k=='string'&&Object.hasOwn(TEN,k)?k:'');if(typeof k=='string'&&Object.hasOwn(TRO,k))(n[k]??=new Set).add(p.by)}ai=all;for(const k in TRO)dem(k,n[k]?.size||0);dem('gb',new Set(gb.values()).size);dem('dua',new Set(dua.values()).size);const t=all.size;tong.hidden=!t;tong.lastChild.textContent=t+' người đang online';if(neo)liet()};
 const room=await window.claude?.use?.('room');if(!room)return;user=await claude.use('user');toi=await user?.id();
 let cu;const bao=()=>{const v=document.body.dataset.v||'home';if(v!==cu){cu=v;room.presence({o:v}).catch(()=>{})}};bao();new MutationObserver(bao).observe(document.body,{attributes:true,attributeFilter:['data-v']});
 room.onPeers(s=>{peers=s?.peers||room.peers();ve()});
-const r=firebase.database().ref('rooms/gb2-sanh');r.on('child_added',s=>{gb.set(s.key,s.val()?.by||s.key);ve()});r.on('child_removed',s=>{gb.delete(s.key);ve()});
+for(const[t,m]of[['gb2-sanh',gb],['dua-sanh',dua]]){const r=firebase.database().ref('rooms/'+t);r.on('child_added',s=>{m.set(s.key,s.val()?.by||s.key);ve()});r.on('child_removed',s=>{m.delete(s.key);ve()})}
 })();

@@ -12,6 +12,15 @@
         ]
       },
       {
+        "source": "/dua/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
         "source": "**/*.@(html|js)",
         "headers": [
           {

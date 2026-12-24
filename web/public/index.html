@@ -171,9 +171,9 @@ footer p{margin:auto}
 .onl,#tongonl{display:inline-flex;align-items:center;gap:7px;font:800 14px/1.3 "Be Vietnam Pro",sans-serif;font-style:normal;color:#fff;background:#04161de0;padding:5px 12px;border-radius:99px}.onl{position:absolute;right:12px;top:12px}.onl.khong{opacity:.72}.onl.khong i{background:#9fb4ba;box-shadow:none}.onl[hidden],#tongonl[hidden]{display:none}#tongonl{margin:10px 0 0}.onl i,#tongonl i{width:9px;height:9px;border-radius:50%;background:#43e06f;box-shadow:0 0 0 3px #43e06f44}
 .tn{padding:12px 6px 16px 18px}.tn h2{font-size:clamp(24px,2.1vw,31px)}.tn small{display:block;margin-top:5px;font-size:14px;line-height:1.4;font-weight:600;color:var(--gold);min-height:40px;overflow-wrap:anywhere}
 .tro .btn{align-self:center;margin:0 18px 0 8px;min-height:48px;padding:10px 24px;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #0006}
-.t1{--b:#b71c2b;--s:#7c0f1b}.t2{--b:#125873;--s:#0a3549}.t3{--b:#2a1548;--s:#150827}.t4{--b:#06505a;--s:#022a31}.t5{--b:#1d5f86;--s:#0c3049}.t6{--b:#6b2a1a;--s:#35110a}.t7{--b:#7a1631;--s:#3e0716}.t8{--b:#3a1f7a;--s:#190b40}@media(max-width:560px){#nav{overflow-x:auto;scrollbar-width:none;justify-content:flex-start!important}#nav>*{flex:none!important}}
-/* Tạm ẩn Biệt Đội và Đại náo: muốn mở lại thì bỏ chữ hidden ở 2 ô .tro và 2 mục #nav. Đang hiện 5 trò và ô xếp hạng, vừa đủ 2 hàng 3 ô */
-.tro[hidden],#nav a[hidden]{display:none}
+.t1{--b:#b71c2b;--s:#7c0f1b}.t2{--b:#125873;--s:#0a3549}.t3{--b:#2a1548;--s:#150827}.t4{--b:#06505a;--s:#022a31}.t5{--b:#1d5f86;--s:#0c3049}.t6{--b:#6b2a1a;--s:#35110a}.t7{--b:#7a1631;--s:#3e0716}.t8{--b:#3a1f7a;--s:#190b40}.t9{--b:#1c39b8;--s:#0d1c6b}@media(max-width:560px){#nav{overflow-x:auto;scrollbar-width:none;justify-content:flex-start!important}#nav>*{flex:none!important}}
+/* Tạm ẩn Biệt Đội và Đại náo: muốn mở lại thì bỏ chữ hidden ở 2 ô .tro và 2 mục #nav. Đang hiện 6 trò và ô xếp hạng, Drift PPX rộng 2 ô: màn lớn 2 hàng 4 cột, màn vừa 3 cột thì ô xếp hạng cũng rộng 2 */
+.tro[hidden],#nav a[hidden]{display:none}@media(min-width:561px){.t9{grid-column:span 2}}@media(min-width:861px) and (max-width:1239px){.t5{grid-column:span 2}}@media(min-width:1240px){#hero .in.chon{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100% - 48px,1480px)}.tr{height:clamp(108px,calc(50dvh - 285px),232px)}}
 @media(max-height:760px) and (min-width:561px){.tr canvas{padding:4px 0 0;object-position:78% 50%}}
 .cay{margin:34px auto 0;width:min(100%,420px)}.cay #tree{max-height:460px}
 @media(hover:hover){a.tro:hover{transform:translateY(-6px)}}a.tro:active{transform:translateY(3px)}
@@ -182,7 +182,7 @@ footer p{margin:auto}
 </style>
 </head>
 <body>
-<nav id="nav" aria-label="Chọn màn"><a href="#home" class="br" aria-label="Trang chủ"><svg viewBox="-24 -26 48 48" width="30" height="30" aria-hidden="true"><path d="M0-23l7 15 16 2-12 11 3 17-14-8-14 8 3-17-12-11 16-2z" fill="#ffd465"/></svg><span>Noel PPX2</span></a><a href="gb/">Gunbound</a><a href="#ca">Bắn cá</a><a href="#bai">Tiến lên</a><a href="#xidach">Xì dách</a><a href="#bd" hidden>Biệt đội</a><a href="#game" hidden>Đại náo</a><a href="#duel">Đại chiến</a><a href="#rank">Xếp hạng</a><button id="mus" aria-pressed="false" aria-label="Bật nhạc" title="Nhạc"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path class="off" d="M3 3l18 18" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button></nav>
+<nav id="nav" aria-label="Chọn màn"><a href="#home" class="br" aria-label="Trang chủ"><svg viewBox="-24 -26 48 48" width="30" height="30" aria-hidden="true"><path d="M0-23l7 15 16 2-12 11 3 17-14-8-14 8 3-17-12-11 16-2z" fill="#ffd465"/></svg><span>Noel PPX2</span></a><a href="dua/">Đua xe</a><a href="gb/">Gunbound</a><a href="#ca">Bắn cá</a><a href="#bai">Tiến lên</a><a href="#xidach">Xì dách</a><a href="#bd" hidden>Biệt đội</a><a href="#game" hidden>Đại náo</a><a href="#duel">Đại chiến</a><a href="#rank">Xếp hạng</a><button id="mus" aria-pressed="false" aria-label="Bật nhạc" title="Nhạc"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path class="off" d="M3 3l18 18" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button></nav>
 <header id="hero">
   <div class="sky"><svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
@@ -209,6 +209,7 @@ footer p{margin:auto}
   <canvas id="snow" aria-hidden="true"></canvas></div>
   <div class="in chon">
     <div class="hi"><h1>PPX2 chơi gì đây?</h1><p id="count">Giáng sinh sắp tới rồi.</p></div>
+    <a class="tro t9" href="dua/"><div class="tr"><img src="dua/anh/the.webp?v=1" alt="" width="1500" height="600" style="object-position:50% 8%"><em>1 tới 6 người</em></div><div class="tn"><h2>Drift PPX</h2><small>Đua xe 3D, drift đầy nitro, tung spell phá nhau</small></div><span class="btn">Chơi</span></a>
     <a class="tro t8" href="gb/"><div class="tr"><img src="gb/bia.jpg?v=1" alt="" width="1200" height="600"><em>1 tới 8 người</em></div><div class="tn"><h2>Gunbound PPX</h2><small>Robot bắn pháo canh lực, đủ nộ thì tung POW</small></div><span class="btn">Chơi</span></a>
     <a class="tro t4" href="#ca"><div class="tr"><img src="ca/bia.jpg?v=1" alt="" width="1200" height="600"><em>1 tới 12 người</em></div><div class="tn"><h2>Bắn Cá Đêm Noel</h2><small id="s4"></small></div><span class="btn">Chơi</span></a>
     <a class="tro t3" href="#bd" hidden><div class="tr"><img src="bd/the.png?v=1" alt="" width="900" height="300" style="image-rendering:pixelated;object-position:32% 60%"><em>1 tới 4 người</em></div><div class="tn"><h2>Biệt Đội Noel</h2><small id="s3"></small></div><span class="btn">Chơi</span></a>
@@ -857,6 +858,6 @@ art();document.fonts?.ready.then(art);
 <script src="banca.js?v=3"></script>
 <script src="bai.js?v=2"></script>
 <script src="xidach.js?v=1"></script>
-<script src="online.js?v=2"></script>
+<script src="online.js?v=3"></script>
 </body>
 </html>

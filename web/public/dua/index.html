@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Drift PPX</title>
+<meta name="description" content="Đua xe drift 3D với máy hoặc với bạn bè trong team. Xe nào cũng mở sẵn.">
+<meta name="theme-color" content="#1a1f5e">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 4h28l-5 24H2z' fill='%231f3fd8'/><path d='M8 22l4-13h9l-1 4h-5l-3 9z' fill='%23ffd21f'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,600;0,800;1,700;1,800;1,900&display=swap&subset=vietnamese">
+<link rel="stylesheet" href="giao_dien.css?v=1">
+<link rel="preload" as="image" href="anh/bia.webp">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body data-o="bia">
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="hud" class="hud" hidden></div>
+
+<main id="bia" class="trang">
+  <img class="nenbia" src="anh/bia.webp" alt="">
+  <header class="gocphai"><a class="nutnho" href="../">Về trang Noel</a><button class="nutnho" data-a="cai">Cài đặt</button></header>
+  <div class="biatrai">
+    <h1 class="logo" aria-label="Drift PPX"><i></i><span data-t="DRIFT"><b>DRIFT</b></span><span data-t="PPX"><b>PPX</b></span></h1>
+    <label class="oten"><span>Tên của bạn</span><input id="ten" maxlength="16" autocomplete="off" spellcheck="false"></label>
+    <div class="chonnhanh"><button data-a="chonche" id="ncche"></button><button data-a="chonmap" id="ncmap"></button></div>
+    <div class="hangnut"><button class="nut lon" data-a="choi">Chơi ngay</button><button class="nut x" data-a="sanh">Tìm phòng</button><button class="nut t" data-a="tao">Tạo phòng</button></div>
+  </div>
+  <aside class="bang xecua"><div class="hinhcua"><img id="hinhnguoi" alt=""><img id="hinhxe" alt=""></div><h2 id="tenxe"></h2><div class="hangnut nhoo"><button class="nutnho" data-a="gara">Chọn xe, chọn đồ</button><button class="nutnho tim" data-a="mix">Tự mix</button></div></aside>
+</main>
+
+<main id="sanh" class="trang nenmau" hidden>
+  <header class="dau"><button class="ve" data-a="ve" aria-label="Quay lại"><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9Z"/></svg></button><h2 class="bong">Tìm phòng</h2><div class="phai"><span class="the" id="online"></span></div></header>
+  <div class="than">
+    <div class="thanhloc"><div class="tab" id="loc"><button data-l="het" class="on">Tất cả</button><button data-l="mo">Không mật khẩu</button><button data-l="cho">Đang chờ</button><button data-l="dua">Đang đua</button></div><form id="nhapma"><input id="ma" maxlength="4" placeholder="Mã phòng" autocomplete="off" spellcheck="false" aria-label="Mã phòng"><button class="nutnho">Vào</button></form></div>
+    <div id="dsphong" class="dsphong"></div>
+    <div class="hangnut"><button class="nut" data-a="vaonhanh">Vào nhanh</button><button class="nut t" data-a="tao">Tạo phòng</button></div>
+  </div>
+</main>
+
+<main id="phong" class="trang nenmau" hidden>
+  <header class="dau"><button class="ve" data-a="roi" aria-label="Rời phòng"><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9Z"/></svg></button><h2 class="bong" id="ptieude"></h2><div class="phai"><button class="nutnho" data-a="moi" id="pma"></button></div></header>
+  <div class="than luoiphong">
+    <section id="ghe" class="ghe"></section>
+    <aside class="bang benphai">
+      <button id="pmap" class="anhmap" data-a="doimap"></button>
+      <div id="pcai" class="pcai"></div>
+      <div class="thoai"><button class="nutnho nutmic" data-a="mic" title="Phím V"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8 22h8"/><path class="gach" d="M4 3 20 21"/></svg><span></span></button><button class="nutnho nutloa" data-a="loa"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="day" d="M3 9h4l6-5v16l-6-5H3Z"/><path class="song" d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="gach" d="M16.5 9.5 21.5 14.5M21.5 9.5 16.5 14.5"/></svg><span></span></button><div id="aimic"></div></div>
+      <div class="khungchat"><div id="log" class="log" aria-live="polite"></div><div class="nhanhchat" id="nhanh"></div><form class="gochat"><input maxlength="80" placeholder="Nhắn cả phòng" autocomplete="off" aria-label="Nhắn cả phòng"><button class="nutnho">Gửi</button></form></div>
+    </aside>
+    <footer class="hangnut chanphong"><button class="nut t" data-a="gara">Chọn xe, chọn đồ</button><button class="nut x" data-a="mix">Tự mix</button><button class="nut x" data-a="xemhay" id="nutxem"></button><button class="nut lon" data-a="batdau" id="nutchay"></button></footer>
+  </div>
+</main>
+
+<main id="gara" class="trang" hidden>
+  <header class="dau"><button class="ve" data-a="xonggara" aria-label="Quay lại"><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9Z"/></svg></button><h2 class="bong">Gara</h2><div class="phai"><button class="nut t nutmix" data-a="mix">Tự mix</button></div></header>
+  <nav class="menu" id="gmenu"></nav>
+  <aside class="bang gbang"><div id="gchi"></div><div class="luoi" id="gluoi"></div></aside>
+  <button class="nut lon gxong" data-a="xonggara">Xong</button>
+</main>
+
+<div id="tai" class="tai" hidden><img alt=""><div class="taichu"><h2 class="bong"></h2><p></p><u><i></i></u></div></div>
+<section id="kq" class="kq" hidden></section>
+<div id="trongtran" hidden><div class="goctran"><button class="trongtran nutmic" data-a="mic" aria-label="Bật tắt mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8 22h8"/><path class="gach" d="M4 3 20 21"/></svg></button><button class="trongtran nutchat" data-a="mochat" aria-label="Nhắn tin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4Z"/></svg></button><button class="trongtran" data-a="menutran" aria-label="Tạm dừng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button><span id="ainoi"></span></div><div id="logtran" class="logtran" aria-live="polite"></div><form class="gochat chattran" hidden><input maxlength="80" placeholder="Nhắn cả phòng rồi Enter" autocomplete="off" aria-label="Nhắn cả phòng"></form></div>
+<p id="matmang" class="matmang" hidden>Mất mạng, đang nối lại…</p>
+<dialog id="hop"><form method="dialog"></form></dialog>
+<div id="bao" class="bao" role="status"></div>
+<script>addEventListener("click",function f(e){if(window.__D)return removeEventListener("click",f,true);var b=e.target.closest&&e.target.closest("[data-a]");if(b){e.preventDefault();window.__som=b}},true)</script>
+<noscript>Trò này cần bật JavaScript.</noscript>
+<script type="module" src="js/main.js?v=1"></script>
+</body>
+</html>
