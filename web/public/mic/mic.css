@@ -1,0 +1,11 @@
+/* Nút mic trong phòng. Xanh lá = mic đang bật, viền sáng = đang nói, mờ = mình đã tắt tiếng người đó. Mỗi game đặt vị trí riêng ở cuối file. */
+.micx{position:absolute;z-index:28;display:flex;gap:10px;align-items:center}.micx[hidden]{display:none!important}
+.micx button{display:flex!important;align-items:center;gap:8px;margin:0;height:52px;min-height:0;padding:0 16px;border-radius:15px;border:2px solid #ffffff59!important;background:#0b1d24e0;color:#fff!important;font:800 20px/1 "Be Vietnam Pro",system-ui,sans-serif!important;box-shadow:0 3px 8px #0007;cursor:pointer;white-space:nowrap}
+.micx svg{width:26px;height:26px;fill:currentColor;flex:none}.micx .nl{padding:0 12px}.micx .nm[aria-pressed=true]{background:#1f9d5a;border-color:#c9ffdd!important}.micx .nm[aria-pressed=true] .g,.micx .nl[aria-pressed=true] .g,.micx .nl[aria-pressed=false] .s{display:none}.micx .noi{box-shadow:0 0 0 4px #8dffb0,0 0 22px #8dffb0!important}
+.micx .ds{display:flex;gap:8px;max-width:330px;overflow-x:auto;padding:5px}.micx .ds button{height:42px;font-size:18px!important;padding:0 13px;background:#1f9d5ae0}.micx .ds .cam{opacity:.6;text-decoration:line-through}
+@media(pointer:coarse){.micx button{height:64px;font-size:28px!important}.micx svg{width:34px;height:34px}.micx .ds button{height:56px;font-size:25px!important}}
+/* vị trí */
+#tls .micx,#xds .micx{left:18px;top:96px}
+@media(pointer:coarse){#tls .micx,#xds .micx{top:106px}}
+#cah .micx{right:12px;top:102px;flex-direction:row-reverse}#cah .micx button{height:44px}
+@media(pointer:coarse){#cah .micx{right:160px;top:92px}#cah .micx button{height:62px}}

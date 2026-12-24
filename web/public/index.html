@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>/* chạm hai lần không phóng to trang */*{touch-action:manipulation}</style><script>document.addEventListener("gesturestart",e=>e.preventDefault())</script>
 <title>Noel PPX2 2026</title>
 <meta name="description" content="Các mini game Giáng sinh của team PPX2: chọn một trò rồi chơi.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&family=Lobster&family=VT323&display=swap">
@@ -123,8 +123,9 @@ footer p{margin:auto}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="/__/firebase/init.js"></script>
 <link rel="stylesheet" href="ca/ca.css?v=3">
-<link rel="stylesheet" href="bai/bai.css?v=1">
-<link rel="stylesheet" href="xd/xd.css?v=1">
+<link rel="stylesheet" href="bai/bai.css?v=2">
+<link rel="stylesheet" href="mic/mic.css?v=1">
+<link rel="stylesheet" href="xd/xd.css?v=2">
 <script src="cho.js?v=1"></script><script src="cloud.js?v=2"></script>
 <style>
 /* Biệt Đội Noel */
@@ -157,7 +158,7 @@ footer p{margin:auto}
 #btj{right:26px;bottom:26px;width:86px!important;height:86px!important;background:#c8202fc0!important}#bth{right:124px;bottom:20px}#bts{right:112px;bottom:98px}#btk{right:34px;bottom:124px}#bte{right:204px;bottom:26px;background:#ffd465!important;color:#170c2c}
 @media(max-width:900px){.bg{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){#bdh{gap:8px}.hero{padding:0 2px 8px;border-radius:12px}.hero span{display:none}.hero b{font-size:21px}.hero i{top:4px;left:4px;right:4px;font-size:12px;padding:3px 4px}}
 #ca{background:#04242c;color:#fff;min-height:calc(100dvh - 60px);padding-block:0 44px}#ca .bia{position:relative;margin-inline:calc(50% - 50vw);background:#04242c url(ca/bia.jpg?v=1) 50% 45%/cover;min-height:clamp(320px,56vh,560px);display:grid;align-items:end}#ca .bia:before{content:"";position:absolute;inset:0;background:linear-gradient(#04242c00 30%,#04242cd0 80%,#04242c)}
-#ca .bia>div{position:relative;width:min(100% - 40px,1180px);margin:auto auto 0;padding-bottom:22px;display:grid;gap:12px;justify-items:start}#ca .bia h2{font-size:clamp(40px,6vw,76px);line-height:1.02;text-shadow:0 4px 18px #000a}#ca .bia p{margin:0;font-size:19px;max-width:56ch;text-shadow:0 2px 8px #000}#ca .bia .acts{margin:4px 0 0}#cago{font-size:24px!important;min-height:66px!important;padding-inline:40px!important;background:var(--gold)!important;color:#3a1a00!important;box-shadow:0 6px 0 #9a6200!important}
+#ca .bia>div{position:relative;width:min(100% - 40px,1180px);margin:auto auto 0;padding-bottom:22px;display:grid;gap:12px;justify-items:start}#ca .bia h2{font-size:clamp(40px,6vw,76px);line-height:1.02;text-shadow:0 4px 18px #000a}#ca .bia p{margin:0;font-size:19px;max-width:56ch;text-shadow:0 2px 8px #000}#ca .bia .acts{margin:4px 0 0}#camo{font-size:24px!important;min-height:66px!important;padding-inline:40px!important;background:var(--gold)!important;color:#3a1a00!important;box-shadow:0 6px 0 #9a6200!important}
 #ca .bg{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}#calst,#cark{list-style:none;margin:12px 0 0;padding:0;border-top:2px solid #ffffff40;max-height:420px;overflow-y:auto}#calst li,#cark li{display:flex;gap:12px;align-items:center;padding:10px 6px;border-bottom:1px solid #ffffff1f}#calst small{display:block;font-size:14px;color:#a8dcd8;font-weight:400}#calst li>span:first-child{font-weight:800}#calst .seat{display:flex;gap:3px}#calst .seat i{width:9px;height:14px;border-radius:3px;background:#ffffff28}#calst .seat i.f{background:var(--gold)}#calst button{min-height:44px;padding:8px 18px;font-size:15px}
 #cark li>:first-child:not(:last-child){width:2em;font-weight:800;color:var(--gold)}#cark li>:nth-child(2){flex:1;overflow-wrap:anywhere}#cark li>:last-child:not(:first-child){font-weight:800;font-variant-numeric:tabular-nums}#cark .me{background:#ffffff14}
 #ca,#hero{scroll-margin-top:70px}@media(max-width:480px){#nav a:not(.br){padding:0 6px!important;font-size:13px!important;flex:none}#nav{gap:0!important;justify-content:space-between}}@media(max-width:860px){#ca .bg{grid-template-columns:minmax(0,1fr)}#calst .seat{display:none}}
@@ -224,18 +225,18 @@ footer p{margin:auto}
 
 <main>
 <section class="band" id="ca" hidden><div class="in">
-  <div class="bia"><div><h2>Bắn Cá Đêm Noel</h2><p>Bắn cá lấy xu, hạ Cá Mập Krampus và Rồng Băng. Chơi 1 mình ngay, đông vui thì vào phòng tối đa 12 người. Xu chỉ để chơi, không mua bán.</p><div class="acts"><button id="cago" type="button">Bắn ngay</button><button id="caqk" type="button" class="white">Vào phòng đông người</button></div><p id="can" aria-live="polite" style="font-size:15px"></p></div></div>
-  <div class="bg"><div><strong>Phòng đang bắn</strong><ul id="calst"><li>Đang kết nối…</li></ul></div><div><strong>Hốt nhiều xu nhất trong một ván</strong><ol id="cark"><li>Đang tải điểm của team…</li></ol></div></div>
+  <div class="bia"><div><h2>Bắn Cá Đêm Noel</h2><p>Bắn cá lấy xu, hạ Cá Mập Krampus và Rồng Băng. Chơi 1 mình ngay, đông vui thì vào phòng tối đa 12 người. Xu chỉ để chơi, không mua bán.</p><div class="acts"><button id="camo" type="button">Tạo phòng</button><button id="caqk" type="button" class="white">Vào nhanh</button><button id="cago" type="button" class="white">Chơi 1 mình</button></div><p id="can" aria-live="polite" style="font-size:15px"></p></div></div>
+  <div class="bg"><div><strong>Phòng đang mở</strong><ul id="calst"><li>Đang kết nối…</li></ul></div><div><strong>Hốt nhiều xu nhất trong một ván</strong><ol id="cark"><li>Đang tải điểm của team…</li></ol></div></div>
 </div></section>
 
 <section class="band" id="bai" hidden><div class="in">
-  <div class="bia"><div><h2>Tiến Lên Noel</h2><p>Tiến Lên Miền Nam 4 người: chặt heo, chặt chồng, cóng, tới trắng. Thiếu người thì máy ngồi thế. Chỉ tính điểm cho vui, không ăn tiền.</p><div class="acts"><button id="baigo" type="button">Chơi ngay</button><button id="bainh" type="button" class="white">Vào phòng chơi chung</button><button id="baimo" type="button" class="white">Mở phòng mới</button></div><p id="bain" aria-live="polite" style="font-size:15px"></p></div></div>
-  <div class="bg"><div><h2>Phòng đang đánh</h2><ul id="bailst"></ul></div><div><h2>Ai nhiều sao nhất</h2><p>Về nhất được 1 sao, thêm 1 sao cho mỗi người thật trong bàn.</p><ol id="baihg"></ol></div></div>
+  <div class="bia"><div><h2>Tiến Lên Noel</h2><p>Tiến Lên Miền Nam 4 người: chặt heo, chặt chồng, cóng, tới trắng. Thiếu người thì máy ngồi thế. Chỉ tính điểm cho vui, không ăn tiền.</p><div class="acts"><button id="baimo" type="button">Tạo phòng</button><button id="bainh" type="button" class="white">Vào nhanh</button><button id="baigo" type="button" class="white">Chơi với máy</button></div><p id="bain" aria-live="polite" style="font-size:15px"></p></div></div>
+  <div class="bg"><div><h2>Phòng đang mở</h2><ul id="bailst"></ul></div><div><h2>Ai nhiều sao nhất</h2><p>Về nhất được 1 sao, thêm 1 sao cho mỗi người thật trong bàn.</p><ol id="baihg"></ol></div></div>
 </div></section>
 
 <section class="band" id="xidach" hidden><div class="in">
-  <div class="bia"><div><h2>Xì Dách Noel</h2><p>Rút bài cho gần 21 mà đừng quắc. Tối đa 6 người, thay nhau làm cái, có xì bàn, xì dách, ngũ linh. Thiếu người thì máy ngồi thế. Chỉ tính điểm cho vui, không ăn tiền.</p><div class="acts"><button id="xdgo" type="button">Chơi ngay</button><button id="xdnh" type="button" class="white">Vào phòng chơi chung</button><button id="xdmo" type="button" class="white">Mở phòng mới</button></div><p id="xdnn" aria-live="polite" style="font-size:15px"></p></div></div>
-  <div class="bg"><div><h2>Phòng đang chơi</h2><ul id="xdlst"></ul></div><div><h2>Ai nhiều sao nhất</h2><p>Thắng cái được 1 sao, xì dách hoặc ngũ linh 2 sao, xì bàn 3 sao. Làm cái mà lời được 1 sao.</p><ol id="xdhg"></ol></div></div>
+  <div class="bia"><div><h2>Xì Dách Noel</h2><p>Rút bài cho gần 21 mà đừng quắc. Tối đa 6 người, thay nhau làm cái, có xì bàn, xì dách, ngũ linh. Thiếu người thì máy ngồi thế. Chỉ tính điểm cho vui, không ăn tiền.</p><div class="acts"><button id="xdmo" type="button">Tạo phòng</button><button id="xdnh" type="button" class="white">Vào nhanh</button><button id="xdgo" type="button" class="white">Chơi với máy</button></div><p id="xdnn" aria-live="polite" style="font-size:15px"></p></div></div>
+  <div class="bg"><div><h2>Phòng đang mở</h2><ul id="xdlst"></ul></div><div><h2>Ai nhiều sao nhất</h2><p>Thắng cái được 1 sao, xì dách hoặc ngũ linh 2 sao, xì bàn 3 sao. Làm cái mà lời được 1 sao.</p><ol id="xdhg"></ol></div></div>
 </div></section>
 
 <section class="band" id="bd" hidden><div class="in">
@@ -855,9 +856,11 @@ art();document.fonts?.ready.then(art);
 }
 </script>
 <script src="contra.js?v=4"></script>
-<script src="banca.js?v=3"></script>
-<script src="bai.js?v=2"></script>
-<script src="xidach.js?v=1"></script>
+<script src="mic/mic.js?v=1"></script>
+<script src="banca.js?v=4"></script>
+<script src="bai/phong.js?v=1"></script>
+<script src="bai.js?v=3"></script>
+<script src="xidach.js?v=2"></script>
 <script src="online.js?v=4"></script>
 </body>
 </html>

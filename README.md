@@ -38,6 +38,8 @@ Bản này chỉ chơi 1 mình được, vì phần online chỉ có trên trang
 - `web/public/banca.js`, `ca/`: Bắn cá
 - `web/public/bai.js`, `bai/`: Tiến Lên (lá bài `bai/la.js`, nền bàn và kiểu ghế trong `bai/` dùng chung với Xì Dách)
 - `web/public/xidach.js`, `xd/`: Xì Dách
+- `web/public/bai/phong.js`: phòng chờ và danh sách phòng, dùng chung cho Tiến Lên và Xì Dách
+- `web/public/mic/`: nút mic trong phòng, dùng chung cho Tiến Lên, Xì Dách, Bắn Cá
 - `web/public/cloud.js`: phần nối mạng dùng chung
 - `web/public/cho.js`, `web/public/nghi.html`: giữ chỗ 50 người online, hàng đợi, mời ra khi treo máy 10 phút. Đổi số 50 thì đổi cả trong `database.rules.json`
 - `web/public/online.js`: đếm người online và bảng tên
