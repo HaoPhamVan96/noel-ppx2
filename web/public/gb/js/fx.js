@@ -1,6 +1,7 @@
 // Hệ hạt, ánh sáng, chữ sát thương
+import { khiMat } from './mathinh.js';
 import { path, ell, INK } from './art.js';
-const TAU = Math.PI * 2, R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], cache = {};
+const TAU = Math.PI * 2, R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], cache = {}; khiMat(() => { for (const k in cache) delete cache[k]; });
 function glow(k) { if (cache[k]) return cache[k]; const v = document.createElement('canvas'); v.width = v.height = 64; const c = v.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.22, k); g.addColorStop(1, k + '00'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return cache[k] = v; }
 function puff(k) { const n = 'p' + k; if (cache[n]) return cache[n]; const v = document.createElement('canvas'); v.width = v.height = 64; const c = v.getContext('2d'), g = c.createRadialGradient(28, 24, 4, 32, 32, 30); g.addColorStop(0, k); g.addColorStop(.7, k + 'cc'); g.addColorStop(1, k + '00'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return cache[n] = v; }
 const KIND = { // glow, khói, mảnh, vòng sóng

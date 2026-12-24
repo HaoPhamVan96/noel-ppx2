@@ -1,4 +1,5 @@
 // Vũ khí cầm trên tay. Đồ ném thì cầm đúng món đó, súng thì mỗi loại một dáng riêng, đạn ló ra ở đầu nòng.
+import { giu } from './mathinh.js';
 import { GUNS, GUN_IDS, CAM_DO } from '../chung/data.js'; import { drawTinh } from './art.js'; import { hat } from './ro.js'; import { khoTam, danTam, bongVien } from './tam.js';
 const TAU = Math.PI * 2;
 const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), tr = (a, b, t) => { const p = hx(a), q = hx(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -35,4 +36,4 @@ export function quangCam(c, vk, t, n) { const k = mauRen(n); if (!k) return; con
 export function veCam(c, vk, t, n = 0, S = 0, vien = '') { if (!S) { const m = c.getTransform(), z = Math.hypot(m.a, m.b) * 1.35; S = z <= 1.5 ? 1.5 : z <= 2 ? 2 : z <= 3 ? 3 : z <= 4 ? 4 : 6; } danTam(c, anh(vk, Math.min(6, S), vien), -40, -44, 100, 80); if (vien) return; const k = mauRen(n);
   if (n >= 6) for (let i = 0; i < (n >= 12 ? 5 : n >= 9 ? 3 : 1); i++) { const q = (t * .9 + i / 5) % 1, a = i * 2.4; hat(c, 24 + Math.cos(a) * 20, 6 - q * 30 + Math.sin(a) * 6, 15 * Math.sin(q * Math.PI), i % 2 ? '#ffffff' : k, 1); } }
 /** Ảnh vũ khí cầm tay để đặt lên trang */
-export function anhCam(vk, size = 60, n = 0) { const v = document.createElement('canvas'); v.width = v.height = size * 2; v.style.width = v.style.height = size + 'px'; const c = v.getContext('2d'), s = size * 2 / (laNem(vk) ? 72 : 84); c.translate(size, size); c.scale(s, s); c.rotate(-.28); c.translate(laNem(vk) ? -24 : -12, laNem(vk) ? 3 : 1); quangCam(c, vk, 1.1, n); veCam(c, vk, 1.1, n); return v; }
+export function anhCam(vk, size = 60, n = 0) { const v = document.createElement('canvas'); v.width = v.height = size * 2; v.style.width = v.style.height = size + 'px'; return giu(v, c => { const s = size * 2 / (laNem(vk) ? 72 : 84); c.translate(size, size); c.scale(s, s); c.rotate(-.28); c.translate(laNem(vk) ? -24 : -12, laNem(vk) ? 3 : 1); quangCam(c, vk, 1.1, n); veCam(c, vk, 1.1, n); }); }

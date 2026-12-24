@@ -1,4 +1,5 @@
 // Hình các món trang bị: nhẫn, vòng, dây chuyền, món cầm tay trái, kính, cánh
+import { giu } from './mathinh.js';
 import { ell, box, path } from './art.js';
 const N = '#5a2a34', TAU = Math.PI * 2;
 const lg = (c, y0, y1, ...s) => { const g = c.createLinearGradient(0, y0, 0, y1); s.forEach((k, i) => g.addColorStop(i / (s.length - 1), k)); return g; };
@@ -28,7 +29,7 @@ const PHU = {
   keo(c) { P(c, [[0, 4], [0, 22]], null, 6.4); P(c, [[0, 4], [0, 21]], null, 3, '#fff'); O(c, 0, -5, 14.5, 14.5, '#ff5a4e', 2.8); c.save(); c.beginPath(); c.arc(0, -5, 13, 0, TAU); c.clip(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; c.beginPath(); c.moveTo(0, -5); c.quadraticCurveTo(Math.cos(a) * 9 + Math.cos(a + 1.5) * 4, -5 + Math.sin(a) * 9 + Math.sin(a + 1.5) * 4, Math.cos(a) * 16, -5 + Math.sin(a) * 16); c.arc(0, -5, 16, a, a + TAU / 12); c.closePath(); c.fillStyle = '#ffd84a'; c.fill(); } c.restore(); sang(c, -6, -11, 2.4); },
 };
 /** Ảnh ô vuông của một món trang bị. o: nhan, vong, day, phu */
-export function anhTb(o, k, s = 60) { const v = document.createElement('canvas'); v.width = v.height = s * 2; v.style.width = v.style.height = s + 'px'; const c = v.getContext('2d'); c.scale(s / 23, s / 23); c.translate(23, 23); const [a, b] = DA[k] || ['#fff2d6', '#ffc88a']; c.beginPath(); c.roundRect(-21.5, -21.5, 43, 43, 11); c.fillStyle = a; c.fill(); c.save(); c.clip(); c.globalAlpha = .4; c.fillStyle = lg(c, -22, 22, '#ffffff', b); c.fillRect(-22, -22, 44, 44); c.globalAlpha = .45; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(0, -24, 30, 20, 0, 0, TAU); c.fill(); c.restore(); c.scale(.84, .84); VE[o](c, k); return v; }
+export function anhTb(o, k, s = 60) { const v = document.createElement('canvas'); v.width = v.height = s * 2; v.style.width = v.style.height = s + 'px'; return giu(v, c => { c.scale(s / 23, s / 23); c.translate(23, 23); const [a, b] = DA[k] || ['#fff2d6', '#ffc88a']; c.beginPath(); c.roundRect(-21.5, -21.5, 43, 43, 11); c.fillStyle = a; c.fill(); c.save(); c.clip(); c.globalAlpha = .4; c.fillStyle = lg(c, -22, 22, '#ffffff', b); c.fillRect(-22, -22, 44, 44); c.globalAlpha = .45; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(0, -24, 30, 20, 0, 0, TAU); c.fill(); c.restore(); c.scale(.84, .84); VE[o](c, k); }); }
 
 /** Kính, gốc ở giữa mặt. Hai mắt nằm ở x = -4 và 10.8, y = 3.4 */
 const mat2 = f => { for (const [x, s] of [[-4, 1.06], [10.8, .94]]) f(x, s); };

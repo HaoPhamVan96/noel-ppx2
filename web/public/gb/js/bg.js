@@ -1,8 +1,9 @@
 // Phông nền nhiều lớp theo từng bản đồ
+import { theo } from './mathinh.js';
 import { rng, noise1 } from '../chung/terrain.js';
 import { ell, box, path } from './art.js'; import { NEN, mayBong } from './canh.js';
 const LW = 2700, LH = 1000, TAU = Math.PI * 2;
-const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const mk = (w, h) => { const c = theo(document.createElement('canvas')); c.width = w; c.height = h; return c; };
 /** Đèn xe bay chạy ngang trời */
 const xeBay = (c, w, h, t, n, ds) => { c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < n; i++) { const [y, v, d, k] = ds[i], x = (((d + t * v) % 1.3) + 1.3) % 1.3 * w - w * .15, s = v > 0 ? -1 : 1, q = 1 - y * .6; c.fillStyle = k; c.globalAlpha = .8 * q; c.fillRect(x, h * y, 5 * q, 2.6 * q); const g = c.createLinearGradient(x, 0, x + s * 60 * q, 0); g.addColorStop(0, k); g.addColorStop(1, k + '00'); c.globalAlpha = .4 * q; c.fillStyle = g; c.fillRect(s > 0 ? x : x - 60 * q, h * y + .6, 60 * q, 1.6 * q); } c.restore(); };
 const lin = (c, y0, y1, s) => { const g = c.createLinearGradient(0, y0, 0, y1); s.forEach(([o, k]) => g.addColorStop(o, k)); return g; };
@@ -58,10 +59,11 @@ Object.assign(THEME, NEN);
 
 export class Background {
   constructor(map, seed = 3) {
-    this.th = THEME[map]; const r = rng(seed * 7 + 1); this.layers = this.th.build(r, noise1(seed + 4)); this.clouds = Array.from({ length: 9 }, () => ({ x: r(), y: .06 + r() * .36, s: .5 + r() * .9, v: .002 + r() * .004, i: Math.floor(r() * 3) }));
+    this.map = map; this.seed = seed; this.th = THEME[map]; const r = rng(seed * 7 + 1); this.layers = this.th.build(r, noise1(seed + 4)); this.clouds = Array.from({ length: 9 }, () => ({ x: r(), y: .06 + r() * .36, s: .5 + r() * .9, v: .002 + r() * .004, i: Math.floor(r() * 3) }));
     this.xe = Array.from({ length: 24 }, (_, i) => [.12 + r() * .46, (.016 + r() * .03) * (i % 2 ? 1 : -1), r() * 1.3, i % 2 ? '#ff4a5a' : '#dff4ff']); this.stars = Array.from({ length: 130 }, () => [r(), r() * .55, .5 + r() * 1.6, r() * 6]); this.cl = [0, 1, 2].map(() => { const cv = mk(500, 200), c = cv.getContext('2d'); if (this.th.may) { mayBong(c, r, 250, 138, 340, ...this.th.may); return cv; } c.fillStyle = this.th.cloud; for (let i = 0; i < 15; i++) { const u = r(), y = 118 - Math.sin(u * Math.PI) * 66 * r(); c.beginPath(); c.ellipse(90 + u * 310, y, 34 + r() * 36, 22 + r() * 24, 0, 0, TAU); c.fill(); } c.globalCompositeOperation = 'source-atop'; c.fillStyle = lin(c, 40, 150, [[0, 'rgba(255,255,255,.35)'], [.45, 'rgba(255,255,255,0)'], [1, 'rgba(70,60,120,.3)']]); c.fillRect(0, 0, 500, 170); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1; c.fillStyle = lin(c, 96, 156, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,1)']]); c.fillRect(0, 96, 500, 74); return cv; });
     if (this.th.tia) { const v = this.tia = mk(512, 512), c = v.getContext('2d'), g = c.createRadialGradient(256, 256, 10, 256, 256, 256); g.addColorStop(0, this.th.tia + 'cc'); g.addColorStop(1, this.th.tia + '00'); c.fillStyle = g; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, b = a + .13 + (i % 3) * .05; c.beginPath(); c.moveTo(256, 256); c.lineTo(256 + Math.cos(a) * 300, 256 + Math.sin(a) * 300); c.lineTo(256 + Math.cos(b) * 300, 256 + Math.sin(b) * 300); c.fill(); } }
   }
+  veLai() { const b = new Background(this.map, this.seed); this.layers = b.layers; this.cl = b.cl; this.tia = b.tia; this.auVe = 0; }
   /** fx,fy: vị trí camera 0..1 */
   draw(c, w, h, t, fx = .5, fy = .5) {
     const th = this.th; c.fillStyle = lin(c, 0, h, th.sky); c.fillRect(0, 0, w, h);

@@ -1,4 +1,5 @@
 // Sáu bản đồ kiểu hoạt hình tươi sáng: phông nền, màu đất và vật trang trí. Tất cả tự vẽ bằng code.
+import { theo } from './mathinh.js';
 import { ell as ell0, box as box0, path as path0 } from './art.js';
 const INK = '#4a2436', ell = (c, x, y, a, b, f, w, r = 0, s = INK) => ell0(c, x, y, a, b, f, w, r, s), box = (c, x, y, w, h, r, f, l, s = INK) => box0(c, x, y, w, h, r, f, l, s), path = (c, d, f, w, s = INK) => path0(c, d, f, w, s);
 const LW = 2700, LH = 1000, TAU = Math.PI * 2, PI = Math.PI;
@@ -6,7 +7,7 @@ const lin = (c, y0, y1, ...k) => { const g = c.createLinearGradient(0, y0, 0, y1
 const ngang = (c, x0, x1, ...k) => { const g = c.createLinearGradient(x0, 0, x1, 0); k.forEach((q, i) => g.addColorStop(i / (k.length - 1), q)); return g; };
 const cau = (c, x, y, r, a, b, d) => { const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r * 1.15); g.addColorStop(0, a); g.addColorStop(.5, b); g.addColorStop(1, d); return g; };
 const sang = (c, x, y, r, k, a = 1) => { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= a; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, k); g.addColorStop(1, k.slice(0, 7) + '00'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore(); };
-const lop = (depth, fn) => { const cv = document.createElement('canvas'); cv.width = LW; cv.height = LH; fn(cv.getContext('2d')); return { cv, depth }; };
+const lop = (depth, fn) => { const cv = theo(document.createElement('canvas')); cv.width = LW; cv.height = LH; fn(cv.getContext('2d')); return { cv, depth }; };
 const suong = (c, y, h, k) => { c.fillStyle = lin(c, y, y + h, k + '00', k + 'aa', k); c.fillRect(0, y, LW, h); };
 
 /** Mây bông nhiều cục, có mặt sáng và bụng tối */

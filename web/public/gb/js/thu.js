@@ -1,4 +1,5 @@
 // Thú cưng bay theo người chơi. Mỗi con vẽ sẵn hai mặt (mở mắt, nhắm mắt) rồi dán lại nên rất nhẹ.
+import { giu } from './mathinh.js';
 import { khoTam, danTam, bongVien } from './tam.js';
 const TAU = Math.PI * 2, VIEN = '#4a2436';
 const st = (c, f, w, s) => { if (f) { c.fillStyle = f; c.fill(); } if (w) { c.lineWidth = w; c.strokeStyle = s || VIEN; c.lineJoin = c.lineCap = 'round'; c.stroke(); } };
@@ -25,4 +26,4 @@ const VE = {
 const kho = khoTam(), tam = (id, n, S = 4) => kho(id + n + '@' + S, 64 * S, 64 * S, c => { c.scale(S, S); c.translate(32, 34); (VE[id] || VE.soi)(c, n); }), vien = (id, n, S) => kho(id + n + '~@' + S, 70 * S, 70 * S, c => bongVien(c, 70 * S, 70 * S, S, 1.1, '#26091d', q => { q.scale(S, S); q.translate(35, 37); (VE[id] || VE.soi)(q, n); }));
 /** Vẽ thú tại gốc toạ độ, quay mặt về bên trái theo hình gốc. o.vui: 0 đến 1, đang nhảy mừng khi ra chiêu */
 export function drawPet(c, id, { t = 0, vui = 0, seed = 0 } = {}) { const q = Math.sin(t * 3 + seed), n = vui > 0 || (t + seed * 1.7) % 3.6 < .14, m = c.getTransform(), z = Math.hypot(m.a, m.b) * 1.05, v = tam(id, n ? 1 : 0, z <= 1.5 ? 1.5 : z <= 2 ? 2 : z <= 3 ? 3 : 4), vv = vien(id, n ? 1 : 0, z <= 1.5 ? 1.5 : z <= 2 ? 2 : z <= 3 ? 3 : 4); c.save(); c.translate(0, -q * 2.4 - Math.sin(vui * Math.PI) * 26); c.scale(1 + q * .025, 1 - q * .025); if (vui > 0) c.rotate(Math.sin(vui * Math.PI * 2) * .35); danTam(c, vv, -35, -37, 70, 70); danTam(c, v, -32, -34, 64, 64); c.restore(); }
-export function anhThu(id, size = 60) { const cv = document.createElement('canvas'); cv.width = cv.height = size * 2; cv.style.width = cv.style.height = size + 'px'; const c = cv.getContext('2d'); c.scale(size / 28, size / 28); c.translate(28, 30); danTam(c, tam(id, 0), -32, -34, 64, 64); return cv; }
+export function anhThu(id, size = 60) { const cv = document.createElement('canvas'); cv.width = cv.height = size * 2; cv.style.width = cv.style.height = size + 'px'; return giu(cv, c => { c.scale(size / 28, size / 28); c.translate(28, 30); danTam(c, tam(id, 0), -32, -34, 64, 64); }); }

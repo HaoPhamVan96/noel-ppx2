@@ -1,6 +1,7 @@
 // Lửa, vòng phép và màn tụ lực khi tung chiêu. Tất cả vẽ bằng nét, không dùng ảnh ngoài.
+import { khiMat } from './mathinh.js';
 const TAU = Math.PI * 2, kep = v => Math.max(0, Math.min(1, v)), LUA = ['#e8261a', '#ff7a1a', '#ffc62e', '#fff6c0'], sang = {};
-const quang = k => sang[k] ||= (() => { const v = document.createElement('canvas'); v.width = v.height = 128; const c = v.getContext('2d'), g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.2, k); g.addColorStop(1, k + '00'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); return v; })();
+khiMat(() => { for (const k in sang) delete sang[k]; }); const quang = k => sang[k] ||= (() => { const v = document.createElement('canvas'); v.width = v.height = 128; const c = v.getContext('2d'), g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.2, k); g.addColorStop(1, k + '00'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); return v; })();
 /** Quầng sáng tròn */
 export const toaSang = (c, x, y, rx, ry, k, a = 1) => { const g = c.globalAlpha; c.globalAlpha = g * a; c.globalCompositeOperation = 'lighter'; c.drawImage(quang(k), x - rx, y - ry, rx * 2, ry * 2); c.globalCompositeOperation = 'source-over'; c.globalAlpha = g; };
 /** Một ngọn lửa, gốc ở (0,0), chĩa lên. l: độ lắc của ngọn */
