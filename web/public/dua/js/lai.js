@@ -42,6 +42,9 @@ export function dinh(c, k, su = () => {}) { if (c.xong) return false; if (c.khie
   if (k === 'tenlua' || k === 'chuoi') { c.quay = 1.15; c.vy = k === 'tenlua' ? 7 : 3; c.dat = false; c.tb = 0; } else if (k === 'bong') c.nhot = 2.1; else if (k === 'muc') c.muc = 4.5; else if (k === 'set') { c.giat = 2.6; c.nt = c.bt = 0; } else if (k === 'ufo') c.cham = 3.2; su('trung', k); return true; }
 export const bocDao = (hang, n, r = Math.random) => { const h = n < 2 ? 0 : Math.round((hang - 1) / (n - 1) * 5), L = DAO_IDS.map(k => DAO[k].hang[h]); let x = r() * L.reduce((a, b) => a + b); for (let i = 0; i < L.length; i++) if ((x -= L[i]) < 0) return DAO_IDS[i]; return 'nitro'; };
 
+/** Xe q có đang húc xe c không. Trả về 2: húc bằng nitro (văng xoay), 1: tông mạnh (hất sang bên), 0: không. Máy của xe bị húc tự tính */
+export function biHuc(c, q) { if (c.xong || q.xong || c.mien > 0 || c.quay > 0 || c.nhot > 0 || q.quay > 0 || q.nhot > 0 || Math.abs(c.y - q.y) > 1.8) return 0; const dx = c.x - q.x, dz = c.z - q.z, l = Math.hypot(dx, dz); if (l > 3.2 || l < .01) return 0; const toi = (Math.sin(q.d) * q.v * dx + Math.cos(q.d) * q.v * dz) / l, lui = (Math.sin(c.d) * c.v * dx + Math.cos(c.d) * c.v * dz) / l, lao = toi - lui; if (toi < 4 || toi < -lui) return 0; /* chỉ xe lao vào mới tính là húc */ if (q.nt > 0 && !(c.nt > 0) && lao > 2.5) return 2; return lao > 7 ? 1 : 0; }
+
 // ---------- máy tự lái ----------
 export function maiLai(c, R, lv, ctx = {}) {
   const b = c.may ||= { o: (Math.random() - .5) * R.W * .8, t: 0, r: Math.random() }; b.t -= NHIP; if (b.t < 0) { b.t = 1.5 + Math.random() * 2.5; b.o = (Math.random() - .5) * R.W * (lv > 2 ? .8 : 1.2); }
