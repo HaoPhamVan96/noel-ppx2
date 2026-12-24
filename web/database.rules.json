@@ -76,6 +76,29 @@
         ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
       }
     },
+    "cho": {
+      ".read": "auth != null",
+      "$ghe": {
+        ".validate": "$ghe.matches(/^([0-9]|[1-4][0-9])$/)",
+        "$uid": {
+          "$tab": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || !root.child('cho').child($ghe).exists() || root.child('cho').child($ghe).child($uid).exists())",
+            ".validate": "$tab.length <= 40 && newData.isNumber() && newData.val() === now"
+          }
+        }
+      }
+    },
+    "hang": {
+      ".read": "auth != null",
+      ".indexOn": ["at"],
+      "$tab": {
+        ".write": "auth != null && (!data.exists() || data.child('u').val() === auth.uid) && (!newData.exists() || newData.child('u').val() === auth.uid)",
+        ".validate": "$tab.length <= 40 && newData.hasChildren(['u','at'])",
+        "u": { ".validate": "newData.isString()" },
+        "at": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    },
     "rooms": {
       "$room": {
         ".read": "auth != null",
