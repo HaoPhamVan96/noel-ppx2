@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 4h28l-5 24H2z' fill='%231f3fd8'/><path d='M8 22l4-13h9l-1 4h-5l-3 9z' fill='%23ffd21f'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,600;0,800;1,700;1,800;1,900&display=swap&subset=vietnamese">
-<link rel="stylesheet" href="giao_dien.css?v=2">
+<link rel="stylesheet" href="giao_dien.css?v=3">
 <link rel="preload" as="image" href="anh/bia.webp">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -39,13 +39,13 @@
 </main>
 
 <main id="phong" class="trang nenmau" hidden>
-  <header class="dau"><button class="ve" data-a="roi" aria-label="Rời phòng"><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9Z"/></svg></button><h2 class="bong" id="ptieude"></h2><div class="phai"><button class="nutnho" data-a="moi" id="pma"></button></div></header>
+  <header class="dau"><button class="ve" data-a="roi" aria-label="Rời phòng"><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9Z"/></svg></button><h2 class="bong" id="ptieude"></h2><div class="phai"><button class="nutnho nutmic micto" data-a="mic" title="Phím V"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8 22h8"/><path class="gach" d="M4 3 20 21"/></svg><span>Bật mic</span></button><button class="nutnho" data-a="moi" id="pma"></button></div></header>
   <div class="than luoiphong">
     <section id="ghe" class="ghe"></section>
     <aside class="bang benphai">
       <button id="pmap" class="anhmap" data-a="doimap"></button>
       <div id="pcai" class="pcai"></div>
-      <div class="thoai"><button class="nutnho nutmic" data-a="mic" title="Phím V"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8 22h8"/><path class="gach" d="M4 3 20 21"/></svg><span></span></button><button class="nutnho nutloa" data-a="loa"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="day" d="M3 9h4l6-5v16l-6-5H3Z"/><path class="song" d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="gach" d="M16.5 9.5 21.5 14.5M21.5 9.5 16.5 14.5"/></svg><span></span></button><div id="aimic"></div></div>
+      <div class="thoai"><button class="nutnho nutloa" data-a="loa"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="day" d="M3 9h4l6-5v16l-6-5H3Z"/><path class="song" d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="gach" d="M16.5 9.5 21.5 14.5M21.5 9.5 16.5 14.5"/></svg><span></span></button><div id="aimic"></div></div>
       <div class="khungchat"><div id="log" class="log" aria-live="polite"></div><div class="nhanhchat" id="nhanh"></div><form class="gochat"><input maxlength="80" placeholder="Nhắn cả phòng" autocomplete="off" aria-label="Nhắn cả phòng"><button class="nutnho">Gửi</button></form></div>
     </aside>
     <footer class="hangnut chanphong"><button class="nut t" data-a="gara">Chọn xe, chọn đồ</button><button class="nut x" data-a="mix">Tự mix</button><button class="nut x" data-a="xemhay" id="nutxem"></button><button class="nut lon" data-a="batdau" id="nutchay"></button></footer>
@@ -61,13 +61,13 @@
 
 <div id="tai" class="tai" hidden><img alt=""><div class="taichu"><h2 class="bong"></h2><p></p><u><i></i></u></div></div>
 <section id="kq" class="kq" hidden></section>
-<div id="trongtran" hidden><div class="goctran"><button class="trongtran nutmic" data-a="mic" aria-label="Bật tắt mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8 22h8"/><path class="gach" d="M4 3 20 21"/></svg></button><button class="trongtran nutchat" data-a="mochat" aria-label="Nhắn tin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4Z"/></svg></button><button class="trongtran" data-a="menutran" aria-label="Tạm dừng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button><span id="ainoi"></span></div><div id="logtran" class="logtran" aria-live="polite"></div><form class="gochat chattran" hidden><input maxlength="80" placeholder="Nhắn cả phòng rồi Enter" autocomplete="off" aria-label="Nhắn cả phòng"></form></div>
+<div id="trongtran" hidden><div class="goctran"><button class="trongtran nutmic" data-a="mic" aria-label="Bật tắt mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8 22h8"/><path class="gach" d="M4 3 20 21"/></svg><span>Bật mic</span><kbd>V</kbd></button><button class="trongtran nutchat" data-a="mochat" aria-label="Nhắn tin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4Z"/></svg></button><button class="trongtran" data-a="menutran" aria-label="Tạm dừng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button><span id="ainoi"></span></div><div id="logtran" class="logtran" aria-live="polite"></div><form class="gochat chattran" hidden><input maxlength="80" placeholder="Nhắn cả phòng rồi Enter" autocomplete="off" aria-label="Nhắn cả phòng"></form></div>
 <p id="matmang" class="matmang" hidden>Mất mạng, đang nối lại…</p>
 <dialog id="hop"><form method="dialog"></form></dialog>
 <div id="bao" class="bao" role="status"></div>
 <script>addEventListener("click",function f(e){if(window.__D)return removeEventListener("click",f,true);var b=e.target.closest&&e.target.closest("[data-a]");if(b){e.preventDefault();window.__som=b}},true)</script>
 <noscript>Trò này cần bật JavaScript.</noscript>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="gv" x2="0" y2="1"><stop offset=".22" stop-color="#fffbd0"/><stop offset=".56" stop-color="#ffd21f"/><stop offset="1" stop-color="#ff8f0a"/></linearGradient><linearGradient id="gx" x2="0" y2="1"><stop offset=".22" stop-color="#eafff0"/><stop offset=".56" stop-color="#3aff8a"/><stop offset="1" stop-color="#0ab85a"/></linearGradient></svg>
-<script type="module" src="js/main.js?v=2"></script>
+<script type="module" src="js/main.js?v=3"></script>
 </body>
 </html>

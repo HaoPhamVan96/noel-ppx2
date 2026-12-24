@@ -5,7 +5,7 @@ const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.
 const CO_S = 4800, NGUONG = .012, GIU = 380, THU_MAX = 3;
 /** Bỏ bớt đường nối thừa để lời mời vừa một ô thư */
 const gon = sdp => { let L = sdp.split('\r\n').filter(l => !(l.startsWith('a=candidate') && / tcp /i.test(l))); while (JSON.stringify(L.join('\r\n')).length > CO_S - 60) { const i = L.findLastIndex(l => l.startsWith('a=candidate') && !/typ srflx/.test(l)); if (i < 0) break; L.splice(i, 1); } return L.join('\r\n'); };
-const gomDuong = pc => new Promise(ok => { if (pc.iceGatheringState === 'complete') return ok(); const h = setTimeout(ok, 2000); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(h); ok(); } }); });
+const gomDuong = pc => new Promise(ok => { if (pc.iceGatheringState === 'complete') return ok(); const h = setTimeout(ok, 2000); /* đã có đường ra ngoài thì chờ thêm chút rồi gửi luôn, khỏi đợi hết */ pc.addEventListener('icecandidate', e => { if (/ typ srflx/.test(e.candidate?.candidate || '')) setTimeout(ok, 200); }); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(h); ok(); } }); });
 
 export class Thoai {
   /** bao(chữ) hiện thông báo, ve() vẽ lại nút, nho(bật) làm nhạc nền nhỏ lại */
@@ -43,7 +43,7 @@ export class Thoai {
   dong(q) { clearTimeout(q.qua); const pc = q.pc; q.pc = q.tx = q.rx = null; q.xong = 0; if (pc) { pc.ontrack = pc.onconnectionstatechange = null; pc.close(); } if (q.el) { q.el.pause(); q.el.srcObject = null; q.el = null; } }
   hong(q) { this.dong(q); q.thu++; if (this.toi < q.p) setTimeout(() => this.xet(q.p), 900 * q.thu); this.ve(); }
   // ----- nút của người chơi -----
-  async bam() { if (!this.duoc || this.dangMo) return; if (this.mic) { this.mic = this.minh = false; this.nha(); this.khai(); return this.ve(); }
+  async bam() { if (this.dangMo) return; if (!this.duoc) return this.bao('Mic dùng khi chơi chung phòng. Bạn tạo phòng rồi mời mọi người vào nhé.'); if (this.mic) { this.mic = this.minh = false; this.nha(); this.khai(); return this.ve(); }
     if (!navigator.mediaDevices?.getUserMedia || !self.RTCPeerConnection) return this.bao('Trình duyệt này không cho dùng mic. Bạn mở bằng Chrome, Edge hoặc Safari nhé.');
     const ph = this.ph; let s; this.dangMo = true; this.ve();
     try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
