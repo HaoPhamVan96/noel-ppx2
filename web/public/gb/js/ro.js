@@ -1,5 +1,5 @@
 // Đồ diện của các bé: skin, mũ, hào quang, vệt đạn
-const TAU = Math.PI * 2, S = 4, INK = '#4a2436';
+const TAU = Math.PI * 2;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const p = hex(a), q = hex(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const sang = (k, t) => mix(k, '#ffffff', t), toi = (k, t) => mix(k, '#06071a', t);
 
@@ -26,7 +26,7 @@ export const SKINS = {
   la:    { name: 'Lá Non', a: '#3f9e4a', b: '#1d4a3a', c: '#ffe04a', f: '#12291f', g: '#b8ff3d', h: 'mach' },
   crom:  { name: 'Ngọc Trai', a: '#cfd6e6', b: '#8b94ad', c: '#ff4fa0', f: '#3d4358', g: '#ff4fa0', h: 'hoa' },
 };
-export const MU = { khong: 'Không', noel: 'Nón Noel', la: 'Nón Lá', vuong: 'Vương Miện', halo: 'Vòng Thiên Sứ', meo: 'Tai Mèo', quy: 'Sừng Quỷ', nghe: 'Tai Nghe Neon', cong: 'Mũ Công Trường', ninja: 'Băng Đô', tiec: 'Nón Sinh Nhật', phu: 'Mũ Phù Thuỷ', wifi: 'Bắt Wifi' };
+export const MU = { khong: 'Không', noel: 'Nón Noel', la: 'Nón Lá', vuong: 'Vương Miện', halo: 'Vòng Thiên Sứ', meo: 'Tai Mèo', quy: 'Sừng Quỷ', nghe: 'Tai Nghe Neon', cong: 'Mũ Công Trường', ninja: 'Băng Đô', tiec: 'Nón Sinh Nhật', phu: 'Mũ Phù Thuỷ', wifi: 'Bắt Wifi', dau: 'Nón Dâu Tây' };
 export const HAO = { khong: 'Không', lua: 'Lửa', set: 'Tia Sét', tuyet: 'Tuyết Bay', sao: 'Bụi Sao', matran: 'Ma Trận', tim: 'Trái Tim', vong: 'Vòng Neon', canh: 'Cánh Ánh Sáng', khoi: 'Khói Tím', cauvong: 'Cầu Vồng' };
 export const VET = { khong: ['Theo Súng'], xanh: ['Xanh Điện', '#3df2ff'], hong: ['Hồng', '#ff4fc0'], luc: ['Lục Độc', '#6dff5a'], vang: ['Vàng', '#ffd84a'], tim: ['Tím', '#9a5cff'], do: ['Đỏ', '#ff3b3b'], trang: ['Trắng', '#ffffff'], cauvong: ['Cầu Vồng', 0] };
 export const TOC = { goc: 'Theo Nhân Vật', nhon: 'Dựng Nhọn', roi: 'Rối Bù', bui: 'Bồng Bềnh', bun: 'Ngắn Gọn', cot: 'Cột Đuôi Ngựa', duoi: 'Hai Đuôi', dai: 'Dài Thướt Tha', bim: 'Thắt Bím', xoan: 'Xoăn Tít' };
@@ -41,34 +41,20 @@ export const okLook = l => Array.isArray(l) && l.length === 8 && LOAI.every((o, 
 /** Bộ dạng lưu từ bản cũ chỉ có 4 món, thêm cho đủ */
 export const duLook = l => Array.isArray(l) ? [...l, ...GOC_L.slice(l.length)] : l;
 export const SKIN_IDS = Object.keys(SKINS);
+/** a áo chính, b phần phụ, c điểm nhấn, g ánh sáng, giay giày, gang găng (bỏ trống là tay trần), tay màu ống tay */
 const GOC = {
-  oc:   { a: '#86cf4c', b: '#fff0bc', c: '#d08a44', f: '#4a2436', g: '#dcff7a' }, lau: { a: '#ff6a52', b: '#ffe4aa', c: '#ffb52e', f: '#4a2436', g: '#ff9a2e' },
-  den:  { a: '#fff4ea', b: '#ffd9e6', c: '#ffcf3d', f: '#4a2436', g: '#ffe95a' }, cua: { a: '#ff8748', b: '#ffe9cc', c: '#ff5444', f: '#4a2436', g: '#5ae0ff' },
-  xich: { a: '#ffa6ca', b: '#fff6fa', c: '#ff5a90', f: '#4a2436', g: '#ff9ad0' }, trau: { a: '#8a98d4', b: '#e4eafa', c: '#ff6262', f: '#4a2436', g: '#ff8a9a' },
-  koi:  { a: '#ff9548', b: '#ffffff', c: '#3ab0ee', f: '#4a2436', g: '#6fdcff' }, sat:  { a: '#5a5282', b: '#ffcedc', c: '#ff4a68', f: '#4a2436', g: '#ff7ac0' }, voi: { a: '#a8c2ea', b: '#ffdce8', c: '#ffc85a', f: '#4a2436', g: '#8ae0ff' },
-  ong:  { a: '#ffcf3a', b: '#6a4434', c: '#ff9a3a', f: '#4a2436', g: '#d8ff5a' }, santa: { a: '#ee3f52', b: '#ffffff', c: '#45b864', f: '#4a2436', g: '#8affa8' },
-  kem: { a: '#4a7ad4', b: '#ffffff', c: '#ffb83a', f: '#4a2436', g: '#a8f0ff' },
+  oc:   { a: '#6fcf6a', b: '#fff0b8', c: '#ff9a4a', g: '#dcff7a', giay: '#e8924a' }, lau: { a: '#ff6a4a', b: '#ffe39a', c: '#ff9a2e', g: '#ff9a2e', giay: '#ffb52e', gang: '#ffd23f' },
+  den:  { a: '#8a6cf5', b: '#fff6e8', c: '#ffd83f', g: '#ffe95a', giay: '#7a5cf0', tay: '#fff6e8' }, cua: { a: '#4a6ee0', b: '#ffffff', c: '#ff5f48', g: '#5ae0ff', giay: '#8a5230', gang: '#ff7a58', tay: '#ffffff' },
+  xich: { a: '#ff8fbd', b: '#ffffff', c: '#ffc93c', g: '#ff9ad0', giay: '#ffffff', gang: '#ffffff' }, trau: { a: '#5f70d4', b: '#ffd9a0', c: '#ff6262', g: '#ffb84a', giay: '#d08050', gang: '#ffe0b8' },
+  koi:  { a: '#ffffff', b: '#4ac4f0', c: '#ff8a5a', g: '#6fdcff', giay: '#ff8a5a' }, kem: { a: '#4a7ce0', b: '#ffffff', c: '#ff7a9a', g: '#a8f0ff', giay: '#ffb03a', gang: '#ffb03a' },
+  sat:  { a: '#4e4686', b: '#ffcedc', c: '#ff5d84', g: '#ff7ac0', giay: '#ff5d84', gang: '#ff5d84' }, voi: { a: '#8fb0f0', b: '#fff0d8', c: '#ff8a6a', g: '#8ae0ff', giay: '#ffcf5a', gang: '#c4d6f8' },
+  ong:  { a: '#ffcf3a', b: '#fff2cc', c: '#ff9a3a', g: '#ffe05a', giay: '#6a3e2c' }, santa: { a: '#ff4f5e', b: '#ffffff', c: '#3fbe6a', g: '#8affa8', giay: '#6a3e2c', gang: '#ffffff' },
 };
-export const mau = (id, skin) => { const s = SKINS[skin]; return s?.a ? { ...s } : { ...GOC[id] }; };
+export const mau = (id, skin) => { const s = SKINS[skin]; return s?.a ? { ...s, giay: s.c, gang: GOC[id].gang ? s.b : undefined } : { ...GOC[id] }; };
 
 // ---------- mũ và hào quang ----------
 const quang = {}; const hao = k => { if (quang[k]) return quang[k]; const v = document.createElement('canvas'); v.width = v.height = 64; const c = v.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#ffffff'); g.addColorStop(.25, k); g.addColorStop(1, k + '00'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return quang[k] = v; };
 export const hat = (c, x, y, s, k, a = 1) => { const g = c.globalAlpha; c.globalAlpha = g * a; c.globalCompositeOperation = 'lighter'; c.drawImage(hao(k), x - s / 2, y - s / 2, s, s); c.globalCompositeOperation = 'source-over'; c.globalAlpha = g; };
-const lap = (c, f, w = 2) => { if (f) { c.fillStyle = f; c.fill(); } c.lineWidth = w; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(); };
-export const VE_MU = { // gốc: giữa đỉnh đầu
-  noel(c) { const g = c.createLinearGradient(0, -22, 0, 0); g.addColorStop(0, '#ff5a5a'); g.addColorStop(1, '#b3142b'); c.beginPath(); c.moveTo(-13, 0); c.quadraticCurveTo(-10, -23, 3, -22); c.quadraticCurveTo(-12, -28, -23, -9); c.lineTo(-19, -7); c.quadraticCurveTo(-14, -14, -8, -14); c.moveTo(-13, 0); c.quadraticCurveTo(-10, -22, 2, -22); c.quadraticCurveTo(13, -14, 13, 0); c.closePath(); lap(c, g); c.beginPath(); c.roundRect(-15, -4, 31, 8, 4); lap(c, '#fff'); c.beginPath(); c.arc(-22, -7, 5, 0, TAU); lap(c, '#fff'); },
-  la(c) { c.beginPath(); c.moveTo(-27, 3); c.lineTo(1, -20); c.lineTo(29, 3); c.quadraticCurveTo(1, 9, -27, 3); const g = c.createLinearGradient(-20, 0, 25, 0); g.addColorStop(0, '#f7e6b0'); g.addColorStop(1, '#b98a3c'); lap(c, g); c.lineWidth = .9; c.strokeStyle = 'rgba(90,60,20,.6)'; for (const x of [-15, -6, 4, 14]) { c.beginPath(); c.moveTo(1, -18); c.lineTo(x * 1.3, 4); c.stroke(); } },
-  vuong(c) { c.beginPath(); c.moveTo(-13, 2); c.lineTo(-16, -13); c.lineTo(-7, -6); c.lineTo(0, -18); c.lineTo(8, -6); c.lineTo(17, -13); c.lineTo(14, 2); c.closePath(); const g = c.createLinearGradient(0, -18, 0, 2); g.addColorStop(0, '#fff2a8'); g.addColorStop(1, '#e0951a'); lap(c, g); for (const [x, k] of [[-7, '#ff3b5c'], [0, '#3df2ff'], [8, '#ff3b5c']]) { c.beginPath(); c.arc(x, -2, 2.2, 0, TAU); lap(c, k, 1); } },
-  halo(c, t) { c.save(); c.translate(0, -13 + Math.sin(t * 2.5) * 1.6); hat(c, 0, 0, 56, '#ffe27a', .5); c.lineWidth = 4; c.strokeStyle = '#ffd84a'; c.beginPath(); c.ellipse(0, 0, 17, 4.6, 0, 0, TAU); c.stroke(); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.stroke(); c.restore(); },
-  meo(c) { for (const [x, s] of [[-10, -1], [11, 1]]) { c.beginPath(); c.moveTo(x - 7, 2); c.lineTo(x + s * 3, -16); c.lineTo(x + 7, 2); c.closePath(); lap(c, '#2b2540'); c.beginPath(); c.moveTo(x - 3.4, 0); c.lineTo(x + s * 2.4, -10); c.lineTo(x + 3.4, 0); c.closePath(); c.fillStyle = '#ff7ac4'; c.fill(); } },
-  quy(c) { for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 5, 2); c.quadraticCurveTo(s * 10, -10, s * 20, -19); c.quadraticCurveTo(s * 21, -6, s * 14, 3); c.closePath(); const g = c.createLinearGradient(0, -18, 0, 2); g.addColorStop(0, '#ffcf5a'); g.addColorStop(.4, '#e02b4a'); g.addColorStop(1, '#5a0f24'); lap(c, g); } },
-  nghe(c, t) { c.lineWidth = 6; c.strokeStyle = INK; c.beginPath(); c.arc(0, 8, 17, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); c.lineWidth = 3; c.strokeStyle = '#5a5f7a'; c.stroke(); const k = `hsl(${t * 90 % 360} 100% 62%)`; c.beginPath(); c.roundRect(-5, 3, 13, 17, 5); lap(c, '#23263a'); c.save(); c.lineWidth = 2.4; c.strokeStyle = k; c.beginPath(); c.arc(1.5, 11.5, 4, 0, TAU); c.stroke(); c.restore(); },
-  cong(c) { c.beginPath(); c.arc(0, 1, 15, Math.PI, 0); c.closePath(); const g = c.createLinearGradient(-10, -14, 12, 2); g.addColorStop(0, '#fff27a'); g.addColorStop(1, '#e89a12'); lap(c, g); c.beginPath(); c.roundRect(-15, -1, 38, 5, 2.5); lap(c, '#ffc21f'); c.beginPath(); c.roundRect(-3, -17, 7, 17, 3); lap(c, '#ffe04a', 1.4); },
-  ninja(c, t) { for (const k of [0, 1]) { c.beginPath(); c.moveTo(-14, 4); c.quadraticCurveTo(-24, 2 + Math.sin(t * 5 + k) * 5, -36, 4 + k * 8 + Math.sin(t * 5 + k + 1) * 7); c.lineTo(-34, 10 + k * 8 + Math.sin(t * 5 + k + 1) * 7); c.quadraticCurveTo(-22, 10, -13, 9); c.closePath(); lap(c, '#c4142f', 1.5); } c.beginPath(); c.moveTo(-15, 2); c.lineTo(18, 0); c.lineTo(18, 7); c.lineTo(-15, 9); c.closePath(); lap(c, '#ff2e4d'); c.beginPath(); c.roundRect(2, 1, 12, 6, 1.5); lap(c, '#dfe6f5', 1.2); },
-  tiec(c) { c.beginPath(); c.moveTo(-10, 2); c.lineTo(2, -27); c.lineTo(13, 2); c.closePath(); lap(c, '#7b5cff'); c.save(); c.clip(); for (const [x, y, k] of [[-4, -4, '#ffd84a'], [4, -10, '#ff4fa0'], [6, 0, '#3df2ff'], [0, -17, '#6dff5a']]) { c.fillStyle = k; c.beginPath(); c.arc(x, y, 2.6, 0, TAU); c.fill(); } c.restore(); c.beginPath(); c.arc(2, -28, 4, 0, TAU); lap(c, '#ffd84a'); },
-  phu(c) { c.beginPath(); c.ellipse(0, 1, 25, 5, -.05, 0, TAU); lap(c, '#2a1f55'); c.beginPath(); c.moveTo(-13, 0); c.quadraticCurveTo(-7, -18, -14, -32); c.quadraticCurveTo(6, -26, 13, -1); c.closePath(); const g = c.createLinearGradient(0, -30, 0, 0); g.addColorStop(0, '#6a4adf'); g.addColorStop(1, '#2a1f55'); lap(c, g); c.beginPath(); c.moveTo(-13, -6); c.lineTo(12, -7); c.lineTo(13, -1); c.lineTo(-13, 0); c.closePath(); lap(c, '#ff8a2e', 1.4); },
-  wifi(c, t) { c.lineWidth = 4; c.strokeStyle = INK; c.beginPath(); c.moveTo(0, 2); c.lineTo(0, -14); c.stroke(); c.lineWidth = 1.8; c.strokeStyle = '#cfd6e6'; c.stroke(); c.save(); c.translate(0, -15); c.strokeStyle = '#3df2ff'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.globalAlpha = (t * 2.2 % 1) * 3 > i ? 1 : .22; c.beginPath(); c.arc(0, 0, 4 + i * 5, -2.3, -.84); c.stroke(); } c.globalAlpha = 1; c.fillStyle = '#ff3b5c'; c.beginPath(); c.arc(0, 0, 2.6, 0, TAU); c.fill(); c.restore(); },
-};
 export function hao2(c, id, t, truoc, h) { // hào quang: phần sau và phần trước người
   if (id === 'khong') return; const n = 9;
   if (id === 'canh' && !truoc) { for (const s of [1, .72]) { c.save(); c.translate(-10, -52); c.rotate(-.25 + Math.sin(t * 3) * .1); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { c.save(); c.rotate(-2.1 - i * .27); c.globalAlpha *= .55; const g = c.createLinearGradient(0, 0, 66 * s, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(.4, '#7de8ff'); g.addColorStop(1, '#7a5cff00'); c.fillStyle = g; c.beginPath(); c.moveTo(0, -2); c.quadraticCurveTo(34 * s, -9, (70 - i * 5) * s, 0); c.quadraticCurveTo(34 * s, 5, 0, 2); c.fill(); c.restore(); } c.restore(); } return; }

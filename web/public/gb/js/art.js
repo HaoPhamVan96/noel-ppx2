@@ -1,5 +1,5 @@
 // Toàn bộ nhân vật, đạn và biểu tượng được vẽ bằng vector trên canvas.
-import { veBinh } from './binh.js';
+import { veBinh } from './binh.js'; import { veBay } from './cam.js'; import { DAN, veDan } from './dan.js';
 export const INK = '#3d1c30';
 const TAU = Math.PI * 2;
 let TINH = false; const st = (c, f, lw = 3, s = INK) => { if (TINH) lw *= .66; if (f) { c.fillStyle = f; c.fill(); } if (lw) { c.lineWidth = lw; c.strokeStyle = s; c.lineJoin = c.lineCap = 'round'; c.stroke(); } };
@@ -96,7 +96,11 @@ Object.assign(PROJ, veBinh({ ell, box, path, line, lg, rg, lo, shine, mat, INK, 
 /** Đạn 'to_…' là bản khổng lồ, dùng cho POW */
 for (const k of Object.keys(PROJ)) { PROJ['to_' + k] = (c, t) => { c.scale(2.5, 2.5); PROJ[k](c, t); }; if (SPIN.has(k)) SPIN.add('to_' + k); if (LAT.has(k)) LAT.add('to_' + k); }
 /** Vẽ đứng yên để cầm tay: nét mảnh, không quầng sáng */
-export function drawTinh(c, k, t = .2) { TINH = true; try { drawProj(c, k, t); } finally { TINH = false; } }
+/** Đồ ném bay ra đúng hình đang cầm trên tay. Số là cạnh dài của món khi bay */
+const BAY = { gach: 34, dep: 38, noi: 38, tivi: 44, ro: 44, ga: 42, phim: 46, tra: 36, mam: 36, bua: 50, quat: 44, bon: 44, riu: 50, na: 38, dba: 58, luu: 36, chao: 48, tu: 48, thuoc: 40, phi: 40, bmr: 46, sam: 46, tui: 44, mic: 44, thut: 48, riuda: 48, thuong: 66, guom: 56, tre: 62, phung: 62, longt: 58, hai: 54, holo: 42, traub: 50, riuma: 50 };
+for (const [k, co] of Object.entries(BAY)) { PROJ[k] = c => { lo(c, '#fff0b0', Math.min(30, co * .72)); veBay(c, k, co); }; PROJ['to_' + k] = c => { lo(c, '#fff0b0', Math.min(80, co * 1.6)); veBay(c, k, co * 2.4); }; }
+// Đạn súng: hình mới thay hình cũ, bản khổng lồ to gấp 2,5
+for (const k of Object.keys(DAN)) if (DAN[k]) { PROJ[k] = (c, t) => veDan(c, k, t, lo); PROJ['to_' + k] = (c, t) => { c.scale(2.5, 2.5); veDan(c, k, t, lo); }; }
 export function drawProj(c, k, t) { c.save(); (PROJ[k] || PROJ.shell)(c, t); c.restore(); }
 
 // ---------- icon đồ: ô màu đặc theo từng món, hình trắng to, viền đậm ----------

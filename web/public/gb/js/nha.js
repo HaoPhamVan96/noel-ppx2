@@ -1,5 +1,5 @@
 // Các ngôi nhà ở thị trấn ngoài trang chính. Khung 240 x 180, chân nhà ở y = 166.
-import { E, D, cau, doc, sg, toi, SAO } from './be.js'; import { hat } from './ro.js'; import { drawBoss } from './boss.js';
+import { E, D, cau, doc, sg, toi, SAO } from './net.js'; import { hat } from './ro.js'; import { drawBoss } from './boss.js';
 const R = (c, x, y, w, h, r, f, l = 2.4) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = f; c.fill(); if (l) { c.lineWidth = l; c.strokeStyle = f.vien || (typeof f === 'string' && f.length === 7 ? toi(f, .75) : '#5a2438'); c.stroke(); } };
 const co = (c, x, y, k, t, s = 1) => { R(c, x - 2, y, 4, 40, 2, '#a8683a', 1.6); const v = Math.sin(t * 4 + x) * 3; D(c, [[x + 2 * s, y + 2], [x + 15 * s, y - 2 + v, x + 30 * s, y + 5 + v], [x + 24 * s, y + 11 + v], [x + 30 * s, y + 18 + v], [x + 15 * s, y + 12 + v, x + 2 * s, y + 18]], doc(c, y, y + 18, sg(k, .4), k), 2); E(c, x, y - 1, 3.6, 3.6, '#ffd23a', 1.6); };
 const cua = (c, x, y, w, h, k = '#8a5230') => { D(c, [[x - w / 2, y], [x - w / 2, y - h * .55], [x - w / 2, y - h, x, y - h], [x + w / 2, y - h, x + w / 2, y - h * .55], [x + w / 2, y]], doc(c, y - h, y, sg(k, .3), k, toi(k, .3)), 2.6); D(c, [[x, y - h + 3], [x, y - 1]], null, 1.6, toi(k, .5), 1); E(c, x + w * .18, y - h * .42, 2.3, 2.3, '#ffd23a', 1.2); };

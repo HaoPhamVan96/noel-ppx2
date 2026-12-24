@@ -1,5 +1,5 @@
 // Boss phó bản. Gốc toạ độ ở giữa chân, mặt quay phải, cao khoảng 140. Bé con dùng lại hình này, thu nhỏ.
-import { E, D, cau, doc, sg, toi, TIM, SAO } from './be.js'; import { hat } from './ro.js';
+import { E, D, cau, doc, sg, toi, TIM, SAO } from './net.js'; import { hat } from './ro.js';
 const TAU = Math.PI * 2, PI = Math.PI;
 /** Mắt cáu: kiểu theo tâm trạng */
 const mat = (c, x, y, r, m, o, q = 1) => { if (o.dead) { for (const s of [-1, 1]) D(c, [[x - r * .7, y - s * r * .7], [x + r * .7, y + s * r * .7]], null, 4, '#3a1230', 1); return; } if (o.hurt) { D(c, [[x + q * r * .8, y - r * .7], [x - q * r * .6, y], [x + q * r * .8, y + r * .7]], null, 4, '#3a1230', 1); return; }
