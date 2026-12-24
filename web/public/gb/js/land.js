@@ -1,4 +1,5 @@
 // Vẽ địa hình phá huỷ được + vật trang trí trên mặt đất
+import { khiMat, theo } from './mathinh.js';
 import { Terrain, W, H, rng, noise1 } from '../chung/terrain.js';
 import { khoTam, danTam } from './tam.js'; import { ell, box, path, INK } from './art.js'; import { DAT, mauDat, VAT, RAI } from './canh.js';
 const PAL = { // vệt neon mép, mép dưới, thép trên, thép dưới, đèn chìm
@@ -11,10 +12,13 @@ export class Land {
   constructor(map, seed) {
     this.map = map; this.D = DAT[map]; this.T = new Terrain().generate(map, seed); this.pal = PAL[map] || PAL.noel; this.K = K; this.o1 = new Map(); this.ho = []; this.nhieu = (a, b) => this.val(a, b);
     const r = rng(seed ^ 9), N = 128; this.n2 = new Float32Array(N * N).map(() => r()); this.wob = noise1(seed + 21); this.top = new Int16Array(W * H); for (let x = 0, m = this.T.m; x < W; x++) for (let y = 0, n = 0; y < H; y++) { n = m[y * W + x] ? n + 1 : 0; this.top[y * W + x] = Math.min(n, 9999); }
-    { const v = document.createElement('canvas'); v.width = W; v.height = H; this.paint(0, 0, W, H, 1, v.getContext('2d')); this.moiO(0, 0, W, H, (c, X, Y) => c.drawImage(v, X, Y, TO, TO, 0, 0, TO * K, TO * K)); this.o = []; for (let y = 0; y < H; y += OY) for (let x = 0; x < W; x += OX) this.o.push([x, y]); } this.scatter(rng(seed ^ 1234)); this.mocCo(rng(seed ^ 55)); this.mini();
+    this.veDat(); { this.o = []; for (let y = 0; y < H; y += OY) for (let x = 0; x < W; x += OX) this.o.push([x, y]); } this.scatter(rng(seed ^ 1234)); this.mocCo(rng(seed ^ 55)); this.mini();
   }
+  veDat() { const v = document.createElement('canvas'); v.width = W; v.height = H; this.paint(0, 0, W, H, 1, v.getContext('2d')); this.moiO(0, 0, W, H, (c, X, Y) => { c.clearRect(0, 0, TO * K, TO * K); c.drawImage(v, X, Y, TO, TO, 0, 0, TO * K, TO * K); }); }
+  /** Card màn hình vừa khởi động lại: vẽ lại đất như đang có, kể cả hố đã nổ */
+  veLai() { this.veDat(); for (const p of this.props) p.ve = 0; this.mini(); }
   /** Mặt đất chia thành nhiều ô nhỏ, nổ chỗ nào chỉ nạp lại ô đó nên không khựng. f(bút, góc trái, góc trên) */
-  moiO(x0, y0, x1, y1, f) { for (let j = Math.max(0, Math.floor(y0 / TO)); j * TO < Math.min(H, y1); j++) for (let i = Math.max(0, Math.floor(x0 / TO)); i * TO < Math.min(W, x1); i++) { const k = j * 99 + i; let o = this.o1.get(k); if (!o) { const v = document.createElement('canvas'); v.width = v.height = TO * K; this.o1.set(k, o = v.getContext('2d')); } f(o, i * TO, j * TO); } }
+  moiO(x0, y0, x1, y1, f) { for (let j = Math.max(0, Math.floor(y0 / TO)); j * TO < Math.min(H, y1); j++) for (let i = Math.max(0, Math.floor(x0 / TO)); i * TO < Math.min(W, x1); i++) { const k = j * 99 + i; let o = this.o1.get(k); if (!o) { const v = document.createElement('canvas'); v.width = v.height = TO * K; theo(v); this.o1.set(k, o = v.getContext('2d')); } f(o, i * TO, j * TO); } }
   /** Dán đất lên màn. s: số điểm ảnh một đơn vị, (dx, dy): chỗ của gốc bản đồ. Mép ô làm tròn để không hở khe */
   dan(c, s, dx, dy, w, h) { const n = v => Math.round(v); for (const [k, o] of this.o1) { const X = k % 99 * TO, Y = Math.floor(k / 99) * TO, a = n(X * s + dx), b = n(Y * s + dy), e = n((X + TO) * s + dx), g = n((Y + TO) * s + dy); if (e < 0 || g < 0 || a > w || b > h) continue; c.drawImage(o.canvas, a, b, e - a, g - b); } }
   val(x, y) { const n = this.n2, i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, a = (p, q) => n[(q & 127) * 128 + (p & 127)], u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (a(i, j) * (1 - u) + a(i + 1, j) * u) * (1 - v) + (a(i, j + 1) * (1 - u) + a(i + 1, j + 1) * u) * v; }
@@ -71,7 +75,7 @@ export class Land {
 }
 const khoVat = khoTam();
 const NEON = ['#ff3b9a', '#3df2ff', '#ffd84a', '#9a5cff', '#5affa0', '#ff5a3d'], CHU = ['PPX2', 'NOEL', '24H', 'PHỞ', 'NET', 'FIX BUG', 'OT?', 'DEPLOY', 'ROBO'];
-const kho = {}; const sang = (c, x, y, r, k, a = 1) => { let v = kho[k]; if (!v) { v = kho[k] = document.createElement('canvas'); v.width = v.height = 64; const q = v.getContext('2d'), g = q.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, k); g.addColorStop(1, k + '00'); q.fillStyle = g; q.fillRect(0, 0, 64, 64); } c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; c.drawImage(v, x - r, y - r, r * 2, r * 2); c.restore(); };
+const kho = {}; khiMat(() => { for (const k in kho) delete kho[k]; }); const sang = (c, x, y, r, k, a = 1) => { let v = kho[k]; if (!v) { v = kho[k] = document.createElement('canvas'); v.width = v.height = 64; const q = v.getContext('2d'), g = q.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, k); g.addColorStop(1, k + '00'); q.fillStyle = g; q.fillRect(0, 0, 64, 64); } c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; c.drawImage(v, x - r, y - r, r * 2, r * 2); c.restore(); };
 const thep = (c, y0, y1, k) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#dfe6f5'); g.addColorStop(.25, k); g.addColorStop(1, '#12142a'); return g; };
 const PROP = {
   den: (c, t, n) => { const k = NEON[n % 6]; box(c, -7, -6, 14, 6, 1.5, thep(c, -6, 0, '#59637f'), 2); box(c, -2.5, -74, 5, 69, 1, thep(c, -74, 0, '#59637f'), 2); path(c, [[-2, -74], [2, -82], [24, -84], [24, -78], [5, -75]], thep(c, -84, -74, '#59637f'), 2); sang(c, 17, -66, 52, k, .75); c.fillStyle = k + '22'; c.beginPath(); c.moveTo(11, -78); c.lineTo(25, -78); c.lineTo(46, 0); c.lineTo(-8, 0); c.fill(); box(c, 9, -79, 17, 5, 2, '#fff', 1.6); },

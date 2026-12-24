@@ -1,5 +1,5 @@
 // Boss phó bản. Gốc toạ độ ở giữa chân, mặt quay phải, cao khoảng 140. Bé con dùng lại hình này, thu nhỏ.
-import { E, D, cau, doc, sg, toi, TIM, SAO } from './net.js'; import { hat } from './ro.js';
+import { giu } from './mathinh.js'; import { E, D, cau, doc, sg, toi, TIM, SAO } from './net.js'; import { hat } from './ro.js';
 const TAU = Math.PI * 2, PI = Math.PI;
 /** Mắt cáu: kiểu theo tâm trạng */
 const mat = (c, x, y, r, m, o, q = 1) => { if (o.dead) { for (const s of [-1, 1]) D(c, [[x - r * .7, y - s * r * .7], [x + r * .7, y + s * r * .7]], null, 4, '#3a1230', 1); return; } if (o.hurt) { D(c, [[x + q * r * .8, y - r * .7], [x - q * r * .6, y], [x + q * r * .8, y + r * .7]], null, 4, '#3a1230', 1); return; }
@@ -48,4 +48,4 @@ export function drawBoss(c, id, o) { o = { t: 0, a: .6, charge: 0, recoil: 0, ..
   if (o.gian && !o.dead) { hat(c, 0, -70, 270 + Math.sin(o.t * 6) * 16, '#ff3a2a', .5); for (let i = 0; i < 6; i++) { const q = (o.t * .8 + i / 6) % 1; hat(c, -60 + i * 24 + Math.sin(o.t * 3 + i) * 6, -10 - q * 130, 30 * (1 - q) + 6, i % 2 ? '#ffb02e' : '#ff4a2a', 1 - q); } }
   c.translate(-o.recoil * 8, 0); if (o.charge) c.translate(Math.sin(o.t * 60) * 1.6 * o.charge, 0); c.scale(1 - th, 1 + th); VE[id](c, o); c.restore(); }
 /** Ảnh boss để đặt lên trang */
-export function anhBoss(id, w = 200, h = 170) { const v = document.createElement('canvas'); v.width = w * 2; v.height = h * 2; const c = v.getContext('2d'), s = h * 2 / 172; c.translate(w * .98, h * 2 - 10 * s); c.scale(s, s); E(c, 0, 0, 70, 9, '#2a103040', 0); drawBoss(c, id, { t: 1.2 }); return v; }
+export function anhBoss(id, w = 200, h = 170) { const v = document.createElement('canvas'); v.width = w * 2; v.height = h * 2; return giu(v, c => { const s = h * 2 / 172; c.translate(w * .98, h * 2 - 10 * s); c.scale(s, s); E(c, 0, 0, 70, 9, '#2a103040', 0); drawBoss(c, id, { t: 1.2 }); }); }

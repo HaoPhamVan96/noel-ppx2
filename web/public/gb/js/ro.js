@@ -1,4 +1,5 @@
 // Đồ diện của các bé: skin, mũ, hào quang, vệt đạn
+import { khiMat } from './mathinh.js';
 const TAU = Math.PI * 2;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const p = hex(a), q = hex(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const sang = (k, t) => mix(k, '#ffffff', t), toi = (k, t) => mix(k, '#06071a', t);
@@ -53,7 +54,7 @@ const GOC = {
 export const mau = (id, skin) => { const s = SKINS[skin]; return s?.a ? { ...s, giay: s.c, gang: GOC[id].gang ? s.b : undefined } : { ...GOC[id] }; };
 
 // ---------- mũ và hào quang ----------
-const quang = {}; const hao = k => { if (quang[k]) return quang[k]; const v = document.createElement('canvas'); v.width = v.height = 64; const c = v.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#ffffff'); g.addColorStop(.25, k); g.addColorStop(1, k + '00'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return quang[k] = v; };
+const quang = {}; khiMat(() => { for (const k in quang) delete quang[k]; }); const hao = k => { if (quang[k]) return quang[k]; const v = document.createElement('canvas'); v.width = v.height = 64; const c = v.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#ffffff'); g.addColorStop(.25, k); g.addColorStop(1, k + '00'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return quang[k] = v; };
 export const hat = (c, x, y, s, k, a = 1) => { const g = c.globalAlpha; c.globalAlpha = g * a; c.globalCompositeOperation = 'lighter'; c.drawImage(hao(k), x - s / 2, y - s / 2, s, s); c.globalCompositeOperation = 'source-over'; c.globalAlpha = g; };
 export function hao2(c, id, t, truoc, h) { // hào quang: phần sau và phần trước người
   if (id === 'khong') return; const n = 9;

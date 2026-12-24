@@ -1,6 +1,7 @@
 // Gom các mảnh vẽ sẵn vào vài tấm ảnh lớn. Card hình chỉ phải giữ ít tấm nên vẽ nhanh hơn nhiều so với hàng trăm ảnh rời.
+import { khiMat, theo } from './mathinh.js';
 const T = 2048, TOI_DA = 8; let tam = [], x = 0, y = 0, hang = 0, ban = 0;
-const moi = () => { if (tam.length >= TOI_DA) { tam = []; ban++; } const v = document.createElement('canvas'); v.width = v.height = T; tam.push(v); x = y = hang = 0; return v; };
+khiMat(() => { tam = []; ban++; x = y = hang = 0; }); const moi = () => { if (tam.length >= TOI_DA) { tam = []; ban++; } const v = document.createElement('canvas'); v.width = v.height = T; theo(v); tam.push(v); x = y = hang = 0; return v; };
 /** Bộ nhớ mảnh: lay(khoá, rộng, cao, vẽ). vẽ nhận bút đã đặt gốc ở góc trên trái của mảnh. Tấm đầy thì bỏ hết và vẽ lại dần */
 export function khoTam() { let kho = new Map(), cua = ban; return (k, w, h, f) => { if (cua !== ban) { kho = new Map(); cua = ban; } let m = kho.get(k); if (m || !f) return m; w = Math.ceil(w); h = Math.ceil(h);
   let v = tam[tam.length - 1] || moi(); if (x + w + 2 > T) { x = 0; y += hang; hang = 0; } if (y + h + 2 > T) { v = moi(); if (cua !== ban) { kho = new Map(); cua = ban; } }

@@ -8,11 +8,15 @@ let fb = null; const nap = s => new Promise((ok, no) => { const e = document.cre
 const firebaseOn = () => fb ||= (async () => {
   if (!self.firebase) for (const n of ['app', 'auth', 'database']) await nap(`https://www.gstatic.com/firebasejs/10.12.2/firebase-${n}-compat.js`);
   if (!firebase.apps.length) await nap(/\.web\.app$/.test(location.host) ? '/__/firebase/init.js' : 'https://noel-ppx2-9561.web.app/__/firebase/init.js');
-  const uid = (await firebase.auth().signInAnonymously()).user.uid; return { db: firebase.database(), uid };
+  const uid = (await firebase.auth().signInAnonymously()).user.uid;
+  if (!self.CHO) await nap('../cho.js?v=1'); if (!await CHO.giu(firebase.database(), uid)) throw Error('Chưa nối được máy chủ'); // có ghế mới vào, xem cho.js
+  // vào thẳng Gunbound, chưa đặt tên ở trang Noel: lấy tên trong game để bảng người online có tên
+  const ten = firebase.database().ref('names/' + uid), tg = document.getElementById('name')?.value.trim().slice(0, 24); if (tg) ten.once('value').then(s => s.exists() || ten.set(tg)).catch(() => {});
+  return { db: firebase.database(), uid };
 })().catch(e => { fb = null; throw e; });
 
 async function moFirebase(name, cb, doi) {
-  const { db, uid } = await firebaseOn(), base = db.ref('rooms/' + name), mine = new Map(), f = s => cb(s.key, s.val()), g = s => cb(s.key, null); let dut = false, tung = false;
+  const { db, uid } = await firebaseOn(), base = db.ref('rooms/' + name), mine = new Map(), f = s => cb(s.key, s.val()), g = s => { const v = mine.get(s.key); /* kết nối cũ đóng muộn xoá nhầm ô của mình: ghi lại */ if (v && Date.now() - (v.lai || 0) > 3000) { Object.defineProperty(v, 'lai', { value: Date.now(), writable: true }); base.child(s.key).set(v).catch(() => {}); } cb(s.key, null); }; let dut = false, tung = false;
   const con = db.ref('.info/connected'), up = s => { if (!s.val()) { dut = true; if (tung) doi?.(0); return; } const lai = dut && tung; tung = true; if (dut) { dut = false; for (const [k, v] of mine) { base.child(k).onDisconnect().remove(); base.child(k).set(v).catch(() => {}); } } if (lai) doi?.(1); };
   con.on('value', up); base.on('child_added', f); base.on('child_changed', f); base.on('child_removed', g);
   return { set(k, p, s) { const v = { by: uid, p }; if (s) v.s = s; if (!mine.has(k)) base.child(k).onDisconnect().remove(); mine.set(k, v); return base.child(k).set(v).catch(e => console.warn('Không gửi được', e.message)); },

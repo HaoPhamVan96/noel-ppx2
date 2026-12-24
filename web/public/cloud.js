@@ -4,7 +4,7 @@
 const KEY='ppx2-ten',clean=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,24);
 const load=()=>{try{return clean(localStorage.getItem(KEY))}catch{return''}},save=v=>{try{localStorage.setItem(KEY,v)}catch{}};
 let lech=0;let name=load()||'Khách '+(100+Math.random()*900|0),uid=null,rt=null;
-const ready=(async()=>{if(!self.firebase?.apps?.length)throw Error('Chưa có cấu hình Firebase');rt=firebase.database();uid=(await firebase.auth().signInAnonymously()).user.uid;await rt.ref('names/'+uid).set(name);rt.ref('.info/serverTimeOffset').on('value',s=>{lech=Number(s.val?.())||0})})();
+const ready=(async()=>{if(!self.firebase?.apps?.length)throw Error('Chưa có cấu hình Firebase');rt=firebase.database();uid=(await firebase.auth().signInAnonymously()).user.uid;/* có ghế mới vào, xem cho.js */if(self.CHO&&!await CHO.giu(rt,uid))throw Error('Chưa nối được máy chủ');await rt.ref('names/'+uid).set(name);rt.ref('.info/serverTimeOffset').on('value',s=>{lech=Number(s.val?.())||0})})();
 ready.catch(e=>console.warn('Không nối được Firebase:',e.message));
 
 /* bảng điểm, điều ước */
@@ -28,7 +28,7 @@ const open=nm=>{const base=rt.ref('rooms/'+nm),me=base.child(peer),map=new Map,s
  const got=s=>{if(s.key===peer)return;const v=s.val();try{const p=JSON.parse(v.p);const o=map.get(s.key),r=typeof v.s=='string'?v.s:null;if(p&&typeof p=='object')map.set(s.key,wrap(s.key,String(v.by),p,r===null?null:o?.raw===r?o.state:JSON.parse(r),r))}catch{}tell()};
  map.set(peer,wrap(peer,uid,{}));
  const con=rt.ref('.info/connected'),up=s=>{if(s.val()&&!gone){me.onDisconnect().remove();made=false;push().catch(()=>{})}};
- const a=base.on('child_added',got),b=base.on('child_changed',got),c=base.on('child_removed',s=>{if(s.key!==peer){map.delete(s.key);tell()}});con.on('value',up);
+ const a=base.on('child_added',got),b=base.on('child_changed',got),c=base.on('child_removed',s=>{if(s.key!==peer){map.delete(s.key);tell()}else if(made&&!gone){/* kết nối cũ đóng muộn xoá nhầm mình: ghi lại */made=false;push().catch(()=>{})}});con.on('value',up);
  const api={name:nm,peers:()=>[...map.values()],presence:async p=>{st={...st};for(const k in p)p[k]===null?delete st[k]:st[k]=p[k];map.set(peer,wrap(peer,uid,st));flush();tell()},onPeers:f=>{subs.add(f);tell();return()=>subs.delete(f)},
   state:o=>{ss=JSON.stringify(o);if(made&&!gone)me.child('s').set(ss).catch(()=>{})},
   leave:async()=>{if(gone)return;gone=true;clearTimeout(timer);base.off('child_added',a);base.off('child_changed',b);base.off('child_removed',c);con.off('value',up);await me.onDisconnect().cancel();await me.remove()},push};
