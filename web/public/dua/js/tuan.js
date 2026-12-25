@@ -1,12 +1,12 @@
 // Nhân vật đặc biệt TuanTP: mặt tròn, da ngăm, mày đậm, mắt híp cười, tóc ngắn, mũ lưỡi trai đen, áo sơ mi kem sọc, dây đeo thẻ.
 // Mượn khung người có sẵn, còn nét mặt, áo quần và mũ đều vẽ bằng code.
 import { vaiAnh, nep, nho } from './do_dua.js';
-const Z = 2048, giay = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
-const DA = '#edc3a2', KEM = '#fbf7e8', SOC = '#e2dcc0', XANH = '#1f2c5c', muot = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const nhan = (x, W, m) => { x.globalCompositeOperation = 'multiply'; x.fillStyle = m; x.fillRect(0, 0, W, W); x.globalCompositeOperation = 'source-over'; };
+export const Z = 2048, giay = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+const DA = '#edc3a2', KEM = '#fbf7e8', SOC = '#e2dcc0', XANH = '#1f2c5c'; export const muot = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const nhan = (x, W, m) => { x.globalCompositeOperation = 'multiply'; x.fillStyle = m; x.fillRect(0, 0, W, W); x.globalCompositeOperation = 'source-over'; };
 /** Đốm màu mềm, dùng để đánh khối cho mặt */
-const dom = (x, X, Y, rx, ry, m, goc = 0) => { x.save(); x.translate(X, Y); x.rotate(goc); x.scale(rx, ry); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, m); g.addColorStop(.45, m); g.addColorStop(1, m.slice(0, 7) + '00'); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); };
-const hai = (x, W, f) => { for (const s of [0, 1]) { x.save(); if (s) { x.translate(W, 0); x.scale(-1, 1); } f(x, s); x.restore(); } };
+export const dom = (x, X, Y, rx, ry, m, goc = 0) => { x.save(); x.translate(X, Y); x.rotate(goc); x.scale(rx, ry); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, m); g.addColorStop(.45, m); g.addColorStop(1, m.slice(0, 7) + '00'); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); };
+export const hai = (x, W, f) => { for (const s of [0, 1]) { x.save(); if (s) { x.translate(W, 0); x.scale(-1, 1); } f(x, s); x.restore(); } };
 function mat(img) {
   const W = 1024, [c, x] = giay(W); x.drawImage(img, 0, 0, W, W); nhan(x, W, DA);
   dom(x, 512, 765, 130, 34, '#e3b08cff'); dom(x, 512, 650, 26, 46, '#e6b48fff'); // xoá miệng và mũi cũ
@@ -23,7 +23,7 @@ function mat(img) {
   return vaiAnh(c);
 }
 const soc = (x, a, b, w, h, buoc = 30) => { x.fillStyle = KEM; x.fillRect(a * Z, b * Z, w * Z, h * Z); x.fillStyle = SOC; for (let i = a * Z; i < (a + w) * Z; i += buoc) x.fillRect(i, b * Z, 8, h * Z); };
-const net = (x, m, w, ...P) => { x.strokeStyle = m; x.lineWidth = w; x.lineJoin = 'round'; x.beginPath(); P.forEach(([a, b]) => x.lineTo(a * Z, b * Z)); x.stroke(); };
+export const net = (x, m, w, ...P) => { x.strokeStyle = m; x.lineWidth = w; x.lineJoin = 'round'; x.beginPath(); P.forEach(([a, b]) => x.lineTo(a * Z, b * Z)); x.stroke(); };
 function ao(img) {
   const [c, x] = giay(Z); soc(x, 0, 0, 1, 1);
   hai(x, Z, x => { net(x, '#b9b18e', 5, [.415, .36], [.40, .50], [.40, .62]); net(x, XANH, 40, [.424, .19], [.436, .36], [.5, .66]); net(x, '#4d63ad', 5, [.424, .19], [.436, .36], [.5, .66]); });
@@ -40,7 +40,7 @@ function than(img) {
   return vaiAnh(c);
 }
 /** Quần kaki, giày: giữ nếp sáng tối, thay màu */
-function vai(img, m, W, dai) { const [c, x] = giay(W); x.drawImage(img, 0, 0, W, W); const D = x.getImageData(0, 0, W, W), d = D.data; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 8) continue; const Y = Math.floor(i / 4 / W) / W, l = (d[i] * .3 + d[i + 1] * .55 + d[i + 2] * .15) / 255, k = Math.max(.72, Math.min(1.25, 1 + (l / .11 - 1) * .24)), q = dai && Y < .085 ? [52, 40, 36] : m; for (let j = 0; j < 3; j++) d[i + j] = Math.min(255, q[j] * k); } x.putImageData(D, 0, 0); if (dai) { x.strokeStyle = '#5f555a66'; x.lineWidth = 3; for (const u of [.245, .755]) { x.beginPath(); x.moveTo(u * W, .1 * W); x.lineTo(u * W, W); x.stroke(); } } return vaiAnh(c); }
+export function vai(img, m, W, dai) { const [c, x] = giay(W); x.drawImage(img, 0, 0, W, W); const D = x.getImageData(0, 0, W, W), d = D.data; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 8) continue; const Y = Math.floor(i / 4 / W) / W, l = (d[i] * .3 + d[i + 1] * .55 + d[i + 2] * .15) / 255, k = Math.max(.72, Math.min(1.25, 1 + (l / .11 - 1) * .24)), q = dai && Y < .085 ? [52, 40, 36] : m; for (let j = 0; j < 3; j++) d[i + j] = Math.min(255, q[j] * k); } x.putImageData(D, 0, 0); if (dai) { x.strokeStyle = '#5f555a66'; x.lineWidth = 3; for (const u of [.245, .755]) { x.beginPath(); x.moveTo(u * W, .1 * W); x.lineTo(u * W, W); x.stroke(); } } return vaiAnh(c); }
 /** Tên chất liệu -> { an: giấu đi, map: vải mới, nhuom: màu nhuộm } */
 export function vaiTuan(ten, im, toc) {
   if (toc) return /HairBack/.test(ten) ? { nhuom: '#332a2c' } : { an: 1 }; if (/Brow|Eyelash|Accessory/.test(ten)) return { an: 1 }; if (/Eyeline/.test(ten)) return { nhuom: '#1c1210' }; if (/EyeIris/.test(ten)) return { nhuom: '#8a5228' };

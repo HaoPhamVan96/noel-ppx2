@@ -14,10 +14,11 @@ export const XE = {
   banhmi: { ten: 'Bánh Mì', hang: 'B', ta: 'Giòn rụm, chạy êm, drift cũng được.', so: [6, 7, 8, 8, 5], mau: '#e8a24a', phu: '#6cc24a', kieu: 'tron', canh: 1 },
   f1: { ten: 'Mũi Tên F1', hang: 'S', ta: 'Bám đường chắc, lên tốc nhanh.', so: [8, 8, 7, 5, 6], mau: '#e8edf5', phu: '#ff2a4a', kieu: 'f1', canh: 7 },
   everest: { ten: 'Everest 2008', hang: 'T', ta: 'Gầm cao, đầm chắc, chở cả nhóm đi quẩy.', so: [7, 6, 7, 6, 8], mau: '#161b29', phu: '#dcdad2', kieu: 'suv' },
+  xedap: { ten: 'Xe Đạp Mini', hang: 'T', ta: 'Đạp bằng chân, có giỏ đi chợ, ôm cua cực gọn.', so: [6, 8, 9, 7, 4], mau: '#6f9c7c', phu: '#1c6b4a', kieu: 'dap' },
 };
 export const XE_IDS = Object.keys(XE), CHI_SO = ['Tốc độ', 'Tăng tốc', 'Đánh lái', 'Drift', 'Nitro'];
 // Tay đua: mẫu người, bộ đồ, kiểu tóc mượn của mẫu khác, màu tóc, màu mắt, phụ kiện. Ghép tự do
-export const MAU_NG = { ss: { ten: 'Linh', g: 'nu', bo: 1, mt: '#ff7ab8' }, sf: { ten: 'Khang', g: 'nam', bo: 1, mt: '#3a3f5a' }, d: { ten: 'Mai', g: 'nu', bo: 1, mt: '#7a4a2a' }, bm: { ten: 'Tùng', g: 'nam', bo: 1, mt: '#e08a2a', toc: 'sf' }, f: { ten: 'Neon', g: 'nu', bo: 1, mt: '#38b8ff' }, g: { ten: 'Hana', g: 'nu' }, dd: { ten: 'Bá Tước', g: 'nam' }, tuan: { ten: 'TuanTP', g: 'nam', mau: 'sf', rieng: 1, pk: 'luoitrai', mt: '#2b2422' } }, NG_IDS = Object.keys(MAU_NG);
+export const MAU_NG = { ss: { ten: 'Linh', g: 'nu', bo: 1, mt: '#ff7ab8' }, sf: { ten: 'Khang', g: 'nam', bo: 1, mt: '#3a3f5a' }, d: { ten: 'Mai', g: 'nu', bo: 1, mt: '#7a4a2a' }, bm: { ten: 'Tùng', g: 'nam', bo: 1, mt: '#e08a2a', toc: 'sf' }, f: { ten: 'Neon', g: 'nu', bo: 1, mt: '#38b8ff' }, g: { ten: 'Hana', g: 'nu' }, dd: { ten: 'Bá Tước', g: 'nam' }, tuan: { ten: 'TuanTP', g: 'nam', mau: 'sf', rieng: 'tuan', pk: 'luoitrai', mt: '#2b2422' }, bac: { ten: 'BacNV10', g: 'nam', mau: 'sf', rieng: 'bac', mt: '#1a181d' } }, NG_IDS = Object.keys(MAU_NG);
 export const BO_TEN = { goc: 'Đồ gốc', xanh: 'Đua Xanh', do: 'Lửa Đỏ', hong: 'Kẹo Hồng', den: 'Cam Đêm', la: 'Bạc Hà', tim: 'Tím Khói', vang: 'Nắng Vàng' }, BO_IDS = Object.keys(BO_TEN);
 export const TOC = { goc: 'Tóc riêng', ss: 'Dài mượt', sf: 'Ngắn tỉa', d: 'Bob ngang', f: 'Tai máy', g: 'Buộc lệch' }, TOC_IDS = Object.keys(TOC);
 export const MAU_TOC = ['', '#ff7ab8', '#38b8ff', '#8a5aff', '#ffb03a', '#e2383d', '#7a4a2a', '#3a3f5a', '#f1edf8', '#1fbf9a', '#e08a2a', '#ff9ad8'], MAU_MAT = ['', '#2f8aff', '#e07a1a', '#1fa968', '#a06bff', '#e0457a', '#e8b020'];
