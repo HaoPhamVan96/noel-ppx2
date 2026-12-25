@@ -102,3 +102,14 @@ body:has(#kq:not([hidden])) .hud,body:has(#kq:not([hidden])) #logtran{visibility
 @media (max-width:900px),(max-height:560px){.hud .nhanxem{left:14px;top:22px;padding:6px 12px 7px;font-size:19px;gap:8px}.nhanxem i{width:10px;height:10px}}
 @media (prefers-reduced-motion:reduce){.nhanxem i{animation:none}}
 .hud.khan:not([hidden])~#bao{bottom:76px}
+
+/* Phòng 10 xe: ghế, bảng thứ hạng và bảng kết quả xếp gọn lại */
+.ghe.n10{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.ghe.n10 .oghe{min-height:136px}.ghe.n10 .tenghe b{font-size:16px}.ghe.n10 .oghe em{font-size:12px;padding:3px 10px;right:6px;top:6px}.ghe.n10 .oghe.trong p{display:none}
+.hud .ds.dong div{height:31px;font-size:15px}.hud .ds.dong img{width:28px;height:28px}.hud .ds.dong small{font-size:12.5px}
+.kq ol.dong{gap:4px}.kq ol.dong li{height:40px}.kq ol.dong img{width:34px;height:34px}.kq ol.dong small{display:none}.kq ol.dong em{font-size:21px;width:30px}
+@media(max-width:1180px){.ghe.n10{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1180px),(max-height:560px){.ghe.n10{overflow:auto}}
+@media(max-height:700px) and (min-width:701px){.kqbang:has(ol.dong){width:min(100%,760px)}.kq ol.dong{grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column}.kq ol.dong li{height:36px;gap:7px;padding:0 8px;font-size:14px}.kq ol.dong img{width:30px;height:30px}.kq ol.dong strong{min-width:34px;font-size:16px}}
+@media(max-width:700px) and (orientation:portrait){.ghe.n10{grid-template-columns:1fr 1fr;overflow:visible}}
+.ghe.n10 .tenghe small{display:none}.kq{grid-template-columns:minmax(0,1fr)}
+@media(max-height:560px){.hud .ds.dong{transform:scale(.55)}}

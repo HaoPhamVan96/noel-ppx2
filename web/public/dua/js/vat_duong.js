@@ -14,7 +14,7 @@ export function raiDo(R, hat) {
   const r = ngau((hat ^ 0x51f1) | 1), N = R.N, W = R.W, ds = [], xa = (a, b) => Math.abs(((a - b) % N + N * 1.5) % N - N / 2), dem = (k, i, o) => ds.push({ id: ds.length, k, i: ((Math.round(i) % N) + N) % N, o: kep(o, -W * .8, W * .8), mat: 0 });
   const kin = (a, b) => { for (let i = a; i <= b; i++) { if (R.pad.some(p => xa(p.i + 2, i) < 5) || R.hop.some(h => xa(h.i, i) < 5)) return true; for (const d of R.doc) { const k = ((i - d) % N + N) % N; if (k < 24 || k > N - 5) return true; } } return false; };
   let tui = []; const boc = () => { if (!tui.length) { tui = ['xu', 'binh', 'xu', 'coc', 'xu', 'tia', 'dau', 'xu', 'khien', 'coc', 'xu', 'nam', 'xu', 'binh', 'dau', 'tia']; for (let i = tui.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0;[tui[i], tui[j]] = [tui[j], tui[i]]; } } return tui.pop(); };
-  for (let i = 20; i < N - 16;) { const dai = 13; if (kin(i, i + dai)) { i += 3; continue; } const k = boc(), o = (r() - .5) * W * 1.3, b = o > 0 ? -1 : 1;
+  /* chừa đoạn trước vạch cho 10 xe xếp hàng */ for (let i = 20; i < N - 34;) { const dai = 13; if (kin(i, i + dai)) { i += 3; continue; } const k = boc(), o = (r() - .5) * W * 1.3, b = o > 0 ? -1 : 1;
     if (k === 'xu') { const d = (r() - .5) * W * .16; for (let j = 0; j < 6; j++) dem('xu', i + j * 2.4, o + d * j); }
     else if (k === 'coc') { for (let j = 0; j < 4; j++) dem('coc', i + 2 + j * 1.2, o + j * 1.7 * b * -1); for (let j = 0; j < 3; j++) dem('xu', i + 2 + j * 2.4, o + b * 4.4); }
     else if (k === 'dau') { dem('dau', i + 5, o); for (let j = 0; j < 3; j++) dem('xu', i + 3 + j * 2.4, o + b * 4.6); }
