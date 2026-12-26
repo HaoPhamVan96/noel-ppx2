@@ -41,7 +41,7 @@ export class Mang {
   khai() { if (!this.sanh) return; const r = this.ph?.R, s = JSON.stringify(r && !this.ph.solo ? r.info() : { o: 1 }); if (s !== this.dk) { this.dk = s; this.sanh.set(this.peer, s); } }
   // ----- vào phòng -----
   async tao(opt, u, solo) { const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random() * 32 | 0]).join(''), mk = maKhoa(code, opt.pass), ph = this.moi(code, { ...u, mk }); ph.pass = opt.pass || ''; ph.solo = solo;
-    ph.R = new Room(code, { ...opt, mk }, (m, to) => this.phat(ph, m, to), () => this.khai()); if (!solo) { await this.noi(ph); if (this.ph !== ph) return; }
+    ph.R = new Room(code, { ...opt, mk }, (m, to) => this.phat(ph, m, to), () => this.khai()); ph.R.solo = !!solo; if (!solo) { await this.noi(ph); if (this.ph !== ph) return; }
     ph.R.on(this.peer, { t: 'join', ...ph.u }); return ph; }
   async noi(ph) { const net = await mo(ph.code, (k, v) => this.den(ph, k, v), on => this.doiMang(ph, on)); if (this.ph !== ph) return net.leave(); ph.net = net; ph.on = 1; if (ph.R) net.set('c-' + this.peer, JSON.stringify({ n: ph.u.name, q: [] })); this.nhip(ph); }
   /** Đường mạng của máy này đứt hoặc nối lại. Nối lại thì xin vào đúng ghế cũ */
@@ -55,7 +55,7 @@ export class Mang {
   /** Dựng lại trận từ ảnh chụp, mình làm chủ phòng, ai chưa vào lại thì máy đánh thay */
   dung(ph, d) { ph.du = null; ph.ep = Math.max(ph.ep, d.ep || 1) + 1; ph.seq = 0; ph.out = []; ph.last = new Map(); ph.next = null; ph.buf.clear(); const room = { ...d.room, players: d.room.players.map(p => ({ ...p, peer: p.peer === d.peer ? this.peer : 0 })) };
     if (!room.players.some(p => p.peer)) { this.roi(); return this.nhan({ t: 'hong', m: 'Trận này đã kết thúc.' }); }
-    ph.R = Room.tiep({ room, start: d.start, turn: d.turn, ops: [...d.ops], cu: '', daBan: d.daBan, live: () => ({}) }, this.peer, (m, to) => this.phat(ph, m, to), () => this.khai()); ph.R.join(this.peer, ph.u); this.donNguoi(ph, new Set()); this.khai(); }
+    ph.R = Room.tiep({ room, start: d.start, turn: d.turn, ops: [...d.ops], cu: '', daBan: d.daBan, live: () => ({}) }, this.peer, (m, to) => this.phat(ph, m, to), () => this.khai()); ph.R.solo = !!ph.solo; ph.R.on(this.peer, { t: 'join', ...ph.u }); this.donNguoi(ph, new Set()); this.khai(); }
   /** Đang xem mà muốn chơi: xin ghế ngay trong phòng, không cần thoát ra */
   /** Chủ phòng đặt, đổi hoặc bỏ mật khẩu */
   datPass(p) { const ph = this.ph; if (!ph?.R) return; ph.pass = p; ph.u.mk = maKhoa(ph.code, p); this.gui({ t: 'set', mk: ph.u.mk }); }
