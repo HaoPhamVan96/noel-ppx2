@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><style>/* chạm hai lần không phóng to trang */*{touch-action:manipulation}</style><script>document.addEventListener("gesturestart",e=>e.preventDefault())</script>
 <title>Gunbound PPX</title><meta name="description" content="Bắn pháo theo lượt với nhân vật dễ thương, thú cưng, trang bị và 46 vũ khí. Canh góc, canh lực, canh gió. Chơi chung tới 10 người.">
-<link rel="icon" href="icon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap"><link rel="stylesheet" href="style.css?v=11"></head>
+<link rel="icon" href="icon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap"><link rel="stylesheet" href="style.css?v=12"></head>
 <body data-at="home">
 <canvas id="scene" aria-hidden="true"></canvas>
 
@@ -50,8 +50,8 @@
     <div id="bars">
       <div class="row1"><div id="weapons"></div><div class="ten"><b><i id="gunname"></i> <em id="combo"></em></b><span id="gundesc"></span></div></div>
       <div id="theluc"><span>Thể lực</span><div><i id="tlfill"></i><i id="tlxem"></i><u class="vach"></u><b id="tltext"></b></div><span id="luotke"></span></div>
-      <div id="power"><div id="powfill"></div><div class="ticks"></div><div id="lastpow"></div><span id="huongdan"></span><b id="pownum"></b></div>
-      <div class="so" aria-hidden="true"><i>10</i><i>20</i><i>30</i><i>40</i><i>50</i><i>60</i><i>70</i><i>80</i><i>90</i><i>100</i></div>
+      <div id="lucbox"><div id="power"><div id="powfill"></div><div class="ticks"></div><div id="chanche"></div><div id="lastpow"></div><span id="huongdan"></span><b id="pownum"></b></div><div id="chanluc" role="slider" aria-label="Lực tối đa" aria-valuemin="10" aria-valuemax="100" title="Kéo để đặt lực tối đa. Bấm đúp để về 100"><i></i><b></b></div>
+      <div class="so" aria-hidden="true"><i>10</i><i>20</i><i>30</i><i>40</i><i>50</i><i>60</i><i>70</i><i>80</i><i>90</i><i>100</i></div></div>
       <div class="row2"><div class="g hp"><i id="hpfill"></i><span id="hptext"></span></div><div class="g move"><i id="movefill"></i><span>Đi ← →</span></div><button class="mini" id="boluot">Bỏ lượt (P)</button></div>
     </div>
     <button id="petbtn"></button>
@@ -70,4 +70,4 @@
 <dialog id="hoi"><form method="dialog"><h2>Rời trận?</h2><p id="hoichu"></p><div class="acts"><button class="btn alt" value="">Ở lại</button><button class="btn" value="ok">Rời trận</button></div></form></dialog>
 <aside id="soi" aria-label="Soi hack" hidden></aside>
 <div id="toast" role="status"></div>
-<script type="module" src="js/main.js?v=12"></script></body></html>
+<script type="module" src="js/main.js?v=13"></script></body></html>

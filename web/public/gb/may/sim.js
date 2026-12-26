@@ -13,7 +13,7 @@ const r1 = v => Math.round(v * 2) / 2;
 export class Sim {
   constructor(terrain, players, wind, owner, { mult = 1, nhe = 1, hoi = 1.5, bang = false, dan = false, bien = null, luat = '', vat = [] } = {}) {
     this.luat = luat || ''; this.g = luat === 'trang' ? TRANG : 1; this.vat = vat.map(v => ({ ...v })); this.trungV = []; // luật của vòng này, hộp quà và gà trên bản đồ
-    this.bien = bien; // sự kiện bất ngờ của bản đồ: { k, sau, den: {x, y} }
+    this.bien = bien; // vật treo giữa bản đồ: { k, x, y, r, den: {x, y} }, den là chỗ đạn bị ném tới
     this.T = terrain; this.P = players; this.wind = wind; this.owner = owner; this.mult = mult; this.nhe = nhe; this.hoi = hoi; this.bang = bang; this.dan = dan;
     this.t = 0; this.pr = []; this.q = []; this.events = []; this.tracks = []; this.ops = []; this.dealt = {}; this.booms = [];
   }
@@ -31,6 +31,7 @@ export class Sim {
   spawn(o) {
     const p = { grav: 1, wind: 1, rad: 5, ax: 0, dmg: 100, r: 40, c: 32, arm: 0, own: .4, age: 0, ttl: 14, ...o };
     p.bx = p.x; p.by = p.y; p.d0 = p.dmg; p.tr = { k: p.k, t0: +this.t.toFixed(3), p: [r1(p.x), r1(p.y)] }; p.n = 0;
+    p.lot = p.age === 0 && p.vy > 400; // đồ rơi thẳng từ trên trời của chiêu gọi thì lọt qua vật treo
     this.tracks.push(p.tr); this.pr.push(p); return p;
   }
   aimFrom(p, f, deg) {
@@ -74,29 +75,32 @@ export class Sim {
   }
   die(p, how) { p.alive = false; p.hp = 0; this.ev('die', { who: p.id, how, x: r1(p.x), y: r1(p.y) }); }
   nearestFoe(x, y) { let b = null, bd = 1e9; for (const p of this.P) if (p.alive && !p.an && p.team !== this.owner.team) { const d = Math.hypot(p.x - x, tam(p) - y); if (d < bd) { bd = d; b = p; } } return b; }
-  steer(p, rate) {
-    const e = this.nearestFoe(p.x, p.y); if (!e) return; const v = Math.hypot(p.vx, p.vy), a = Math.atan2(p.vy, p.vx), b = Math.atan2(tam(e) - p.y, e.x - p.x);
-    let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const m = rate * DT, n = a + Math.max(-m, Math.min(m, d)); p.vx = Math.cos(n) * v; p.vy = Math.sin(n) * v;
+  /** Bẻ lái về địch gần nhất, chỉ khi địch cách viên đạn dưới xa. Trả về true nếu có bẻ */
+  steer(p, rate, xa = 1e9) {
+    const e = this.nearestFoe(p.x, p.y); if (!e || Math.hypot(e.x - p.x, tam(e) - p.y) > xa) return false; const v = Math.hypot(p.vx, p.vy), a = Math.atan2(p.vy, p.vx), b = Math.atan2(tam(e) - p.y, e.x - p.x);
+    let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const m = rate * DT, n = a + Math.max(-m, Math.min(m, d)); p.vx = Math.cos(n) * v; p.vy = Math.sin(n) * v; return true;
   }
   /** Vận tốc để rơi đúng (x, y) sau T giây */
   nem(p, x, y, T) { return [(x - p.bx) / T, (y - p.by) / T - G * this.g * p.grav * T / 2]; }
   /** Cắt đường bay cũ, nối đường mới ở chỗ khác, để bên xem không vẽ vệt ngang màn */
   nhay(p, x, y) { p.tr.p.push(r1(p.x), r1(p.y)); p.tr.t1 = +this.t.toFixed(3); p.x = p.bx = x; p.y = p.by = y; p.tr = { k: p.k, t0: +this.t.toFixed(3), p: [r1(x), r1(y)] }; p.n = 0; this.tracks.push(p.tr); }
-  /** Bản đồ nổi chuyện: túm viên đạn đang bay và cả những viên bay gần nó */
-  noiBien(p) {
-    const b = this.bien, loai = BIEN[b.k].loai, D = DAI[loai], { x, y } = b.den, X = p.x, Y = p.y, xa = x + (Math.random() - .5) * 180, cao = Math.max(-300, y - 330); this.bien = null; this.daBien = true;
-    this.ev('bien', { x: r1(X), y: r1(Y), k: b.k, d: D, x2: r1(loai === 'cong' ? xa : x), y2: r1(loai === 'cong' ? cao : y), h: x >= X ? 1 : -1 }); let i = 0;
-    for (const q of this.pr) { if (q.dead || !q.grav || q.roll || Math.hypot(q.x - X, q.y - Y) > 170) continue; Object.assign(q, { bat: { loai, t: 0, D, x: x + (i % 2 ? -1 : 1) * i * 16, y, X, Y, g: i * 1.3, xa, cao }, helix: null, dan: false, ax: 0, wind: 0, ghost: false, ttl: q.ttl + 4 }); i++; }
+  /** Viên đạn chạm vào vật treo thì bị nó đưa đi. Mỗi viên chỉ bị một lần */
+  chamCuc(p) {
+    const b = this.bien, loai = BIEN[b.k].loai, D = DAI[loai], i = this.soCuc = (this.soCuc || 0) + 1, { x, y } = b.den; this.daBien = true; p.lot = true;
+    b.xa ??= x + (Math.random() - .5) * 180; b.cao ??= Math.max(-300, y - 330);
+    if (!(this.t - this.cucAt < 1)) { this.cucAt = this.t; this.ev('bien', { x: b.x, y: b.y, k: b.k, d: D, x2: r1(loai === 'cong' ? b.xa : x), y2: r1(loai === 'cong' ? b.cao : y), h: x >= b.x ? 1 : -1 }); }
+    Object.assign(p, { bat: { loai, t: 0, D, x: x + (i % 2 ? 1 : -1) * (i >> 1) * 16, y, X: b.x, Y: b.y, g: Math.atan2(p.y - b.y, p.x - b.x), r: Math.hypot(p.x - b.x, p.y - b.y), xa: b.xa + (i % 5 - 2) * 14, cao: b.cao }, helix: null, dan: false, ax: 0, wind: 0, ghost: false, roi: true, ttl: p.ttl + 4 });
   }
-  /** Một bước của viên đạn đang bị túm. Trả về true nếu bước này đã tự di chuyển xong */
+  /** Một bước của viên đạn đang bị giữ. Trả về true nếu bước này đã tự di chuyển xong */
   stepBat(p) {
     const b = p.bat, T = b.t += DT;
-    if (b.loai === 'cuon') { const u = Math.min(1, T / b.D), g = b.g + T * 15, r = 14 + Math.sin(u * Math.PI) * 46; p.x = p.bx = b.X + Math.cos(g) * r; p.y = p.by = b.Y - u * 90 + Math.sin(g) * r * .3; if (++p.n % 2 === 0) p.tr.p.push(r1(p.x), r1(p.y)); if (u >= 1) { p.bat = null; [p.vx, p.vy] = this.nem(p, b.x, b.y, 1.15 + Math.abs(b.x - p.x) / 2200); } return true; }
-    if (b.loai === 'cong') { if (T < .12) return true; this.nhay(p, b.xa + b.g * 14, b.cao); [p.vx, p.vy] = this.nem(p, b.x, b.y, .75); p.bat = null; return true; }
-    const con = (b.loai === 'thoi' ? 1.7 : 1.5) - T, [vx, vy] = this.nem(p, b.x, b.y, Math.max(.35, con)), k = Math.min(1, DT * (b.loai === 'thoi' ? 5 : 8)); p.vx += (vx - p.vx) * k; p.vy += (vy - p.vy) * k; if (T > b.D) p.bat = null; return false;
+    if (b.loai !== 'thoi') { // quay quanh vật rồi bị ném đi, hoặc bị nuốt vào cổng
+      const D = b.loai === 'cong' ? .3 : b.D, u = Math.min(1, T / D), g = b.g + T * (b.loai === 'hut' ? 9 : 14), r = b.r * (b.loai === 'cong' ? 1 - u : 1 - .35 * Math.sin(u * Math.PI));
+      p.x = p.bx = b.X + Math.cos(g) * r; p.y = p.by = b.Y + Math.sin(g) * r; if (++p.n % 2 === 0) p.tr.p.push(r1(p.x), r1(p.y));
+      if (u >= 1) { p.bat = null; if (b.loai === 'cong') { this.nhay(p, b.xa, b.cao); [p.vx, p.vy] = this.nem(p, b.x, b.y, .75); } else [p.vx, p.vy] = this.nem(p, b.x, b.y, 1.15 + Math.abs(b.x - p.x) / 2200); } return true; }
+    const [vx, vy] = this.nem(p, b.x, b.y, Math.max(.35, 1.7 - T)), k = Math.min(1, DT * 5); p.vx += (vx - p.vx) * k; p.vy += (vy - p.vy) * k; if (T > b.D) p.bat = null; return false;
   }
   stepProj(p) {
-    if (this.bien && p.age > this.bien.sau && p.grav > .3 && !p.roll && !p.bat) this.noiBien(p);
     p.age += DT; if (p.bat && this.stepBat(p)) return; if (p.giam) p.dmg = p.d0 * Math.max(.5, Math.min(1, 1 - (p.age - .6) * .45)); if (p.step && !p.bat) p.step(this, p); if (p.dead) return;
     if (p.dan && !p.roll && p.age > .3) { const e = this.nearestFoe(p.x, p.y); if (e && Math.hypot(e.x - p.x, tam(e) - p.y) < 430) { p.grav = .15; p.wind = 0; this.steer(p, 5); } }
     const ox = p.x, oy = p.y;
@@ -112,6 +116,7 @@ export class Sim {
     const n = Math.max(1, Math.ceil(Math.hypot(nx - ox, ny - oy) / 4));
     for (let i = 1; i <= n; i++) {
       const x = p.x = ox + (nx - ox) * i / n, y = p.y = oy + (ny - oy) * i / n; if (this.vat.length) this.chamVat(x, y, p.rad);
+      if (this.bien && !p.lot && !p.roll && !p.dig && Math.hypot(x - this.bien.x, y - this.bien.y) < this.bien.r + p.rad) { p.bx = x; p.by = y; return this.chamCuc(p); }
       for (const q of this.P) { if (!q.alive || (q.id === this.owner.id && p.age < p.own) || (p.seen && p.seen[q.id]) || Math.hypot(q.x - x, tam(q) - y) > than(q) + p.rad) continue;
         if (p.pierce) { (p.seen ||= {})[q.id] = 1; this.boom(q.x, tam(q) + 2, p); continue; }
         return p.onHit ? p.onHit(this, p, q) : this.explode(p); }

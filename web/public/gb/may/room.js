@@ -5,7 +5,7 @@ import { Terrain, W, rng } from '../chung/terrain.js';
 import { Sim } from './sim.js';
 import { think } from './bot.js';
 import { goi } from '../chung/goi.js';
-import { BIEN, LA, LA_ROI, LA_DAI } from '../chung/bien.js';
+import { cucBien, LA, LA_ROI, LA_DAI } from '../chung/bien.js';
 import { okLook, boNgauNhien } from '../js/ro.js';
 import { VUI } from './vui.js';
 import { SOI } from './soi.js';
@@ -22,7 +22,7 @@ const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u20
 
 export class Room {
   constructor(code, { name, size, map, turn, kin, pb, mk }, emit, onChange = () => {}) {
-    Object.assign(this, { code, name, size, map, kin: !!kin, mk: okKhoa(mk) ? mk : '', pb: Object.hasOwn(BOSS, pb) ? pb : '', turnSec: turn || TURN_SEC, emit, onChange, players: [], xem: [], phase: 'lobby', timer: null, nextId: 1, ops: [], bienLuc: 3, laLuc: 5 });
+    Object.assign(this, { code, name, size, map, kin: !!kin, mk: okKhoa(mk) ? mk : '', pb: Object.hasOwn(BOSS, pb) ? pb : '', turnSec: turn || TURN_SEC, emit, onChange, players: [], xem: [], phase: 'lobby', timer: null, nextId: 1, ops: [], trungCuc: 0, laLuc: 5 });
   }
   info() { return { c: this.code, n: this.name, h: this.humans(), k: this.players.length, x: this.cho(), m: this.map, b: this.pb, p: this.phase === 'lobby' ? 0 : 1, a: this.kin ? 1 : 0, l: this.mk ? 1 : 0, v: this.xem.length }; }
   /** Tổng số chỗ ngồi. Phó bản chỉ có một đội */
@@ -106,7 +106,7 @@ export class Room {
   start(lvl = 2) {
     const cho = this.players.filter(p => p.peer && !p.host && !p.ok); if (cho.length) return this.send(this.players.find(p => p.host), { t: 'err', m: `Chưa sẵn sàng: ${cho.map(p => p.name).join(', ')}` });
     if (this.pb) this.thaBoss(lvl); else if (!this.count(0) || !this.count(1)) this.fill(lvl);
-    this.mapId = this.map === 'rand' ? this.pb ? BOSS[this.pb].map : pick(MAP_IDS) : this.map; this.seed = Math.floor(Math.random() * 1e9); this.T = new Terrain().generate(this.mapId, this.seed); this.ops = []; this.turnNo = 0; this.cur = null; this.giong = false; this.bienLuc = 2 + Math.floor(Math.random() * 4); this.laLuc = 3 + Math.floor(Math.random() * 4); this.giuGio = false;
+    this.mapId = this.map === 'rand' ? this.pb ? BOSS[this.pb].map : pick(MAP_IDS) : this.map; this.seed = Math.floor(Math.random() * 1e9); this.T = new Terrain().generate(this.mapId, this.seed); this.ops = []; this.turnNo = 0; this.cur = null; this.giong = false; this.trungCuc = 0; this.laLuc = 3 + Math.floor(Math.random() * 4); this.giuGio = false;
     const r = rng(this.seed + 5);
     for (const t of [0, 1]) { const ps = this.players.filter(p => p.team === t), sp = this.T.spawns(t, ps.length, r);
       ps.forEach((p, i) => { const c = CHARS[p.char], hp = p.boss ? p.con ? 260 : mauBoss(this.count(0), p.lvl) : Math.round(c.hp + chiSo(p).mau); Object.assign(p, { x: sp[i].x, y: sp[i].y, f: t ? -1 : 1, a: 45, hp, maxHp: hp, gau: !p.boss && p.tb[3] === 'gau', gian: false, chan: false, alive: true, delay: Math.random() * 60 + (p.peer ? 0 : 60), rage: p.tb[3] === 'keo' ? 45 : 0, shield: !p.boss && p.tb[3] === 'khien', burn: 0, burnN: 0, chill: false, hu: [], nay: [], docN: 0,
@@ -128,9 +128,9 @@ export class Room {
   wait(ms, fn) { this.nextAt = Date.now() + ms; this.nextFn = fn; }
   /** Chuyện lạ của bản đồ, xen giữa hai lượt. Không bao giờ hạ gục ai, chỉ làm trận đổi chiều */
   troi() {
-    const L = LA[this.mapId]; if (!L || this.turnNo < this.laLuc) return false; this.laLuc = this.turnNo + 5 + Math.floor(Math.random() * 4); this.phase = 'wait'; this.cur = null;
+    const L = LA[this.mapId], ai = this.players.find(p => p.id === this.trungCuc && p.alive), xau = L?.kieu === 'roi' || L?.kieu === 'gio'; this.trungCuc = 0; if (!L || (xau ? !ai : this.turnNo < this.laLuc)) return false; this.laLuc = this.turnNo + 5 + Math.floor(Math.random() * 4); this.phase = 'wait'; this.cur = null;
     const S = this.players.filter(p => p.alive), nguoi = S.filter(p => !p.boss), m = { t: 'troi', k: this.mapId, h: Math.random() < .5 ? -1 : 1, p: [] };
-    if (L.kieu === 'roi') { const xa = [...S].sort(() => Math.random() - .5).slice(0, 3); for (const p of xa) { const x = Math.max(20, Math.min(W - 20, Math.round(p.x + (Math.random() - .5) * 240))), y = this.T.ground(x); if (y > 0) m.p.push([x, y]); } }
+    if (L.kieu === 'roi') { for (const h of [-1, 1]) { const x = Math.max(20, Math.min(W - 20, Math.round(ai.x + h * (20 + Math.random() * 100)))), y = this.T.ground(x); if (y > 0) m.p.push([x, y]); } }
     else if (L.kieu === 'qua') { const p = pick(nguoi.length ? nguoi : S); m.p.push([p.x, p.y]); m.id = p.id; } else if (L.kieu === 'gio') { const s = 17 + Math.floor(Math.random() * 8), a = (m.h > 0 ? 0 : Math.PI) + (Math.random() - .5) * .9; this.wind = { s, a: +a.toFixed(3), x: +(Math.cos(a) * s).toFixed(2), y: +(Math.sin(a) * s * .5).toFixed(2) }; this.giuGio = true; m.wind = this.wind; }
     if (L.kieu === 'roi' && !m.p.length) return false; this.cast(m);
     const mau = (p, v, k) => { v = v > 0 ? Math.min(v, p.maxHp - p.hp) : -Math.min(-v, p.hp - 1); if (v) { p.hp += v; this.cast({ t: 'hp', id: p.id, v, hp: p.hp, k }); } };
@@ -214,9 +214,9 @@ export class Room {
       else if (k === 'khien') p.shield = true; else if (k === 'an') p.an = 2; else if (k === 'no') p.rage = Math.min(RAGE_MAX, p.rage + 50); else if (k === 'gio') this.rollWind(true); }
     xong(1);
   }
-  /** Tới lúc bản đồ nổi chuyện thì chọn trước chỗ đạn sẽ bị ném tới: người bắn, một người bất kỳ, hoặc chỗ trống. Không báo trước cho ai */
-  chonBien(p) { if (this.turnNo < this.bienLuc || !BIEN[this.mapId]) return null; const L = this.players.filter(q => q.alive), r = Math.random(), q = r < .3 ? p : r < .8 ? pick(L) : null, x = q ? q.x : 120 + Math.random() * (W - 240);
-    return { k: this.mapId, sau: .45 + Math.random() * .8, den: { x, y: q ? q.y - (q.r || 26) : Math.max(300, this.T.ground(Math.round(x))) } }; }
+  /** Vật treo của bản đồ, kèm chỗ đạn sẽ bị ném tới nếu chạm: người bắn, một người bất kỳ, hoặc chỗ trống */
+  chonBien(p) { const c = cucBien(this.mapId, this.seed); if (!c) return null; const L = this.players.filter(q => q.alive), r = Math.random(), q = r < .3 ? p : r < .8 ? pick(L) : null, x = q ? q.x : 120 + Math.random() * (W - 240);
+    return { ...c, den: { x, y: q ? q.y - (q.r || 26) : Math.max(300, this.T.ground(Math.round(x))) } }; }
   fire(p, a, pow, w) {
     const K = kit(p); if (this.cur !== p || this.phase !== 'turn' || !Number.isFinite(a) || !Number.isFinite(pow) || !K[w]) return;
     const C = CHARS[p.char]; if (w >= POW0 && (p.rage < RAGE_MAX || biKhoa(p.nay))) w -= POW0;
@@ -224,7 +224,7 @@ export class Room {
     for (const q of this.players) q.def = this.giap(q); const C2 = chiSo(p), bk = !plane && Math.random() * 100 < C2.may, sau = p.delay;
     const V = this.players.map(Sim.view), me = V.find(v => v.id === p.id);
     const pet = PETS[p.pet], ru = p.fx.thu && p.pet === 'may' && !plane, he = this.mult() * D.he * this.manh(p) * (1 + (C2.cong + (w >= 0 && !p.boss ? suc(p.nc?.[w % POW0 - 2] || 0) : 0)) / 100) * (big && C2.bo === 'lua' ? 1.12 : 1) * (bk ? C2.bo === 'la' ? 1.8 : 1.5 : 1) * (big ? 1 : pet.suc || 1) * (p.fx.thu && p.pet === 'soi' ? 1.6 : 1) * (p.nay.includes('yeu') ? .67 : 1) * (p.xin ? 1.5 : 1), s = new Sim(this.T, V, this.gio(p), me, { mult: Number.isFinite(he) ? he : 1, nhe: (this.turnNo <= this.players.length ? .4 : 1) * (D.n > 1 || D.tia ? .45 : 1), hoi: D.he * 1.5, bang, dan: !!p.fx.dan, bien: plane ? null : this.chonBien(p), luat: plane ? '' : this.luat?.k, vat: this.vat }).shoot(me, p.f, a, pow, plane ? 'plane' : K[w].key, D);
-    this.soiTrung(p, s, plane); if (s.daBien) this.bienLuc = this.turnNo + 3 + Math.floor(Math.random() * 4); this.ops.push(...s.ops); p.nay = []; if (big) p.rage = 0; this.tru(p); p.delay += (plane ? 450 : K[w].delay) + (Date.now() - this.began) / 1000 * 6; p.delay = sau + (p.delay - sau) * (1 - Math.min(40, C2.nhanh) / 100) * (p.r ? [1, 1, .72, .56, .46][this.count(0)] : p.con ? 1.5 : 1);
+    this.soiTrung(p, s, plane); if (s.daBien) this.trungCuc = p.id; this.ops.push(...s.ops); p.nay = []; if (big) p.rage = 0; this.tru(p); p.delay += (plane ? 450 : K[w].delay) + (Date.now() - this.began) / 1000 * 6; p.delay = sau + (p.delay - sau) * (1 - Math.min(40, C2.nhanh) / 100) * (p.r ? [1, 1, .72, .56, .46][this.count(0)] : p.con ? 1.5 : 1);
     for (const v of V) { const q = this.players.find(q => q.id === v.id), d = s.dealt[v.id] || 0; if (q.alive && !v.alive && q.team !== p.team) p.kills++;
       if (ru && d && v.alive && !v.shield && !v.mienKhoa && q.team !== p.team && !v.hu.includes('choang')) { v.hu.push('choang'); s.ev('status', { who: q.id, s: 'choang' }); }
       if (d && q.team !== p.team) { p.dealt += d; if (!big) this.them(p, d / 26); } if (d) this.them(q, d / 20); if (v.mat) q.rage = Math.max(0, q.rage - v.mat); if (q.shield && !v.shield) q.shield = false;
@@ -238,7 +238,7 @@ export class Room {
     for (const p of r.players) if (p.hack && p.ma) (r.den ||= new Map()).set(p.ma[1], p.hack);
     for (const p of r.players) if (!p.peer && !p.bot) { p.bot = 2; p.mat = Date.now(); }
     if (room.phase === 'lobby' || !start) { if (room.phase !== 'lobby') r.phase = 'lobby'; return r; }
-    r.mapId = start.map; r.seed = start.seed; r.ops = ops; r.T = new Terrain().generate(start.map, start.seed); for (const o of ops) r.T.op(o); r.wind = turn?.wind || start.wind; r.turnNo = turn?.n || 0; r.laLuc = r.turnNo + 3 + Math.floor(Math.random() * 4); r.bienLuc = r.turnNo + 2 + Math.floor(Math.random() * 3);
+    r.mapId = start.map; r.seed = start.seed; r.ops = ops; r.T = new Terrain().generate(start.map, start.seed); for (const o of ops) r.T.op(o); r.wind = turn?.wind || start.wind; r.turnNo = turn?.n || 0; r.laLuc = r.turnNo + 3 + Math.floor(Math.random() * 4); r.trungCuc = 0;
     for (const p of r.players) { const a = start.players.find(q => q.id === p.id), b = turn?.players.find(q => q.id === p.id), l = s.live(p.id); Object.assign(p, { ...a, ...b, ...l, id: p.id, name: p.name, bot: p.bot, peer: p.peer, bag: p.bag, sup: p.sup, pet: okPet(p.pet) ? p.pet : 'soi', tb: okTb(p.tb) ? p.tb : ['trang', 'trang', 'trang', 'nuoc'], nc: okNc(p.nc) ? p.nc : NC0, lvl: p.bot || 2, look: p.look, gau: false, fx: {}, dung: new Set(), mien: false, mienKhoa: false, move: 0, nay: [] }); p.def = r.giap(p); [p.burn, p.burnN] = (b || a).bn; if (!p.alive) p.hp = 0; if (p.id === turn?.id && s.daBan !== false) p.delay += 560; }
     r.vuiMoi(); r.vat = (turn?.vat || start.vat || []).map(v => ({ ...v })); r.vid = 1 + Math.max(0, ...r.vat.map(v => v.id)); r.luat = turn?.luat || null; r.tn = turn?.tn || 0;
     r.phase = 'wait'; r.wait(900, () => r.nextTurn()); r.run(); return r;

@@ -1,6 +1,7 @@
 import { CHARS, ITEMS, PETS, biKhoa, kit, POW0 } from '../chung/data.js';
 import { Terrain } from '../chung/terrain.js';
 import { Sim } from './sim.js';
+import { cucBien } from '../chung/bien.js';
 
 const scratch = new Terrain(), rand = (a, b) => a + Math.random() * (b - a);
 const ERR = [[7, .07], [3, .032], [1, .012]]; // sai số góc (độ) và lực theo cấp độ
@@ -11,8 +12,9 @@ export function* think(room, me) {
   const near = foes.reduce((b, p) => !b || Math.abs(p.x - me.x) < Math.abs(b.x - me.x) ? p : b, null), f = near.x >= me.x ? 1 : -1;
   const gio = room.gio(me), K = kit(me), dist = Math.abs(near.x - me.x), can = [0, 1, 2, 3, 4, 5].filter(i => !(['g_lua', 'g_laze', 'g_ghem'].includes(K[i].key) && dist > 430) && K[i].key !== 'g_thap' && !(K[i].key === 'g_bong' && me.hp > me.maxHp * .5));
   const w = me.rage >= 100 && !biKhoa(me.nay) ? POW0 + (can[Math.floor(Math.random() * can.length)] ?? 0) : can[Math.floor(Math.random() * can.length)];
+  const cuc = cucBien(room.mapId, room.seed); // máy cũng biết né vật treo
   const test = (a, p) => {
-    scratch.copyFrom(room.T); const P = room.players.map(Sim.view), s = new Sim(scratch, P, gio, P.find(q => q.id === me.id), { luat: room.luat?.k, vat: room.vat }).shoot(P.find(q => q.id === me.id), f, a, p, K[w].key);
+    scratch.copyFrom(room.T); const P = room.players.map(Sim.view), s = new Sim(scratch, P, gio, P.find(q => q.id === me.id), { luat: room.luat?.k, vat: room.vat, bien: cuc && { ...cuc, den: { x: me.x, y: me.y - 26 } } }).shoot(P.find(q => q.id === me.id), f, a, p, K[w].key);
     let v = 0; for (const q of P) { const d = s.dealt[q.id] || 0; v += (q.team === me.team ? -1.6 : 1) * d; if (!q.alive && room.players.find(z => z.id === q.id).alive) v += q.team === me.team ? -900 : 350; }
     for (const z of s.trungV) v += z.k === 'ga' ? -80 : 70;
     let m = 1e9; for (const [x, y] of s.booms) for (const q of foes) m = Math.min(m, Math.hypot(q.x - x, q.y - (q.r || 26) - y)); return { a, p, v: v - Math.min(m, 2000) * .1 };
