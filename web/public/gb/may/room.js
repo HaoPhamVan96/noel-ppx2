@@ -10,7 +10,7 @@ import { okLook, boNgauNhien } from '../js/ro.js';
 import { VUI } from './vui.js';
 
 const pick = a => a[Math.floor(Math.random() * a.length)], TICK = 33, TU_LUC = 1.25, GIU = 120000; // GIU: giữ ghế cho người rớt mạng
-const BOTS = ['Máy Tèo', 'Máy Tí', 'Máy Mít', 'Máy Bưởi', 'Máy Ổi', 'Máy Mận', 'Máy Sóc', 'Máy Bông'];
+const BOTS = ['Máy Tèo', 'Máy Tí', 'Máy Mít', 'Máy Bưởi', 'Máy Ổi', 'Máy Mận', 'Máy Sóc', 'Máy Bông', 'Máy Na', 'Máy Cóc'];
 /** Mã nhận ra người cũ, đã băm nên gửi cho cả phòng cũng không ai dùng lại được */
 const bam = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (const k of String(s)) { const c = k.charCodeAt(0); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
 const maCua = m => Array.isArray(m.kh) && m.kh.length === 2 && m.kh.every(k => typeof k === 'string' && k.length > 7) ? m.kh.map(bam) : null, MAY = ' (máy)';
@@ -91,7 +91,7 @@ export class Room {
     else if (m.t === 'team' && L && !this.pb && [0, 1].includes(m.v) && p.team !== m.v) { if (this.count(m.v) >= this.size) { const b = this.players.find(q => q.team === m.v && !q.peer); if (!b) return this.send(p, { t: 'err', m: 'Đội bên kia đã đủ người.' }); b.team = p.team; } p.team = m.v; this.sync(); }
     else if (m.t === 'set' && H) { if (m.map === 'rand' || Object.hasOwn(MAPS, m.map)) this.map = m.map; if ([15, 25, 40].includes(m.turn)) this.turnSec = m.turn; if ('kin' in m) this.kin = !!m.kin; if (okKhoa(m.mk) && m.mk !== this.mk) { this.mk = m.mk; this.chat(null, m.mk ? 'Chủ phòng đã đặt mật khẩu' : 'Chủ phòng đã bỏ mật khẩu, ai cũng vào được', 1); }
       if (m.pb === '' && this.pb) this.pb = ''; else if (typeof m.pb === 'string' && Object.hasOwn(BOSS, m.pb)) { if (this.humans() > this.size) return this.send(p, { t: 'err', m: 'Phó bản chỉ có một đội. Bạn tăng số người lên trước nhé.' }); this.pb = m.pb; for (const q of this.players) q.team = 0; while (this.players.length > this.size) this.players.splice(this.players.findLastIndex(q => !q.peer), 1); }
-      if ([1, 2, 3, 4].includes(m.size)) { for (const t of [0, 1]) while (this.count(t) > m.size) { const b = this.players.findLast(q => q.team === t && !q.peer); if (!b) return this.send(p, { t: 'err', m: 'Đang có nhiều người hơn số chỗ mới.' }); this.players.splice(this.players.indexOf(b), 1); } this.size = m.size; } this.sync(); }
+      if ([1, 2, 3, 4, 5].includes(m.size)) { for (const t of [0, 1]) while (this.count(t) > m.size) { const b = this.players.findLast(q => q.team === t && !q.peer); if (!b) return this.send(p, { t: 'err', m: 'Đang có nhiều người hơn số chỗ mới.' }); this.players.splice(this.players.indexOf(b), 1); } this.size = m.size; } this.sync(); }
     else if (m.t === 'addbot' && H) { this.addBot(this.pb ? 0 : m.v, m.lvl); this.sync(); } else if (m.t === 'fill' && H) { this.fill(m.lvl); this.sync(); }
     else if (m.t === 'kick' && H) { const q = this.players.find(q => q.id === m.id); if (!q || q === p) return; if (q.peer) this.send(q, { t: 'kicked' }); this.players = this.players.filter(z => z !== q); this.sync(); }
     else if (m.t === 'start' && H) this.start(m.lvl);
@@ -121,7 +121,7 @@ export class Room {
   startMsg() { return { t: 'start', map: this.mapId, seed: this.seed, ops: this.ops, ...this.vuiMang(), wind: this.wind, players: this.players.map(p => this.pub(p)), turn: this.phase === 'turn' ? this.turnMsg() : null }; }
   turnMsg() { return { t: 'turn', id: this.cur.id, n: this.turnNo, ...this.vuiMang(), wind: this.wind, left: Math.max(0, this.deadline - Date.now()), total: this.turnSec * 1000, move: this.cur.move, order: this.order(), mult: this.mult(), players: this.players.map(p => { const o = this.pub(p); delete o.bag; delete o.sup; delete o.pet; delete o.tb; delete o.nc; delete o.bt; delete o.look; delete o.maxHp; return o; }) }; }
   order() { const v = this.players.filter(p => p.alive).map(p => ({ id: p.id, d: p.delay })), out = []; if (this.cur?.alive) { out.push(this.cur.id); v.find(q => q.id === this.cur.id).d += 600; }
-    while (out.length < 8 && v.length) { v.sort((a, b) => a.d - b.d); out.push(v[0].id); v[0].d += 620; } return out; }
+    const dai = Math.max(8, v.length); while (out.length < dai && v.length) { v.sort((a, b) => a.d - b.d); out.push(v[0].id); v[0].d += 620; } return out; }
   mult() { return this.turnNo > 45 ? 2 : this.turnNo > 28 ? 1.5 : 1; }
   rollWind(force) { if (!force && Math.random() < .55) return; const s = Math.round(Math.random() ** 1.3 * 24), a = Math.random() * Math.PI * 2; this.wind = { s, a: +a.toFixed(3), x: +(Math.cos(a) * s).toFixed(2), y: +(Math.sin(a) * s * .5).toFixed(2) }; }
   wait(ms, fn) { this.nextAt = Date.now() + ms; this.nextFn = fn; }

@@ -169,3 +169,6 @@ body:not(.coloa) :is(.thoai,#gmic){display:none}
 #rpass{min-width:0;width:100%;padding:1px 10px;border-radius:11px;font-size:14px}#rpass:disabled{opacity:.75}
 @media(min-width:1001px) and (max-height:900px){#room #mapve{height:92px;object-fit:cover}#room .opts{gap:3px}}
 @media(max-width:820px){.board .rrow{grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 8px}.board .rrow code,.board .rrow b{grid-row:1}.board .rrow b{grid-column:2/-1}.board .rrow span{grid-column:1/-1;grid-row:2}.board .rrow i{grid-row:3;grid-column:1}.board .rrow .btn{grid-row:3;grid-column:3}.board .rrow .btn:last-child{display:block;grid-row:3;grid-column:4}}
+/* 5 đấu 5: điện thoại xếp 3 ghế trên 2 ghế dưới, màn vừa chỉ hiện 8 người kế tiếp cho khỏi đè đồng hồ */
+@media(max-width:560px){.team>div.nam{flex-wrap:wrap}.nam .seat{flex:1 1 30%;height:138px}}
+@media(min-width:821px) and (max-width:1160px) and (min-height:561px){#order .o:nth-child(n+9){display:none}}

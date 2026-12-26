@@ -95,10 +95,10 @@ export class Terrain {
   }
   /** Điểm xuất phát cho nửa trái (side 0) hoặc phải (side 1) */
   spawns(side, count, rand) {
-    const out = [], lo = side ? 1240 : 140, hi = side ? 2060 : 960, seg = (hi - lo) / count;
+    const r = count > 4 ? 1 : 0 /* 5 người thì đứng rộng ra */, out = [], lo = side ? 1240 - 60 * r : 140 - 60 * r, hi = side ? 2060 + 60 * r : 960 + 60 * r, seg = (hi - lo) / count;
     for (let i = 0; i < count; i++) { let best = null;
-      for (let k = 0; k < 60; k++) { const x = Math.round(lo + seg * (i + .15 + .7 * rand())), y = this.ground(x); if (y < 0) continue;
-        const wide = this.ground(x - 30, y - 60) > 0 && this.ground(x + 30, y - 60) > 0, s = Math.abs(this.tilt(x, y)) + (wide ? 0 : 2); if (!best || s < best.s) best = { x, y, s }; if (s < .3) break; }
+      for (let k = 0; k < 60; k++) { const l = r && k < 45 ? .32 : .15, x = Math.round(lo + seg * (i + l + (1 - 2 * l) * rand())), y = this.ground(x); if (y < 0) continue;
+        const wide = this.ground(x - 30, y - 60) > 0 && this.ground(x + 30, y - 60) > 0, s = Math.abs(this.tilt(x, y)) + (wide ? 0 : 2); if (!best || s < best.s) best = { x, y, s }; if (s < .3) break; if (r && k >= 44 && best) break; }
       out.push(best || { x: side ? 1800 : 400, y: this.ground(side ? 1800 : 400) }); }
     return out;
   }

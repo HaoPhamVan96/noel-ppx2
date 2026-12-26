@@ -1,5 +1,5 @@
 // Phần nhìn của các trò bất ngờ, hiệu ứng tới lượt, bảng khán giả, bảng ma và chiếu lại pha hay. Gắn thêm vào Game
-import { giu } from './mathinh.js';
+import { giu } from './mathinh.js'; import { khoTam, danTam } from './tam.js';
 import { ell, path, box } from './art.js'; import { toaSang, vongPhep, cotSang, netTocDo, lamToi } from './aura.js'; import { veNguoi } from './nguoi.js'; import { Land } from './land.js';
 import { HOP, LUAT, MA, MA_IDS, CHE, DIEM } from '../chung/vui.js'; import { sfx, charge } from './audio.js';
 const $ = s => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2, V = '#3a1428', PHONG = '"Baloo 2", "Chakra Petch", sans-serif';
@@ -7,12 +7,13 @@ const TEAM = [['#ffb0a0', '#f5405e', 'Đỏ'], ['#8cd4ff', '#2a86f0', 'Xanh']], 
 const chu = (c, s, x, y, co, k, vien = V, day = .24) => { c.font = `800 ${co}px ${PHONG}`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = co * day; c.strokeStyle = vien; c.strokeText(s, x, y); c.fillStyle = k; c.fillText(s, x, y); };
 
 // ---------- hình ----------
+const chuHoi = khoTam(); // chữ trên hộp quà vẽ sẵn một lần, viền chữ vẽ lại mỗi khung rất nặng
 export function veHop(c, t, du = true) {
   c.save(); if (du) { c.rotate(Math.sin(t * 1.7) * .09); toaSang(c, 0, -10, 60, 60, '#ffe26b', .5 + Math.sin(t * 4) * .15);
     c.lineWidth = 2.4; c.strokeStyle = '#6a4a5a'; for (const x of [-40, -14, 14, 40]) { c.beginPath(); c.moveTo(x, -72); c.lineTo(x * .38, -24); c.stroke(); }
     const D = ['#ff5a6e', '#fff4e0', '#4ab8ff', '#fff4e0', '#ffc83a']; for (let i = 0; i < 5; i++) { const a = Math.PI + i * Math.PI / 5, b = a + Math.PI / 5; c.beginPath(); c.moveTo(0, -70 - 30); c.lineTo(Math.cos(a) * 46, -72 + Math.sin(a) * 36); c.quadraticCurveTo(Math.cos((a + b) / 2) * 52, -72 + Math.sin((a + b) / 2) * 42, Math.cos(b) * 46, -72 + Math.sin(b) * 36); c.lineTo(Math.cos(b) * 24, -76); c.lineTo(Math.cos(a) * 24, -76); c.closePath(); c.fillStyle = D[i]; c.fill(); }
     c.beginPath(); c.moveTo(-46, -72); c.quadraticCurveTo(-46, -112, 0, -112); c.quadraticCurveTo(46, -112, 46, -72); for (let i = 0; i < 4; i++) c.quadraticCurveTo(46 - 23 * i - 11.5, -84, 46 - 23 * (i + 1), -72); c.closePath(); c.lineWidth = 3.6; c.strokeStyle = V; c.stroke(); ell(c, -18, -96, 9, 5, '#ffffffaa', 0, -.5); } else toaSang(c, 0, -8, 50, 50, '#ffe26b', .4 + Math.sin(t * 4) * .15);
-  box(c, -19, -23, 38, 32, 6, '#ff6a4a', 3.6, V); c.fillStyle = '#ff9a6a'; c.fillRect(-15, -20, 30, 6); c.fillStyle = '#ffe04a'; c.fillRect(-4.5, -21, 9, 28); box(c, -22, -28, 44, 11, 4, '#ffb02e', 3.4, V); path(c, [[0, -28], [-16, -46, -18, -30], [-10, -26, 0, -28], [16, -46, 18, -30], [10, -26, 0, -28]], '#ffe04a', 3, V); chu(c, '?', 0, 6, 21, '#fff', V, .3); c.restore();
+  box(c, -19, -23, 38, 32, 6, '#ff6a4a', 3.6, V); c.fillStyle = '#ff9a6a'; c.fillRect(-15, -20, 30, 6); c.fillStyle = '#ffe04a'; c.fillRect(-4.5, -21, 9, 28); box(c, -22, -28, 44, 11, 4, '#ffb02e', 3.4, V); path(c, [[0, -28], [-16, -46, -18, -30], [-10, -26, 0, -28], [16, -46, 18, -30], [10, -26, 0, -28]], '#ffe04a', 3, V); danTam(c, chuHoi('?', 96, 112, q => { q.scale(4, 4); chu(q, '?', 12, 21, 21, '#fff', V, .3); }), -12, -15, 24, 28); c.restore();
 }
 export function veGa(c, t, h, gian) { c.save(); c.scale(h, 1); const b = Math.sin(t * (gian ? 26 : 11)), n = Math.abs(b) * (gian ? 6 : 3); c.lineWidth = 3; c.strokeStyle = '#e8861a'; c.lineCap = 'round'; for (const s of [1, -1]) { const x = s * b * 7; c.beginPath(); c.moveTo(s * 3, -10); c.lineTo(x, 0); c.lineTo(x + 6, 0); c.stroke(); } c.translate(0, -n); c.rotate(gian ? .16 : 0);
   path(c, [[-12, -16], [-28, -34, -22, -14], [-26, -16, -20, -10]], '#ff8a3a', 3, V); path(c, [[-19, -14], [-20, -30, -4, -30], [4, -30, 6, -40], [8, -52, 18, -50], [28, -46, 24, -34], [22, -8, 2, -7], [-16, -6, -19, -14]], '#fffaf0', 3.4, V); path(c, [[8, -50], [6, -60, 13, -56], [16, -64, 20, -55], [26, -58, 22, -48]], '#f5304a', 2.8, V); path(c, [[24, -42], [36, -39], [24, -35]], '#ffb02e', 2.8, V); path(c, [[21, -34], [26, -28, 21, -26], [17, -29, 21, -34]], '#f5304a', 2.2, V);
