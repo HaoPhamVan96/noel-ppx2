@@ -1,5 +1,5 @@
 import { G, VMAX, biKhoa } from '../chung/data.js';
-import { W, H } from '../chung/terrain.js';
+import { H } from '../chung/terrain.js';
 import { fireWeapon } from './weapons.js';
 import { BIEN, DAI } from '../chung/bien.js';
 import { TRANG } from '../chung/vui.js';
@@ -123,7 +123,7 @@ export class Sim {
       if (!p.ghost && !p.roll && p.age > p.arm && this.T.solid(x, y)) { if (this.luat === 'nay' && p.grav > .3 && !p.pierce && !p.bat && (p.conNay ??= 2) > 0) { p.conNay--; this.bounce(p, .74); this.ev('bounce', { x: r1(p.x), y: r1(p.y) }); return; } return p.onHit ? p.onHit(this, p, null) : this.explode(p); }
     }
     // Đạn chỉ hết khi rơi khỏi đáy, vì gió có thể thổi nó quay lại. Thứ bay thẳng không rơi thì hết khi ra xa hẳn màn hình
-    if (p.y > H + 60 || (p.grav ? p.x < -1600 || p.x > W + 1600 : p.x < -420 || p.x > W + 420 || p.y < -900)) return this.end(p); if (p.age > p.ttl) return p.no ? this.explode(p) : this.end(p);
+    if (p.y > H + 60 || (p.grav ? p.x < -1600 || p.x > this.T.W + 1600 : p.x < -420 || p.x > this.T.W + 420 || p.y < -900)) return this.end(p); if (p.age > p.ttl) return p.no ? this.explode(p) : this.end(p);
     if (++p.n % 2 === 0) p.tr.p.push(r1(p.x), r1(p.y));
   }
   bounce(p, k) { // phản xạ theo pháp tuyến mặt đất

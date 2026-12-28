@@ -15,7 +15,7 @@ export const BIEN = {
   lo:     { ten: 'Cầu lửa!',          loai: 'cuon', y: 140, mau: ['#e8361a', '#ff9a2a', '#fff0a0'] },
 };
 /** Vật treo của trận: tính từ bản đồ và số seed nên máy nào cũng ra cùng một chỗ */
-export const cucBien = (map, seed) => BIEN[map] ? { k: map, x: 1100 + (seed % 5 - 2) * 50, y: BIEN[map].y, r: 78 } : null;
+export const cucBien = (map, seed, w = 2200) => BIEN[map] ? { k: map, x: w / 2 + (seed % 5 - 2) * 50, y: BIEN[map].y, r: 78 } : null;
 export const DAI = { cuon: 1, cong: .9, thoi: 1, hut: 1.3 }; // sự kiện kéo dài bao lâu, tính bằng giây
 // Chuyện lạ giữa hai lượt, mỗi bản đồ một kiểu. Kiểu tốt (hoi, no, qua) tự tới sau vài lượt.
 // Kiểu xấu (roi, gio) chỉ xảy ra khi có người bắn trúng vật treo, và chỉ nhắm vào người đó.

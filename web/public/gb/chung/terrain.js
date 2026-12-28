@@ -1,5 +1,7 @@
 // Địa hình dạng bitmask. Chỉ dùng phép tính số học thuần để server và mọi trình duyệt sinh ra giống hệt nhau.
-export const W = 2200, H = 1200;
+export const W = 2200, H = 1200; // W: bề rộng chuẩn. Trận đông người thì rộng hơn, bề rộng thật nằm ở Terrain.W
+/** Bề rộng bản đồ theo tổng số người trong trận. Luôn chia hết cho 11 để bản đồ nhỏ không lệch */
+export const rongTran = n => W + 132 * Math.max(0, Math.min(10, n) - 2);
 
 export function rng(seed) {
   let a = seed >>> 0;
@@ -13,18 +15,18 @@ export function noise1(seed) {
 }
 
 export class Terrain {
-  constructor() { this.m = new Uint8Array(W * H); }
-  copyFrom(t) { this.m.set(t.m); return this; }
-  solid(x, y) { x = Math.floor(x); y = Math.floor(y); return x >= 0 && x < W && y >= 0 && y < H && this.m[y * W + x] !== 0; }
+  constructor(w = W) { this.W = w; this.m = new Uint8Array(w * H); }
+  copyFrom(t) { if (this.W !== t.W) { this.W = t.W; this.m = new Uint8Array(t.m.length); } this.m.set(t.m); return this; }
+  solid(x, y) { const W = this.W; x = Math.floor(x); y = Math.floor(y); return x >= 0 && x < W && y >= 0 && y < H && this.m[y * W + x] !== 0; }
   /** y đầu tiên có đất tính từ y trở xuống, -1 nếu là vực */
-  ground(x, y = 0) { x = Math.floor(x); if (x < 0 || x >= W) return -1; for (let i = Math.max(0, Math.floor(y)); i < H; i++) if (this.m[i * W + x]) return i; return -1; }
+  ground(x, y = 0) { const W = this.W; x = Math.floor(x); if (x < 0 || x >= W) return -1; for (let i = Math.max(0, Math.floor(y)); i < H; i++) if (this.m[i * W + x]) return i; return -1; }
   circle(cx, cy, r, v) {
-    const y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(H - 1, Math.ceil(cy + r));
+    const W = this.W, y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(H - 1, Math.ceil(cy + r));
     for (let y = y0; y <= y1; y++) { const dy = y - cy, q = r * r - dy * dy; if (q < 0) continue; const d = Math.sqrt(q);
       this.m.fill(v, y * W + Math.max(0, Math.ceil(cx - d)), y * W + Math.min(W - 1, Math.floor(cx + d)) + 1); }
   }
   /** op: [0,x,y,r] khoét tròn | [1,x,y,h] mọc thân tre cao h từ y */
-  op(o) {
+  op(o) { const W = this.W;
     if (o[0] === 0) this.circle(o[1], o[2], o[3], 0);
     else for (let x = o[1] - 8; x <= o[1] + 8; x++) for (let y = o[2] - o[3]; y < o[2] + 20; y++)
       if (x >= 0 && x < W && y >= 0 && y < H && !this.m[y * W + x]) this.m[y * W + x] = 2;
@@ -34,15 +36,17 @@ export class Terrain {
     const s = dx => { for (let i = -20; i < 26; i++) if (this.solid(x + dx, y + i)) return i; return 26; };
     const t = Math.atan2(s(-14) - s(14), 28); return Math.max(-.7, Math.min(.7, t));
   }
-  island(cx, hw, top, depth, nz, seedOff = 0) {
-    for (let x = Math.max(0, Math.floor(cx - hw)); x <= Math.min(W - 1, cx + hw); x++) {
-      const u = Math.abs(x - cx) / hw, e = 1 - u * u, t = Math.round(top(x, u) + (u > .9 ? (u - .9) * (u - .9) * 3000 : 0));
+  /** Số đo viết theo bề rộng chuẩn, bản đồ rộng hơn thì đảo giãn ngang theo. t0: đảo thêm, đã đúng số đo thật */
+  island(cx, hw, top, depth, nz, seedOff = 0, t0 = 0) {
+    const W = this.W, k = t0 ? 1 : W / 2200; cx *= k; hw *= k;
+    for (let x = Math.max(0, Math.ceil(cx - hw)); x <= Math.min(W - 1, cx + hw); x++) {
+      const u = Math.abs(x - cx) / hw, e = 1 - u * u, t = Math.round(top(x / k, u) + (k > 1 ? 9 * nz(x / 70 + 21, 2) : 0) + (u > .9 ? (u - .9) * (u - .9) * 3000 : 0));
       const b = Math.round(t + depth * Math.sqrt(Math.max(0, e)) * (.82 + .22 * nz(x / 60 + seedOff, 3)) + 10 * nz(x / 11 + 9, 1));
       for (let y = Math.max(0, t); y < Math.min(H, b); y++) this.m[y * W + x] = 1;
     }
   }
   generate(map, seed) {
-    this.m.fill(0); const n = noise1(seed), r = rng(seed ^ 77), bump = (x, c, w) => { const u = (x - c) / w; return u * u < 1 ? (1 - u * u) * (1 - u * u) : 0; };
+    const W = this.W, k = W / 2200; this.m.fill(0); const n = noise1(seed), r = rng(seed ^ 77), bump = (x, c, w) => { const u = (x - c) / w; return u * u < 1 ? (1 - u * u) * (1 - u * u) : 0; };
     if (map === 'dongco') {
       this.island(1100, 1030, x => 770 + 60 * n(x / 260) - 120 * bump(x, 1100, 280) - 90 * bump(x, 380, 230) - 90 * bump(x, 1820, 230), 420, n);
       this.island(1100, 130, x => 430 + 10 * n(x / 40), 84, n, 2);
@@ -61,7 +65,7 @@ export class Terrain {
       this.island(400, 340, x => 690 + 12 * n(x / 90) + (x < 300 ? -56 : 0) + (x > 560 ? 40 : 0), 380, n);
       this.island(1800, 340, x => 690 + 12 * n(x / 90 + 40) + (x > 1900 ? -56 : 0) + (x < 1640 ? 40 : 0), 380, n, 9);
       this.island(1100, 210, x => 610 + 10 * n(x / 60) - 50 * bump(x, 1100, 120), 420, n, 4);
-      for (const [a, b] of [[690, 930], [1270, 1510]]) for (let x = a; x <= b; x++) { const u = (x - (a + b) / 2) / ((b - a) / 2), y = Math.round(640 + 60 * u * u); for (let i = 0; i < 26; i++) this.m[(y + i) * W + x] = 1; }
+      for (const [a, b] of [[690, 930], [1270, 1510]].map(q => q.map(v => Math.round(v * k)))) for (let x = a; x <= b; x++) { const u = (x - (a + b) / 2) / ((b - a) / 2), y = Math.round(640 + 60 * u * u); for (let i = 0; i < 26; i++) this.m[(y + i) * W + x] = 1; }
     } else if (map === 'lang') {
       this.island(1100, 1020, x => 790 + 40 * n(x / 190) - 150 * bump(x, 480, 300) - 150 * bump(x, 1720, 300) + 50 * bump(x, 1100, 260), 410, n);
       this.island(1100, 150, x => 480 + 10 * n(x / 50), 86, n, 6);
@@ -77,7 +81,7 @@ export class Terrain {
       this.island(480, 420, x => 720 + 40 * n(x / 200) - 60 * bump(x, 300, 200), 330, n);
       this.island(1720, 420, x => 720 + 40 * n(x / 200 + 50) - 60 * bump(x, 1900, 200), 330, n, 7);
       this.island(1100, 235, x => 780 + 22 * n(x / 90), 230, n, 3);
-      for (let x = 760; x <= 1440; x++) { const u = (x - 1100) / 340, y = Math.round(500 + 80 * u * u); for (let i = 0; i < 40; i++) this.m[(y + i) * W + x] = 1;
+      for (let x = Math.round(760 * k); x <= 1440 * k; x++) { const u = (x / k - 1100) / 340, y = Math.round(500 + 80 * u * u); for (let i = 0; i < 40; i++) this.m[(y + i) * W + x] = 1;
         }
     } else if (map === 'noel') {
       this.island(455, 420, x => 700 + 46 * n(x / 170) - 120 * bump(x, 250, 210) - 40 * bump(x, 640, 120), 360, n);
@@ -91,15 +95,31 @@ export class Terrain {
       this.island(1100, 1000, x => 770 + 42 * n(x / 170) - 340 * bump(x, 1100, 330) + 170 * bump(x, 1100, 105) - 60 * bump(x, 260, 200) - 60 * bump(x, 1940, 200), 400, n);
       this.island(560, 95, x => 470 + 10 * n(x / 40), 70, n); this.island(1640, 95, x => 470 + 10 * n(x / 40 + 9), 70, n);
     }
+    /* bản đồ rộng thì có thêm vài đảo bay nhỏ, tránh vật treo ở giữa và không che đầu đảo khác */
+    for (let i = 0, c = Math.round((k - 1) * 7); i < c; i++) for (let z = 0; z < 40; z++) { const hw = 84 + r() * 44, x = 240 + r() * (W - 480), y = 430 + r() * 150; if (Math.abs(x - W / 2) < 330) continue; let ok = true;
+      for (let q = x - hw - 80; ok && q <= x + hw + 80; q += 16) for (let p = y - 170; p < y + 215; p += 12) if (this.solid(q, p)) { ok = false; break; }
+      if (ok) { this.island(x, hw, q => y + 9 * n(q / 40 + i * 13), 64, n, 20 + i, 1); break; } }
     return this;
   }
-  /** Điểm xuất phát cho nửa trái (side 0) hoặc phải (side 1) */
+  /** Chỗ bằng phẳng nhất tìm được trong khoảng lo tới hi, bên trên là trời trống */
+  tim(lo, hi, rand, n = 45) { let best = null;
+    for (let k = 0; k < n; k++) { const x = Math.round(lo + (hi - lo) * rand()), y = this.ground(x); if (y < 0) continue;
+      const wide = [-30, 30].every(d => { const g = this.ground(x + d, y - 60); return g > 0 && g < y + 70; }), s = Math.abs(this.tilt(x, y)) + (wide ? 0 : 2) + (Math.abs(x - this.W / 2) < 120 && y < 520 ? 1 : 0) /* ngay dưới vật treo */; if (!best || s < best.s) best = { x, y, s }; if (s < .3) break; }
+    return best; }
+  /** Đánh với boss: cả đội đứng nửa trái (side 0), boss nửa phải (side 1) */
   spawns(side, count, rand) {
-    const r = count > 4 ? 1 : 0 /* 5 người thì đứng rộng ra */, out = [], lo = side ? 1240 - 60 * r : 140 - 60 * r, hi = side ? 2060 + 60 * r : 960 + 60 * r, seg = (hi - lo) / count;
-    for (let i = 0; i < count; i++) { let best = null;
-      for (let k = 0; k < 60; k++) { const l = r && k < 45 ? .32 : .15, x = Math.round(lo + seg * (i + l + (1 - 2 * l) * rand())), y = this.ground(x); if (y < 0) continue;
-        const wide = this.ground(x - 30, y - 60) > 0 && this.ground(x + 30, y - 60) > 0, s = Math.abs(this.tilt(x, y)) + (wide ? 0 : 2); if (!best || s < best.s) best = { x, y, s }; if (s < .3) break; if (r && k >= 44 && best) break; }
-      out.push(best || { x: side ? 1800 : 400, y: this.ground(side ? 1800 : 400) }); }
+    const k = this.W / 2200, r = count > 4 ? 60 : 0, lo = (side ? 1240 - r : 140 - r) * k, hi = (side ? 2060 + r : 960 + r) * k, seg = (hi - lo) / count, out = [];
+    for (let i = 0; i < count; i++) { const l = r ? .3 : .15; out.push(this.tim(lo + seg * (i + l), lo + seg * (i + 1 - l), rand, 60) || this.tim(lo, hi, rand, 200) || { x: side ? 1800 : 400, y: 700 }); }
     return out;
+  }
+  /** Đánh nhau: rải cả hai đội khắp bản đồ, xen kẽ ngẫu nhiên. doi: danh sách đội của từng người. Trả về chỗ đứng cùng thứ tự */
+  raiCho(doi, rand) {
+    const n = doi.length, W = this.W, lo = 130, seg = (W - 260) / n, gan = Math.min(n < 3 ? 700 : n < 5 ? 280 : 200, seg * .75), cho = []; let truoc = -1e9;
+    for (let i = 0; i < n; i++) { const a = Math.max(lo + seg * i, truoc + gan), b = Math.max(a + 40, lo + seg * (i + 1) - (i < n - 1 ? 20 : 0)), p = this.tim(Math.min(a, W - 170), Math.min(b, W - 130), rand, 70) || this.tim(Math.min(a, W - 170), W - 130, rand, 120) || this.tim(lo, W - lo, rand, 400); cho.push(p); truoc = p.x; }
+    /* chia chỗ: không quá hai người cùng đội đứng liền nhau, và không đội nào dồn hết một bên */
+    const L = doi.map((_, i) => i), nua = n / 2, d0 = doi.filter(t => !t).length; let kq = L;
+    for (let z = 0; z < 80; z++) { for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
+      const T = L.map(i => doi[i]), trai = T.filter((t, i) => !t && i < nua).length; kq = L; if (n < 5 || Math.abs(trai - d0 / 2) <= 1 && !T.some((t, i) => i > 1 && t === T[i - 1] && t === T[i - 2])) break; }
+    const out = []; kq.forEach((ai, i) => { out[ai] = cho[i]; }); return out;
   }
 }

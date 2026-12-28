@@ -1,6 +1,6 @@
 // Vẽ địa hình phá huỷ được + vật trang trí trên mặt đất
 import { khiMat, theo } from './mathinh.js';
-import { Terrain, W, H, rng, noise1 } from '../chung/terrain.js';
+import { Terrain, H, rng, noise1 } from '../chung/terrain.js';
 import { khoTam, danTam } from './tam.js'; import { ell, box, path, INK } from './art.js'; import { DAT, mauDat, VAT, RAI } from './canh.js';
 const PAL = { // vệt neon mép, mép dưới, thép trên, thép dưới, đèn chìm
   noel: [[250, 252, 255], [150, 178, 232], [74, 72, 132], [30, 26, 66], [255, 79, 170]], vinh: [[120, 255, 214], [70, 120, 150], [150, 146, 196], [72, 60, 128], [120, 230, 255]], ruong: [[255, 200, 90], [140, 82, 52], [150, 94, 66], [74, 40, 44], [255, 150, 60]],
@@ -9,16 +9,16 @@ const K = 2, OX = 88, OY = 80, TO = 256; // K: số điểm ảnh cho một đơ
 const TUYET = { noel: 1, bang: 1 }, bam = (a, b) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 
 export class Land {
-  constructor(map, seed) {
-    this.map = map; this.D = DAT[map]; this.T = new Terrain().generate(map, seed); this.pal = PAL[map] || PAL.noel; this.K = K; this.o1 = new Map(); this.ho = []; this.nhieu = (a, b) => this.val(a, b);
+  constructor(map, seed, w) {
+    this.map = map; this.D = DAT[map]; this.T = new Terrain(w).generate(map, seed); const W = this.W = this.T.W; this.pal = PAL[map] || PAL.noel; this.K = K; this.o1 = new Map(); this.ho = []; this.nhieu = (a, b) => this.val(a, b);
     const r = rng(seed ^ 9), N = 128; this.n2 = new Float32Array(N * N).map(() => r()); this.wob = noise1(seed + 21); this.top = new Int16Array(W * H); for (let x = 0, m = this.T.m; x < W; x++) for (let y = 0, n = 0; y < H; y++) { n = m[y * W + x] ? n + 1 : 0; this.top[y * W + x] = Math.min(n, 9999); }
     this.veDat(); { this.o = []; for (let y = 0; y < H; y += OY) for (let x = 0; x < W; x += OX) this.o.push([x, y]); } this.scatter(rng(seed ^ 1234)); this.mocCo(rng(seed ^ 55)); this.mini();
   }
-  veDat() { const v = document.createElement('canvas'); v.width = W; v.height = H; this.paint(0, 0, W, H, 1, v.getContext('2d')); this.moiO(0, 0, W, H, (c, X, Y) => { c.clearRect(0, 0, TO * K, TO * K); c.drawImage(v, X, Y, TO, TO, 0, 0, TO * K, TO * K); }); }
+  veDat() { const W = this.W; const v = document.createElement('canvas'); v.width = W; v.height = H; this.paint(0, 0, W, H, 1, v.getContext('2d')); this.moiO(0, 0, W, H, (c, X, Y) => { c.clearRect(0, 0, TO * K, TO * K); c.drawImage(v, X, Y, TO, TO, 0, 0, TO * K, TO * K); }); }
   /** Card màn hình vừa khởi động lại: vẽ lại đất như đang có, kể cả hố đã nổ */
   veLai() { this.veDat(); for (const p of this.props) p.ve = 0; this.mini(); }
   /** Mặt đất chia thành nhiều ô nhỏ, nổ chỗ nào chỉ nạp lại ô đó nên không khựng. f(bút, góc trái, góc trên) */
-  moiO(x0, y0, x1, y1, f) { for (let j = Math.max(0, Math.floor(y0 / TO)); j * TO < Math.min(H, y1); j++) for (let i = Math.max(0, Math.floor(x0 / TO)); i * TO < Math.min(W, x1); i++) { const k = j * 99 + i; let o = this.o1.get(k); if (!o) { const v = document.createElement('canvas'); v.width = v.height = TO * K; theo(v); this.o1.set(k, o = v.getContext('2d')); } f(o, i * TO, j * TO); } }
+  moiO(x0, y0, x1, y1, f) { const W = this.W; for (let j = Math.max(0, Math.floor(y0 / TO)); j * TO < Math.min(H, y1); j++) for (let i = Math.max(0, Math.floor(x0 / TO)); i * TO < Math.min(W, x1); i++) { const k = j * 99 + i; let o = this.o1.get(k); if (!o) { const v = document.createElement('canvas'); v.width = v.height = TO * K; theo(v); this.o1.set(k, o = v.getContext('2d')); } f(o, i * TO, j * TO); } }
   /** Dán đất lên màn. s: số điểm ảnh một đơn vị, (dx, dy): chỗ của gốc bản đồ. Mép ô làm tròn để không hở khe */
   dan(c, s, dx, dy, w, h) { const n = v => Math.round(v); for (const [k, o] of this.o1) { const X = k % 99 * TO, Y = Math.floor(k / 99) * TO, a = n(X * s + dx), b = n(Y * s + dy), e = n((X + TO) * s + dx), g = n((Y + TO) * s + dy); if (e < 0 || g < 0 || a > w || b > h) continue; c.drawImage(o.canvas, a, b, e - a, g - b); } }
   val(x, y) { const n = this.n2, i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, a = (p, q) => n[(q & 127) * 128 + (p & 127)], u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (a(i, j) * (1 - u) + a(i + 1, j) * u) * (1 - v) + (a(i, j + 1) * (1 - u) + a(i + 1, j + 1) * u) * v; }
@@ -37,7 +37,7 @@ export class Land {
     if (up && !e) { r = r * 1.12 + 16; g = g * 1.12 + 16; b = b * 1.1 + 12; } if (e && !(up && dp < 8 && snow)) { r += (r * .3 + 10 - r) * e; g += (g * .3 + 9 - g) * e; b += (b * .3 + 24 - b) * e; } o[0] = r; o[1] = g; o[2] = b;
   }
   /** Vẽ một vùng (toạ độ bản đồ) ở độ nét k. Mép đất được làm mượt từ mặt nạ, không còn bậc thang */
-  paint(x0, y0, x1, y1, k = K, c0) {
+  paint(x0, y0, x1, y1, k = K, c0) { const W = this.W;
     x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1)); const w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) return;
     const m = this.T.m, L = 8, sw = w + L * 2 + 1, sh = h + L * 2 + 1, S = new Int32Array(sw * sh); let co = 0; // bảng cộng dồn
     for (let y = 1; y < sh; y++) { const Y = y0 - L + y - 1; let hang = 0; for (let x = 1; x < sw; x++) { const X = x0 - L + x - 1; if (X >= 0 && X < W && Y >= 0 && Y < H && m[Y * W + X]) { hang++; co = 1; } S[y * sw + x] = S[(y - 1) * sw + x] + hang; } }
@@ -57,12 +57,12 @@ export class Land {
   /** Lúc vào trận chỉ có bản vẽ nhanh, rồi mỗi khung hình làm nét thêm vài ô, ô đang nhìn thấy làm trước */
   lamNet(x, y, ms) { if (!this.o.length) return; const t = performance.now(); if (!this.o.xep || Math.abs(this.o.xep - x) > 260) { this.o.sort((a, b) => Math.hypot(b[0] - x, (b[1] - y) * 1.6) - Math.hypot(a[0] - x, (a[1] - y) * 1.6)); this.o.xep = x || 1; } while (this.o.length && performance.now() - t < ms) { const [a, b, m = OX, n = OY] = this.o.pop(); this.paint(a, b, a + m, b + n); } }
   /** Cỏ mọc nhô lên khỏi mặt đất */
-  mocCo(r) { if (!this.D?.la) return; this.co = []; for (let x = 6; x < W - 6; x += 5 + r() * 7) for (let y = 40, m = this.T.m; y < H - 90; y++) if (m[y * W + (x | 0)] && !m[(y - 1) * W + (x | 0)]) { if (this.top[y * W + (x | 0)] <= 1) this.co.push([x | 0, y, 6 + r() * 8, r() * 3 | 0, (r() - .5) * 6]); y += 30; } this.veCo(0, 0, W, H); }
+  mocCo(r) { const W = this.W; if (!this.D?.la) return; this.co = []; for (let x = 6; x < W - 6; x += 5 + r() * 7) for (let y = 40, m = this.T.m; y < H - 90; y++) if (m[y * W + (x | 0)] && !m[(y - 1) * W + (x | 0)]) { if (this.top[y * W + (x | 0)] <= 1) this.co.push([x | 0, y, 6 + r() * 8, r() * 3 | 0, (r() - .5) * 6]); y += 30; } this.veCo(0, 0, W, H); }
   veCo(x0, y0, x1, y1) { this.moiO(x0, y0, x1, y1, (c, X, Y) => { c.save(); c.setTransform(K, 0, 0, K, -X * K, -Y * K); c.beginPath(); c.rect(x0, y0, x1 - x0, y1 - y0); c.clip(); c.lineCap = 'round'; for (const [x, y, h, k, l] of this.co) { if (x < Math.max(x0, X) - 12 || x > Math.min(x1, X + TO) + 12 || y < Math.max(y0, Y) - 20 || y > Math.min(y1, Y + TO) + 20 || !this.T.solid(x, y + 2)) continue; c.fillStyle = this.D.la[k]; for (const s of [-1, 0, 1]) { c.beginPath(); c.moveTo(x + s * 3 - 2, y + 3); c.quadraticCurveTo(x + s * 4, y - h * .5, x + s * 6 + l, y - h * (s ? .7 : 1)); c.quadraticCurveTo(x + s * 4 + 2, y - h * .3, x + s * 3 + 2.4, y + 3); c.fill(); } } c.restore(); }); }
-  op(o) { this.T.op(o); if (o[0] === 0) { const [, x, y, r] = o; for (let yy = Math.max(0, y - r - 9 | 0); yy < Math.min(H, y + r + 9); yy++) for (let xx = Math.max(0, x - r - 9 | 0); xx < Math.min(W, x + r + 9); xx++) { const i = yy * W + xx; if (this.top[i] < 60 && (xx - x) ** 2 + (yy - y) ** 2 < (r + 6) ** 2) this.top[i] = 60; } this.ho.push([x, y, r]);
+  op(o) { const W = this.W; this.T.op(o); if (o[0] === 0) { const [, x, y, r] = o; for (let yy = Math.max(0, y - r - 9 | 0); yy < Math.min(H, y + r + 9); yy++) for (let xx = Math.max(0, x - r - 9 | 0); xx < Math.min(W, x + r + 9); xx++) { const i = yy * W + xx; if (this.top[i] < 60 && (xx - x) ** 2 + (yy - y) ** 2 < (r + 6) ** 2) this.top[i] = 60; } this.ho.push([x, y, r]);
       /* khoét nhanh cho kịp khung hình, rồi các khung sau mới làm mịn mép hố */ const a = x - r - 18, b = y - r - 18, e = x + r + 18, g = y + r + 18; this.moiO(a, b, e, g, (c, X, Y) => { c.save(); c.setTransform(K, 0, 0, K, -X * K, -Y * K); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.restore(); }); this.chay(a, b, e, g); for (let q = b; q < g; q += 56) for (let p = a; p < e; p += 56) this.o.push([p, q, Math.min(56, e - p), Math.min(56, g - q)]); this.o.xep = 0; }
     else this.paint(o[1] - 14, o[2] - o[3] - 6, o[1] + 14, o[2] + 26); this.dirty = true; }
-  scatter(r) { this.props = []; const kinds = { noel: ['thong', 'den', 'qua', 'bien', 'nguoituyet', 'may', 'thong', 'qua', 'den'], vinh: ['holo', 'den', 'angten', 'phale', 'thung', 'holo', 'may'], ruong: ['xac', 'thung', 'phuy', 'angten', 'phuy', 'ong', 'bien'], pho: ['bien', 'may', 'den', 'ong', 'thung', 'bien', 'den'], bang: ['thong', 'phale', 'nguoituyet', 'angten', 'phale', 'thung', 'den'], lo: ['phuy', 'ong', 'angten', 'phuy', 'xac', 'thung', 'ong'] }[this.map] || RAI[this.map];
+  scatter(r) { const W = this.W; this.props = []; const kinds = { noel: ['thong', 'den', 'qua', 'bien', 'nguoituyet', 'may', 'thong', 'qua', 'den'], vinh: ['holo', 'den', 'angten', 'phale', 'thung', 'holo', 'may'], ruong: ['xac', 'thung', 'phuy', 'angten', 'phuy', 'ong', 'bien'], pho: ['bien', 'may', 'den', 'ong', 'thung', 'bien', 'den'], bang: ['thong', 'phale', 'nguoituyet', 'angten', 'phale', 'thung', 'den'], lo: ['phuy', 'ong', 'angten', 'phuy', 'xac', 'thung', 'ong'] }[this.map] || RAI[this.map];
     for (let x = 60; x < W - 60; x += 46 + r() * 80) { const y = this.T.ground(x); if (y < 0) continue; const tl = this.T.tilt(x, y); if (Math.abs(tl) > .5) continue; this.props.push({ x: Math.round(x), y, k: kinds[Math.floor(r() * kinds.length)], s: .85 + r() * .4, p: r() * 6, n: Math.floor(r() * 90), f: r() < .5 ? 1 : -1 }); } }
   /** Mỗi món vẽ sẵn thành ảnh. Cây cỏ chỉ nghiêng ảnh cho đung đưa, cối xay và cua thì vẽ thẳng, món có đèn thì lâu lâu vẽ lại */
   drawProps(c, x0, x1, t, z = 1) { const S = z > 2.1 ? 3 : z > 1.4 ? 2.2 : 1.5, R = 220 * S, n = this.khung = (this.khung || 0) + 1; this.props.forEach((p, i) => { if (p.x < x0 - 90 || p.x > x1 + 90) return; c.save(); c.translate(p.x, p.y + 3);
@@ -71,7 +71,7 @@ export class Land {
     let v = p.anh; if (!v) v = p.anh = document.createElement('canvas'); if (v.width !== R) { v.width = v.height = R; p.ve = 0; } if (!p.ve || (n + i * 7) % 30 === 0) { p.ve = 1; const q = v.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, R, R); q.setTransform(S, 0, 0, S, 110 * S, 150 * S); PROP[p.k](q, t + p.p, p.n, p.f); }
     c.scale(p.s * p.f, p.s); c.drawImage(v, -110, -150, 220, 220); c.restore(); }); }
   prune(cb) { this.props = this.props.filter(p => { if (this.T.solid(p.x, p.y + 1)) return true; cb?.(p); return false; }); }
-  mini() { const s = 11, cv = this.mm ||= document.createElement('canvas'); cv.width = W / s; cv.height = H / s; const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); this.dan(c, 1 / s, 0, 0, cv.width, cv.height); this.dirty = false; return cv; }
+  mini() { const W = this.W; const s = 11, cv = this.mm ||= document.createElement('canvas'); cv.width = W / s; cv.height = H / s; const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); this.dan(c, 1 / s, 0, 0, cv.width, cv.height); this.dirty = false; return cv; }
 }
 const khoVat = khoTam();
 const NEON = ['#ff3b9a', '#3df2ff', '#ffd84a', '#9a5cff', '#5affa0', '#ff5a3d'], CHU = ['PPX2', 'NOEL', '24H', 'PHỞ', 'NET', 'FIX BUG', 'OT?', 'DEPLOY', 'ROBO'];
