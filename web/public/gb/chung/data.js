@@ -2,41 +2,41 @@
 export const G = 520, VMAX = 1180, TURN_SEC = 25, RAGE_MAX = 100;
 
 export const CHARS = {
-  oc:   { name: 'Rùa Ù',      role: 'Trâu bò, xuyên giáp', hp: 1180, def: .12, move: 110, aim: [10, 80],
+  oc:   { name: 'Rùa Ù',      role: 'Lì đòn nhất', hp: 1180, def: .12, move: 110, aim: [10, 80],
           bio: 'Đi chậm mà lì. Mệt thì rụt đầu vô mai ngủ.',
           w: [['Đạn Xuyên Giáp', 'Một viên nặng, nổ gọn và đau.', 520, 'shell'], ['Xoắn Ba', 'Ba viên quấn quanh nhau.', 660, 'spiral'], ['Khoan Địa Tâm', 'Mũi khoan đào xuyên đất rồi mới nổ.', 880, 'drill']] },
-  lau:  { name: 'Rồng Cay',   role: 'Thiêu đốt',  hp: 1040, def: .04, move: 130, aim: [15, 85],
-          bio: 'Ăn ớt thay cơm, hắt xì ra lửa. Trúng đòn là nóng thêm vài lượt.',
+  lau:  { name: 'Rồng Cay',   role: 'Cân bằng',  hp: 1040, def: .04, move: 130, aim: [15, 85],
+          bio: 'Ăn ớt thay cơm, hắt xì ra lửa. Đánh kiểu nào cũng được.',
           w: [['Đạn Cháy', 'Trúng là bỏng 2 lượt.', 520, 'chili'], ['Mưa Than Hồng', 'Tới đỉnh thì tách thành 5 viên.', 650, 'ball'], ['Núi Lửa', 'Nổ rồi phun dung nham tung toé.', 900, 'magma']] },
-  den:  { name: 'Cừu Sét',   role: 'Sấm sét', hp: 960, def: 0, move: 150, aim: [20, 88],
-          bio: 'Lông xù vì tích điện. Bé dỗi một cái là trời đánh sét.',
+  den:  { name: 'Cừu Sét',   role: 'Bắn góc cao', hp: 960, def: 0, move: 150, aim: [20, 88],
+          bio: 'Lông xù vì tích điện. Nòng súng chĩa được gần thẳng đứng.',
           w: [['Phao Gọi Sét', 'Rơi ở đâu sét đánh thẳng xuống đó.', 540, 'lamp'], ['Bốn Đốm Điện', 'Bốn đốm sáng tự lượn về phía địch.', 660, 'wisp'], ['Cột Sáng', 'Sáu cột sáng quét qua điểm rơi.', 900, 'beacon']] },
-  cua:  { name: 'Cua Cam',   role: 'Phá địa hình', hp: 1120, def: .1, move: 140, aim: [12, 75],
-          bio: 'Đi ngang cho lạ. Càng nhỏ mà ném được mọi thứ.',
+  cua:  { name: 'Cua Cam',   role: 'Lì đòn', hp: 1120, def: .1, move: 140, aim: [12, 75],
+          bio: 'Đi ngang cho lạ. Mai cứng nên đỡ đau.',
           w: [['Cầu Nảy', 'Nảy một lần rồi mới nổ.', 500, 'rock'], ['Bánh Đà', 'Lăn theo sườn dốc tới khi đụng địch.', 640, 'boulder'], ['Mưa Thiên Thạch', 'Gọi 8 thiên thạch xuống điểm rơi.', 910, 'meteor']] },
-  xich: { name: 'Thỏ Tốc',  role: 'Tên lửa',  hp: 1000, def: .02, move: 190, aim: [10, 72],
-          bio: 'Chạy nhanh nhất xóm. Tên lửa cà rốt ít bị gió thổi lệch.',
+  xich: { name: 'Thỏ Tốc',  role: 'Chạy nhanh',  hp: 1000, def: .02, move: 190, aim: [10, 72],
+          bio: 'Chạy nhanh nhất xóm. Trốn đạn rất giỏi.',
           w: [['Tên Lửa', 'Bay ổn định, ít chịu gió.', 510, 'rocket'], ['Bốn Quả Liền', 'Bốn quả nối đuôi nhau.', 640, 'mini'], ['Truy Đuổi', 'Ba tên lửa tự bám mục tiêu.', 900, 'homing']] },
-  trau: { name: 'Trâu Con', role: 'Chấn động',  hp: 1150, def: .1,  move: 120, aim: [15, 78],
-          bio: 'Hiền khô, nhưng dậm chân một cái là rung cả bản đồ.',
+  trau: { name: 'Trâu Con', role: 'Máu nhiều, lì đòn',  hp: 1150, def: .1,  move: 120, aim: [15, 78],
+          bio: 'Hiền khô, nhưng da dày, đánh mãi không gục.',
           w: [['Sừng Lượn', 'Bay ra xa rồi vòng ngược trở lại.', 520, 'horn'], ['Dựng Tường', 'Nổ và mọc lên bức tường tre.', 620, 'bamboo'], ['Động Đất', 'Sóng địa chấn lan ra hai phía.', 890, 'fist']] },
-  koi:  { name: 'Cá Koi',   role: 'Đẩy và hút', hp: 1020, def: .03, move: 145, aim: [15, 85],
-          bio: 'Thổi bong bóng rất giỏi. Bong bóng hất bay cả voi.',
+  koi:  { name: 'Cá Koi',   role: 'Cân bằng, góc rộng', hp: 1020, def: .03, move: 145, aim: [15, 85],
+          bio: 'Thổi bong bóng rất giỏi. Bắn thấp hay bắn cao đều ổn.',
           w: [['Bong Bóng Áp Lực', 'Nhẹ, dễ bị gió đẩy, hất văng địch.', 490, 'bubble'], ['Xoáy Nước', 'Hút mọi người vào tâm rồi nổ.', 670, 'whirl'], ['Rồng Nước', 'Rồng bay xuyên đất đá.', 900, 'dragon']] },
-  kem:  { name: 'Cánh Cụt', role: 'Làm lạnh',   hp: 1000, def: .02, move: 160, aim: [18, 85],
-          bio: 'Bán kem dạo ở Bắc Cực. Trúng kem thì lượt sau khó chạy.',
+  kem:  { name: 'Cánh Cụt', role: 'Nhanh nhẹn',   hp: 1000, def: .02, move: 160, aim: [18, 85],
+          bio: 'Bán kem dạo ở Bắc Cực. Trượt băng quen nên chạy lẹ.',
           w: [['Đạn Băng', 'Làm địch lạnh, lượt sau đi chậm.', 500, 'scoop'], ['Tam Sắc', 'Ba viên toả ra ba hướng.', 640, 'scoop3'], ['Bão Băng', 'Mây tuyết trút 12 nhũ băng.', 900, 'snow']] },
-  sat:  { name: 'Mèo Ninja',    role: 'Ninja', hp: 940, def: 0, move: 200, aim: [8, 70],
+  sat:  { name: 'Mèo Ninja',    role: 'Chạy xa nhất', hp: 940, def: 0, move: 200, aim: [8, 70],
           bio: 'Đi không tiếng động, trừ lúc đói. Máu mỏng nhưng chạy xa.',
           w: [['Phi Tiêu', 'Bay nhanh và căng, vùng nổ nhỏ.', 480, 'tieu'], ['Phân Thân', 'Ba phi tiêu ba tốc độ khác nhau.', 620, 'tieu2'], ['Trảm Nguyệt', 'Lưỡi liềm sáng chém xuyên mọi thứ.', 890, 'nguyet']] },
   voi:  { name: 'Voi Con',     role: 'Máu nhiều nhất', hp: 1260, def: .08, move: 90, aim: [12, 76],
           bio: 'Mập ú dễ thương. Đi chậm, rất khó hạ.',
           w: [['Ngà Đôi', 'Hai viên nặng bay sát nhau.', 540, 'nga'], ['Dậm Đất', 'Sóng ngắn lan hai bên, hất tung địch.', 630, 'dam'], ['Lở Tuyết', 'Ba cầu tuyết khổng lồ lăn liên tiếp.', 910, 'cautuyet']] },
-  ong:  { name: 'Ong Mật',   role: 'Bầy đàn', hp: 930, def: 0, move: 170, aim: [20, 88],
-          bio: 'Bay vo ve, rủ cả bầy đi chích người ta.',
+  ong:  { name: 'Ong Mật',   role: 'Nhanh, bắn góc cao', hp: 930, def: 0, move: 170, aim: [20, 88],
+          bio: 'Bay vo ve, máu ít nhưng nhanh.',
           w: [['Kim Độc', 'Nhanh, trúng là ngấm độc 2 lượt.', 500, 'kim'], ['Bầy Ong', 'Sáu bé ong tự tìm địch.', 660, 'ong'], ['Vỡ Tổ', 'Mười hai bé ong lao xuống từ nhiều phía.', 900, 'to']] },
-  santa:{ name: 'Bé Noel',    role: 'Giao quà nổ', hp: 1080, def: .05, move: 135, aim: [14, 82],
-          bio: 'Đêm Noel đi giao quà. Quà nào cũng nổ.',
+  santa:{ name: 'Bé Noel',    role: 'Máu khá, lì đòn', hp: 1080, def: .05, move: 135, aim: [14, 82],
+          bio: 'Đêm Noel đi giao quà. Bụng tròn nên đỡ đòn tốt.',
           w: [['Quà Nổ', 'Nảy một lần, nổ hai lần.', 520, 'qua'], ['Kẹo Gậy Xoay', 'Hai cây kẹo bay ra rồi vòng về.', 640, 'keo'], ['Đêm Giáng Sinh', 'Cây thông rơi xuống, quà bay tứ tung.', 910, 'cay']] },
 };
 export const CHAR_IDS = Object.keys(CHARS);
@@ -114,8 +114,8 @@ export const HU = {
 };
 /** Choáng và cấm chiêu đều khoá đồ và POW. Trả về hiệu ứng đang khoá, nếu có */
 export const biKhoa = L => ['choang', 'cam'].find(k => L?.includes(k));
-/** Kho súng: mỗi người mang 4 khẩu vào trận */
-export const BAG = 4;
+/** Mỗi người mang 2 vũ khí vào trận */
+export const BAG = 2;
 export const GUNS = {
   tia:   { name: 'Súng Tỉa',      loai: 'Thẳng', desc: 'Bay gần thẳng, không sợ gió. Đau nhưng vùng nổ nhỏ.', delay: 600 },
   laze:  { name: 'Laze Xuyên',    loai: 'Thẳng', desc: 'Tia thẳng xuyên đất đá. Càng xa càng yếu.', delay: 640 },
@@ -264,15 +264,19 @@ const CHIEU = {
   riuma: ['Quỷ Đầu Lâu', 'Mười hai đầu lâu trồi lên, đuổi theo địch.', 'doc'],
 };
 for (const [k, [name, desc, hu, key]] of Object.entries(CHIEU)) GUNS[k].pow = { key: 'p_' + (key || k), name, desc, hu: hu || undefined, delay: 900 };
-/** Súng của một người trong trận: 0-1 súng robot, 2-5 súng mang theo. POW của súng i nằm ở i + POW0 */
-export const POW0 = 2 + BAG;
-const HUR = { lau0: 'burn', lau2: 'burn', den0: 'choang', trau0: 'giap', trau2: 'choang', koi0: 'dinh', kem0: 'chill', kem2: 'chill', sat0: 'giap', sat1: 'giap', sat2: 'giap', voi1: 'choang', voi2: 'chill', ong0: 'doc' };
-export const huRo = (id, i) => HUR[id + i];
+/** Vũ khí người chơi chọn được, chia theo ngăn. Mấy món còn lại trong GUNS chỉ boss dùng */
+export const KHO = {
+  'Thần Binh':   ['guom', 'nothan', 'phung', 'longt', 'hai', 'riuma', 'traub'],
+  'Súng':        ['tia', 'laze', 'ak', 'ghem', 'lua', 'khoan', 'dan', 'bong'],
+  'Bom Và Pháo': ['bom', 'cau', 'chau', 'chum', 'phao', 'luu', 'hut', 'sam'],
+  'Ném Và Chém': ['gach', 'cung', 'phi', 'bmr', 'riu', 'bua', 'tivi'],
+};
+export const KHO_IDS = Object.values(KHO).flat();
+/** Vũ khí trong trận: người chơi có ô 0 và 1, boss có 0 tới 5. POW của vũ khí i nằm ở i + POW0 */
+export const POW0 = 6;
 export const kit = p => {
   if (p.boss) { const S = BOSS[p.boss].sung.map(k => ({ key: 'g_' + k, icon: k, ...GUNS[k], pow: false, chieu: GUNS[k].pow })); return [...S, ...S.map(w => ({ icon: w.icon, ...w.chieu, pow: true }))]; }
-  const C = CHARS[p.char].w, ch = i => ({ key: p.char + i, name: C[i][0], desc: C[i][1], delay: C[i][2], icon: C[i][3], hu: HUR[p.char + i] });
-const S = [ch(0), ch(1), ...p.bag.map(k => ({ key: 'g_' + k, icon: k, ...GUNS[k], pow: false, chieu: GUNS[k].pow }))];
-  return [...S, ...S.map(w => ({ icon: w.icon, ...(w.chieu || ch(2)), pow: true }))];
+  const K = []; p.bag.forEach((k, i) => { K[i] = { key: 'g_' + k, icon: k, ...GUNS[k], pow: false }; K[i + POW0] = { icon: k, ...GUNS[k].pow, pow: true }; }); return K;
 };
 const ok = (n, o) => b => Array.isArray(b) && b.length === n && new Set(b).size === n && b.every(k => Object.hasOwn(o, k)), rut = (a, n) => [...a].sort(() => Math.random() - .5).slice(0, n);
 
@@ -297,26 +301,26 @@ export const PHU = {
 export const O_TB = { nhan: 'Nhẫn', vong: 'Vòng Tay', day: 'Dây Chuyền', phu: 'Tay Trái' }, O_IDS = Object.keys(O_TB), BO_IDS = Object.keys(BO), PHU_IDS = Object.keys(PHU);
 export const okTb = b => Array.isArray(b) && b.length === 4 && b.every((k, i) => typeof k === 'string' && Object.hasOwn(i < 3 ? BO : PHU, k));
 // ---------- cường hoá và đá khảm ----------
-/** Mỗi người có RENDIEM điểm, chia cho 4 vũ khí và 4 trang bị, mỗi món tối đa +12. Ai cũng có điểm như nhau */
-export const RENDIEM = 40, RENMAX = 12;
+/** Mỗi người có RENDIEM điểm, chia cho 2 vũ khí và 4 trang bị, mỗi món tối đa +12. Ai cũng có điểm như nhau */
+export const RENDIEM = 30, RENMAX = 12, REN = BAG + 4; // REN: số món cường hoá được
 export const DA = {
   do:   { name: 'Hồng Ngọc',  so: { cong: 2 },  k: '#ff4a5e' }, lam: { name: 'Lam Ngọc', so: { thu: 2 }, k: '#3a9aff' }, luc: { name: 'Lục Bảo', so: { nhanh: 2 }, k: '#3ecf5a' },
   vang: { name: 'Hoàng Ngọc', so: { may: 4 },   k: '#ffc42e' }, tim: { name: 'Tử Tinh',  so: { mau: 60 }, k: '#b06aff' },
 };
 export const DA_IDS = Object.keys(DA);
-/** nc: 8 số cường hoá [4 vũ khí, nhẫn, vòng, dây, tay trái] rồi 4 viên đá khảm */
-export const okNc = n => Array.isArray(n) && n.length === 12 && n.slice(0, 8).every(v => Number.isInteger(v) && v >= 0 && v <= RENMAX) && n.slice(0, 8).reduce((a, b) => a + b, 0) <= RENDIEM && n.slice(8).every(v => Number.isInteger(v) && v >= 0 && v < DA_IDS.length);
-export const NC0 = [5, 5, 5, 5, 5, 5, 5, 5, 0, 1, 3, 4];
+/** nc: 6 số cường hoá [2 vũ khí, nhẫn, vòng, dây, tay trái] rồi 4 viên đá khảm */
+export const okNc = n => Array.isArray(n) && n.length === REN + 4 && n.slice(0, REN).every(v => Number.isInteger(v) && v >= 0 && v <= RENMAX) && n.slice(0, REN).reduce((a, b) => a + b, 0) <= RENDIEM && n.slice(REN).every(v => Number.isInteger(v) && v >= 0 && v < DA_IDS.length);
+export const NC0 = [5, 5, 5, 5, 5, 5, 0, 1, 3, 4];
 /** Mỗi cấp cường hoá trang bị cộng gì: nhẫn Công, vòng Thủ, dây Máu, tay trái thể lực */
 export const RENTB = [['cong', .5], ['thu', .5], ['mau', 14], ['tl', 3]];
 /** Vũ khí cường hoá mạnh thêm bao nhiêu phần trăm. Đủ +12 được thưởng thêm */
 export const suc = (n = 0) => n * 1.5 + (n >= RENMAX ? 4 : 0);
 /** Cộng hết chỉ số của trang bị, cường hoá và đá. bo là tên bộ nếu đeo đủ ba món */
 export function chiSo(p) { const r = { cong: 0, thu: 0, nhanh: 0, may: 0, mau: 0, tl: 0, bo: '' }, tb = p?.tb; if (!tb || p.boss) return r; const them = so => { for (const [s, v] of Object.entries(so)) r[s] += v; }; for (const k of tb.slice(0, 3)) them(BO[k].so); if (tb[0] === tb[1] && tb[1] === tb[2]) r.bo = tb[0]; if (tb[3] === 'khien') r.thu += 3;
-  if (p.nc) { RENTB.forEach(([k, v], i) => { r[k] += v * p.nc[4 + i]; }); for (const d of p.nc.slice(8)) them(DA[DA_IDS[d]].so); } return r; }
+  if (p.nc) { RENTB.forEach(([k, v], i) => { r[k] += v * p.nc[BAG + i]; }); for (const d of p.nc.slice(REN)) them(DA[DA_IDS[d]].so); } return r; }
 /** Chia ngẫu nhiên cho nút mix. nang: chỉ số muốn dồn vào */
 const DA_BO = { lua: 0, da: 1, gio: 2, la: 3, tim: 4 };
-export function ngauNc(bo) { const n = Array(12).fill(0), i = Math.floor(Math.random() * 4); n[i] = RENMAX; let c = RENDIEM - RENMAX; while (c > 0) { const j = Math.floor(Math.random() * 8); if (n[j] < 8) { n[j]++; c--; } } for (let k = 8; k < 12; k++) n[k] = bo in DA_BO && Math.random() < .7 ? DA_BO[bo] : Math.floor(Math.random() * DA_IDS.length); return n; }
+export function ngauNc(bo) { const n = Array(REN + 4).fill(0), i = Math.floor(Math.random() * BAG); n[i] = RENMAX; let c = RENDIEM - RENMAX; while (c > 0) { const j = Math.floor(Math.random() * REN); if (n[j] < 8) { n[j]++; c--; } } for (let k = REN; k < REN + 4; k++) n[k] = bo in DA_BO && Math.random() < .7 ? DA_BO[bo] : Math.floor(Math.random() * DA_IDS.length); return n; }
 
 // ---------- cấp bậc và danh hiệu, chỉ để khoe ----------
 export const DANH = { tan: 'Tân Binh', gach: 'Vua Gạch Bay', hen: 'Thánh Hên', gio: 'Bạn Của Gió', com: 'Chúa Nồi Cơm', lac: 'Bắn Lạc Hướng', mam: 'Trùm Mắm Tôm', than: 'Xạ Thần', ga: 'Chăn Gà Đêm', tuyet: 'Đại Ca Tuyết', rong: 'Thuần Rồng', thong: 'Đốn Thông', bug: 'Thợ Săn Bug', hop: 'Họp Xong Mới Chơi', deadline: 'Kẻ Vượt Deadline', cafe: 'Ba Ly Cà Phê', ngu: 'Ngủ Gật Vẫn Trúng', noel: 'Quà Của Noel' };
@@ -336,20 +340,20 @@ export const BOSS_IDS = Object.keys(BOSS);
 export const mauBoss = (n, lvl) => Math.round((1300 + 1050 * n) * [0, .6, .9, 1.25][lvl] / 10) * 10;
 /** Thể lực đầy mỗi lượt của một người */
 export const tlMax = p => TL + (PETS[p.pet]?.tl || 0) + (p.tb?.[3] === 'nuoc' ? 30 : 0) + (p.tb && chiSo(p).bo === 'trang' ? 25 : 0) + (p.nc ? chiSo(p).tl : 0);
-export const okBag = ok(BAG, GUNS);
+export const okBag = ok(BAG, Object.fromEntries(KHO_IDS.map(k => [k, 1])));
 export const SUP = 3, okSup = ok(SUP, Object.fromEntries(SUP_IDS.map(k => [k, 1])));
 const boc = a => a[Math.floor(Math.random() * a.length)];
-/** Các kiểu chơi để máy mix đồ cho hợp nhau: bộ chính, bộ phụ, thú cưng, tay trái, đồ mang theo, loại súng nên có */
+/** Các kiểu chơi để máy mix đồ cho hợp nhau: bộ chính, bộ phụ, thú cưng, tay trái, đồ mang theo */
 const KIEU = [
-  { ten: 'Đánh Đau',      bo: 'lua',   phu: ['keo', 'nuoc'],  pet: ['soi', 'pin', 'trong'],  sup: ['no', 'dan', 'gio', 'mau'],     sung: ['Nổ', 'Đồ Ném', 'Chùm'], bo2: 'la' },
-  { ten: 'Trâu Bò',       bo: 'da',    phu: ['khien', 'gau'], pet: ['dua', 'may', 'suong'],  sup: ['khien', 'mau', 'nhom', 'bang'], sung: ['Xuyên', 'Khống chế', 'Đồ Ném'], bo2: 'tim' },
-  { ten: 'Chạy Nhanh',    bo: 'gio',   phu: ['sach', 'nuoc'], pet: ['banh', 'dieu', 'pin'],  sup: ['an', 'gio', 'dan', 'khien'],   sung: ['Tự lái', 'Thẳng', 'Đồ Ném'], bo2: 'lua' },
-  { ten: 'Hên Xui',       bo: 'la',    phu: ['keo', 'gau'],   pet: ['soi', 'trong', 'may'],  sup: ['dan', 'no', 'bang', 'mau'],    sung: ['Chùm', 'Nảy', 'Đồ Ném'], bo2: 'lua' },
-  { ten: 'Sống Dai',      bo: 'tim',   phu: ['gau', 'sach'],  pet: ['suong', 'dua'],         sup: ['mau', 'nhom', 'khien', 'an'],  sung: ['Hỗ trợ', 'Khống chế', 'Đồ Ném'], bo2: 'da' },
-  { ten: 'Mix Nhiều Phép', bo: 'trang', phu: ['nuoc', 'sach'], pet: ['pin', 'dieu', 'trong'], sup: ['bang', 'dan', 'no', 'gio'],    sung: ['Khống chế', 'Đồ Ném', 'Nổ'], bo2: 'gio' },
+  { ten: 'Đánh Đau',      bo: 'lua',   phu: ['keo', 'nuoc'],  pet: ['soi', 'pin', 'trong'],  sup: ['no', 'dan', 'gio', 'mau'], bo2: 'la' },
+  { ten: 'Trâu Bò',       bo: 'da',    phu: ['khien', 'gau'], pet: ['dua', 'may', 'suong'],  sup: ['khien', 'mau', 'nhom', 'bang'], bo2: 'tim' },
+  { ten: 'Chạy Nhanh',    bo: 'gio',   phu: ['sach', 'nuoc'], pet: ['banh', 'dieu', 'pin'],  sup: ['an', 'gio', 'dan', 'khien'], bo2: 'lua' },
+  { ten: 'Hên Xui',       bo: 'la',    phu: ['keo', 'gau'],   pet: ['soi', 'trong', 'may'],  sup: ['dan', 'no', 'bang', 'mau'], bo2: 'lua' },
+  { ten: 'Sống Dai',      bo: 'tim',   phu: ['gau', 'sach'],  pet: ['suong', 'dua'],         sup: ['mau', 'nhom', 'khien', 'an'], bo2: 'da' },
+  { ten: 'Mix Nhiều Phép', bo: 'trang', phu: ['nuoc', 'sach'], pet: ['pin', 'dieu', 'trong'], sup: ['bang', 'dan', 'no', 'gio'], bo2: 'gio' },
 ];
-/** Tự mix một bộ đồ hợp nhau: súng khác loại, trang bị đúng kiểu chơi */
+/** Tự mix một bộ đồ hợp nhau: hai vũ khí khác ngăn, trang bị đúng kiểu chơi */
 export function mixDo() {
-  const K = boc(KIEU), bag = [], lay = l => { const k = boc(GUN_IDS.filter(g => !bag.includes(g) && (!l || GUNS[g].loai === l))); if (k) bag.push(k); }; K.sung.forEach(lay); while (bag.length < BAG) lay();
+  const K = boc(KIEU), bag = rut(Object.values(KHO), BAG).map(boc); // hai vũ khí khác ngăn nhau
   const tb = [K.bo, K.bo, K.bo, boc(K.phu)]; if (Math.random() < .35) tb[Math.floor(Math.random() * 3)] = K.bo2; return { ten: K.ten, nc: ngauNc(K.bo), bag, tb, pet: boc(K.pet), sup: rut(K.sup, SUP) };
 }

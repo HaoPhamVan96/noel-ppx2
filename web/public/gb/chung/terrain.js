@@ -1,7 +1,7 @@
 // Địa hình dạng bitmask. Chỉ dùng phép tính số học thuần để server và mọi trình duyệt sinh ra giống hệt nhau.
 export const W = 2200, H = 1200; // W: bề rộng chuẩn. Trận đông người thì rộng hơn, bề rộng thật nằm ở Terrain.W
 /** Bề rộng bản đồ theo tổng số người trong trận. Luôn chia hết cho 11 để bản đồ nhỏ không lệch */
-export const rongTran = n => W + 132 * Math.max(0, Math.min(10, n) - 2);
+export const rongTran = n => 2640 + 198 * Math.max(0, Math.min(10, n) - 2);
 
 export function rng(seed) {
   let a = seed >>> 0;
@@ -112,14 +112,18 @@ export class Terrain {
     for (let i = 0; i < count; i++) { const l = r ? .3 : .15; out.push(this.tim(lo + seg * (i + l), lo + seg * (i + 1 - l), rand, 60) || this.tim(lo, hi, rand, 200) || { x: side ? 1800 : 400, y: 700 }); }
     return out;
   }
-  /** Đánh nhau: rải cả hai đội khắp bản đồ, xen kẽ ngẫu nhiên. doi: danh sách đội của từng người. Trả về chỗ đứng cùng thứ tự */
+  /** Đánh nhau: mỗi đội đứng theo nhóm gần nhau, nhóm địch cách xa hơn, không ai lọt giữa địch.
+      Nhóm nào bên nào, cao thấp, xa gần thì ngẫu nhiên. doi: đội của từng người. Trả về chỗ đứng cùng thứ tự */
   raiCho(doi, rand) {
-    const n = doi.length, W = this.W, lo = 130, seg = (W - 260) / n, gan = Math.min(n < 3 ? 700 : n < 5 ? 280 : 200, seg * .75), cho = []; let truoc = -1e9;
-    for (let i = 0; i < n; i++) { const a = Math.max(lo + seg * i, truoc + gan), b = Math.max(a + 40, lo + seg * (i + 1) - (i < n - 1 ? 20 : 0)), p = this.tim(Math.min(a, W - 170), Math.min(b, W - 130), rand, 70) || this.tim(Math.min(a, W - 170), W - 130, rand, 120) || this.tim(lo, W - lo, rand, 400); cho.push(p); truoc = p.x; }
-    /* chia chỗ: không quá hai người cùng đội đứng liền nhau, và không đội nào dồn hết một bên */
-    const L = doi.map((_, i) => i), nua = n / 2, d0 = doi.filter(t => !t).length; let kq = L;
-    for (let z = 0; z < 80; z++) { for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
-      const T = L.map(i => doi[i]), trai = T.filter((t, i) => !t && i < nua).length; kq = L; if (n < 5 || Math.abs(trai - d0 / 2) <= 1 && !T.some((t, i) => i > 1 && t === T[i - 1] && t === T[i - 2])) break; }
-    const out = []; kq.forEach((ai, i) => { out[ai] = cho[i]; }); return out;
+    const n = doi.length, W = this.W, lo = 130, dai = W - 260, tron = L => { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+    const A = tron(doi.map((_, i) => i).filter(i => !doi[i])), B = tron(doi.map((_, i) => i).filter(i => doi[i])); if (rand() < .5) [A, B].forEach(L => L.reverse());
+    /* hai nửa, hoặc một đội ôm hai đầu còn đội kia đứng giữa. Nhóm nào cũng từ hai người trở lên */
+    let nhom; const kep = [[A, B], [B, A]].filter(([x]) => x.length > 3), k = rand();
+    if (kep.length && k < .55) { const [x, y] = kep[Math.floor(rand() * kep.length)], c = 2 + Math.floor(rand() * (x.length - 3)); nhom = [x.slice(0, c), y, x.slice(c)]; } else nhom = rand() < .5 ? [A, B] : [B, A];
+    const L = nhom.flat(), g = []; for (let i = 1; i < n; i++) g.push(doi[L[i]] === doi[L[i - 1]] ? .75 + rand() * .5 : 2.1 + rand() * .7);
+    const r0 = n < 3 ? 1.5 : .5, du = .3 + rand() * r0, cuoi = .3 + rand() * r0, dv = dai / (g.reduce((a, b) => a + b, 0) + du + cuoi), out = [], cho = []; let x = lo + du * dv;
+    for (let i = 0; i < n; i++) { if (i) x += g[i - 1] * dv; const d = Math.min(90, dv * .22), hep = Math.max(150, dv * .5);
+      let q = this.tim(Math.max(lo, x - d), Math.min(W - lo, x + d), rand, 60); if (!q || q.s > .4) { const r = this.tim(Math.max(lo, x - hep), Math.min(W - lo, x + hep), rand, 160); if (r && (!q || r.s < q.s)) q = r; } /* hai người không đứng đè lên nhau */ const xa = p => p && cho.every(c => Math.abs(c.x - p.x) >= 130); for (let z = 1; z < 30 && !xa(q); z++) q = this.tim(Math.max(lo, x - hep * (1 + z * .15)), Math.min(W - lo, x + hep * (1 + z * .15)), rand, 30) || q; cho.push(q || this.tim(lo, W - lo, rand, 400)); }
+    cho.sort((a, b) => a.x - b.x); L.forEach((ai, i) => { out[ai] = cho[i]; }); return out;
   }
 }
