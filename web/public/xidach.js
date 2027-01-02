@@ -5,7 +5,7 @@
 const $=i=>document.getElementById(i),W=1600,H=900,TAU=Math.PI*2,cl=(v,a,b)=>v<a?a:v>b?b:v,rd=Math.random,pick=a=>a[rd()*a.length|0],num=(v,a,b)=>typeof v=='number'&&v>=a&&v<=b?v:null;
 const st=k=>{try{return localStorage.getItem(k)}catch{return null}},ss=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const el=(t,s,c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e},btn=(t,f,c)=>{const b=el('button',t,c);b.type='button';b.onclick=f;return b};
-const N=6,GHE=[...Array(N).keys()],CON=25,CAI=35,NGHI=8,MAY=['Máy Già Noel','Máy Cánh Cụt','Máy Tuần Lộc','Máy Bánh Gừng','Máy Người Tuyết','Máy Yêu Tinh'],MAT=[0,4,3,5,1,2];
+const N=6,GHE=[...Array(N).keys()],CON=25,CAI=35,NGHI=8,MAY=['Máy Ông Đồ','Máy Gà Tết','Máy Dê Mùi','Máy Bánh Chưng','Máy Lân','Máy Chú Tễu'],MAT=[0,4,3,5,1,2];
 /* vị trí ghế và chỗ đặt bài, tính từ mình (0) đi ngược kim đồng hồ */
 const GP=[[138,754],[1470,560],[1470,236],[800,108],[130,236],[130,500]],BP=[[800,788,1],[1235,548,.56],[1235,268,.56],[800,290,.5],[365,268,.56],[365,520,.56]];
 const CHAT={xb:['XÌ BÀN nè trời 😱','hai con xì luôn á'],xd:['xì dách nha mấy má 😎','vừa chia đã ăn 🤑'],nl:['ngũ linh, ghê chưa','5 lá mà hông quắc 😎'],quac:['quắc rồi huhu 😭','tham quá mà 😭'],thang:['êm ru bà rù','ăn nhẹ thôi','ez 😎'],thua:['ghim nha 📌','cái ăn dữ vậy trời'],hi:['hello cả nhà 👋','tui dzô rồi nè'],q:['Rút nữa đi, sợ gì 😏','Quắc nè quắc nè 😂','Lẹ lẹ đi mn ơi ⏰','Non quá non quá 👶','Xét tui đi cái ơi 😎','Đỉnh nóc kịch trần 🔥','Noel zui zẻ 🎄','GG mn ơi']};
