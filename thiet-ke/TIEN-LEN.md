@@ -1,12 +1,12 @@
-# Tiến Lên Noel
+# Tiến Lên Ngày Tết
 
 Bốn người một bàn, luật Tiến Lên Miền Nam. Chỉ tính điểm, không có tiền.
 
 ## File
 - `web/public/bai.js`: bàn chơi, phòng, giao diện.
 - `web/public/bai/luat.js`: luật, chia bài, tính điểm, máy đánh, xếp bài thành bộ. Không đụng tới giao diện.
-- `web/public/bai/la.js`: vẽ 52 lá bài. Xem thử bằng `xem-la.html`.
-- `web/public/bai/ban.jpg`: mặt bàn, vẽ từ `ban-bai.html`. `bia.jpg`: ảnh bìa, vẽ từ `bia-bai.html`.
+- `web/public/bai/la.js`: vẽ 52 lá bài. Xem thử bằng `xem-la.html`. J là Chú Tễu, Q là cô áo dài, K là Thần Tài, 2 là heo đội khăn đóng, A có vòng hoa (đen là mai, đỏ là đào), lưng là dê vàng.
+- `web/public/bai/ban.jpg`: mặt bàn, vẽ từ `ban-bai.html` (gọi `ve(8)` rồi `luu(Q,'ban.jpg')`), Xì Dách dùng chung. `bia.jpg`: ảnh bìa, vẽ từ `bia-bai.html`.
 
 ## Luật
 - Nhỏ tới lớn: 3 4 5 … K A 2. Chất: ♠ ♣ ♦ ♥. Ván đầu phải đánh bộ có 3♠, các ván sau người về nhất đi trước.
