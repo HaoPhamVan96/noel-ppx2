@@ -61,7 +61,7 @@ const FIRE = {
   g_chau: s => s.launch({ k: 'chau', dmg: 175, r: 50, c: 36, rad: 9, onHit(s, p, who) { p.hits = (p.hits || 0) + 1; if (who || p.hits > 3) return s.explode(p);
     const x = p.x, y = p.y; p.own = 0; s.bounce(p, .74); s.ev('bounce', { x, y }); s.boom(x, y, { k: 'chau', dmg: 92, r: 42, c: 20 }); } }),
   g_keo: s => s.launch({ k: 'keo', dmg: 275, r: 60, c: 54, rad: 8, onHit(s, p, who) { if (who || p.thru) return s.explode(p); p.thru = true; p.arm = p.age + .15; s.dig(p.x, p.y, 20); s.ev('sfx', { k: 'drill' }); } }),
-  g_qua: s => s.launch({ k: 'qua', dmg: 250, r: 58, c: 48, rad: 9, onHit(s, p) { s.end(p); const { x, y } = p, i = Math.floor(rand(0, 5)); s.ev('say', { x, y: y - 40, s: ['Nổ to!', 'Lạnh cóng!', 'Bỏng tay!', 'Kẹo bay!', 'Quà cho mình!'][i] });
+  g_qua: s => s.launch({ k: 'qua', dmg: 250, r: 58, c: 48, rad: 9, onHit(s, p) { s.end(p); const { x, y } = p, i = Math.floor(rand(0, 5)); s.ev('say', { x, y: y - 40, s: ['Nổ to!', 'Lạnh cóng!', 'Bỏng tay!', 'Bánh tét bay!', 'Lộc cho mình!'][i] });
     if (i === 0) s.boom(x, y, { k: 'qua', dmg: 345, r: 88, c: 74 }); else if (i === 1) s.boom(x, y, { k: 'snow', dmg: 235, r: 66, c: 44, chill: true }); else if (i === 2) s.boom(x, y, { k: 'chili', dmg: 225, r: 62, c: 48, burn: 55 });
     else { s.boom(x, y, { k: 'qua', dmg: 180, r: 50, c: 36 }); if (i === 3) for (let j = -2; j <= 2; j++) s.after(.08, () => s.spawn({ k: 'keo', x: x + j * 5, y: y - 12, vx: j * 95, vy: -330 - rand(0, 80), dmg: 82, r: 40, c: 26, arm: .25, own: .3 })); else s.heal(s.owner, 190 * s.hoi); } } }),
   g_phao: s => s.launch({ k: 'phao', dmg: 210, r: 52, c: 40, rad: 7, wind: .6, step(s, p) { if (p.age < .4 || p.vy < -20) return; s.end(p); s.ev('split', { x: p.x, y: p.y, k: 'phao' }); s.ev('sfx', { k: 'boom' });

@@ -6,7 +6,7 @@ const so = p => p.tk ||= { ban: 0, trung: 0, tu: 0, dong: 0, nhan: 0, roi: 0, ga
 /** Danh hiệu lầy: chọn từ trên xuống, mỗi người một cái, ai cao nhất thì được */
 const LAY = [
   ['Thánh tự bắn mình', k => k.tu, 60], ['Sát thủ đồng đội', k => k.dong, 60], ['Kẻ thù của gà', k => k.ga, 1], ['Nhà thám hiểm vực sâu', k => k.roi, 1],
-  ['Ma xó chuyên nghiệp', k => k.pha, 1], ['Trùm săn quà', k => k.hop, 2], ['Mắt thần', k => k.ban > 2 && k.trung / k.ban >= .7 ? k.trung : 0, 3],
+  ['Ma xó chuyên nghiệp', k => k.pha, 1], ['Trùm săn lì xì', k => k.hop, 2], ['Mắt thần', k => k.ban > 2 && k.trung / k.ban >= .7 ? k.trung : 0, 3],
   ['Vua bắn trượt', k => k.ban - k.trung, 3], ['Bao cát của năm', k => k.nhan, 900], ['Săn được cái hộp', k => k.hop, 1], ['Bắn cho vui', k => k.ban > 1 && k.trung / k.ban < .5 ? k.ban - k.trung : 0, 1], ['Lì đòn', k => k.nhan, 400], ['Đánh là trúng', k => k.trung, 2],
 ];
 

@@ -35,9 +35,9 @@ export const CHARS = {
   ong:  { name: 'Ong Mật',   role: 'Nhanh, bắn góc cao', hp: 930, def: 0, move: 170, aim: [20, 88],
           bio: 'Bay vo ve, máu ít nhưng nhanh.',
           w: [['Kim Độc', 'Nhanh, trúng là ngấm độc 2 lượt.', 500, 'kim'], ['Bầy Ong', 'Sáu bé ong tự tìm địch.', 660, 'ong'], ['Vỡ Tổ', 'Mười hai bé ong lao xuống từ nhiều phía.', 900, 'to']] },
-  santa:{ name: 'Bé Noel',    role: 'Máu khá, lì đòn', hp: 1080, def: .05, move: 135, aim: [14, 82],
-          bio: 'Đêm Noel đi giao quà. Bụng tròn nên đỡ đòn tốt.',
-          w: [['Quà Nổ', 'Nảy một lần, nổ hai lần.', 520, 'qua'], ['Kẹo Gậy Xoay', 'Hai cây kẹo bay ra rồi vòng về.', 640, 'keo'], ['Đêm Giáng Sinh', 'Cây thông rơi xuống, quà bay tứ tung.', 910, 'cay']] },
+  santa:{ name: 'Bé Xuân',    role: 'Máu khá, lì đòn', hp: 1080, def: .05, move: 135, aim: [14, 82],
+          bio: 'Mùng Một đi phát lì xì. Ăn nhiều bánh chưng nên đỡ đòn tốt.',
+          w: [['Lì Xì Nổ', 'Nảy một lần, nổ hai lần.', 520, 'qua'], ['Bánh Tét Xoay', 'Hai đòn bánh bay ra rồi vòng về.', 640, 'keo'], ['Đêm Giao Thừa', 'Chậu mai rơi xuống, lì xì bay tứ tung.', 910, 'cay']] },
 };
 export const CHAR_IDS = Object.keys(CHARS);
 
@@ -89,8 +89,8 @@ export const MAPS = {
   keo:  { name: 'Xứ Kẹo Ngọt',    desc: 'Bánh kem nhiều tầng chắn giữa trận, phải bắn vòng qua.' },
   nam:  { name: 'Rừng Nấm Đêm',   desc: 'Rừng phát sáng, nhiều mái nấm lơ lửng để đứng cao.' },
   lau:  { name: 'Lầu Hoa Đào',    desc: 'Ba ngọn núi trên mây, nối nhau bằng cầu vòm.' },
-  lang: { name: 'Làng Ông Già Noel', desc: 'Làng tuyết hai ngọn đồi, thung lũng nông ở giữa.' },
-  noel: { name: 'Phố Neon Noel',  desc: 'Thành phố đêm tuyết rơi. Giữa phố là khe sâu, rớt là thua.' },
+  lang: { name: 'Làng Mai Đào', desc: 'Làng xuân hai ngọn đồi, thung lũng nông ở giữa.' },
+  noel: { name: 'Phố Hoa Giao Thừa', desc: 'Phố đêm đầy đèn lồng và pháo hoa. Giữa phố là khe sâu, rớt là thua.' },
   vinh: { name: 'Đảo Bay',        desc: 'Ba đảo lơ lửng trên mây. Rớt khỏi đảo là thua.' },
   ruong:{ name: 'Bãi Phế Liệu',   desc: 'Một dải đất liền nhiều bậc, hợp để đấu tay đôi.' },
   pho:  { name: 'Khu Đèn Đỏ 2099', desc: 'Đêm mưa, có cầu thép lơ lửng ở giữa.' },
@@ -119,14 +119,14 @@ export const BAG = 2;
 export const GUNS = {
   tia:   { name: 'Súng Tỉa',      loai: 'Thẳng', desc: 'Bay gần thẳng, không sợ gió. Đau nhưng vùng nổ nhỏ.', delay: 600 },
   laze:  { name: 'Laze Xuyên',    loai: 'Thẳng', desc: 'Tia thẳng xuyên đất đá. Càng xa càng yếu.', delay: 640 },
-  keo:   { name: 'Kẹo Khoan',     loai: 'Xuyên', desc: 'Xuyên một lớp đất rồi mới nổ.', delay: 560 },
+  keo:   { name: 'Bánh Tét Khoan', loai: 'Xuyên', desc: 'Xuyên một lớp đất rồi mới nổ.', delay: 560 },
   khoan: { name: 'Khoan Đôi',     loai: 'Xuyên', desc: 'Hai mũi khoan đào hầm rồi nổ trong lòng đất.', delay: 660 },
   axit:  { name: 'Bom Axit',      loai: 'Xuyên', desc: 'Ăn mòn đất xuống sâu dần, trúng là bỏng.', delay: 610 },
   xuc:   { name: 'Đại Bác Xúc',   loai: 'Xuyên', desc: 'Khoét một hố rất to để địch rớt xuống.', delay: 580 },
   bom:   { name: 'Bom Hẹn Giờ',   loai: 'Nổ', desc: 'Nằm chờ một chút rồi nổ rất rộng.', delay: 640 },
   cau:   { name: 'Cầu Tuyết',     loai: 'Nổ', desc: 'Bay càng lâu càng to, trúng càng đau.', delay: 570 },
-  qua:   { name: 'Hộp Quà',       loai: 'Nổ', desc: 'Mở ra mới biết: nổ to, lạnh, bỏng, bắn kẹo hoặc hồi máu.', delay: 540 },
-  chau:  { name: 'Quả Châu',      loai: 'Nảy', desc: 'Nảy ba lần, mỗi lần nảy là một lần nổ.', delay: 560 },
+  qua:   { name: 'Bao Lì Xì',     loai: 'Nổ', desc: 'Mở ra mới biết: nổ to, lạnh, bỏng, bắn bánh tét hoặc hồi máu.', delay: 540 },
+  chau:  { name: 'Lồng Đèn',      loai: 'Nảy', desc: 'Nảy ba lần, mỗi lần nảy là một lần nổ.', delay: 560 },
   nay:   { name: 'Bóng Điên',     loai: 'Nảy', desc: 'Nảy tới tám lần, càng nảy càng mạnh.', delay: 600 },
   lien:  { name: 'Liên Thanh 8',  loai: 'Chùm', desc: 'Tám viên nhỏ nối nhau, hơi tản.', delay: 620 },
   ghem:  { name: 'Súng Ghém',     loai: 'Chùm', desc: 'Mười viên một lúc, đứng gần là tan.', delay: 600 },
@@ -198,14 +198,14 @@ export const GUN_IDS = Object.keys(GUNS);
 const CHIEU = {
   tia:   ['Thiên Xạ', 'Ba phát tỉa khổng lồ bay gần thẳng.', 'giap'],
   laze:  ['Vệ Tinh Laze', 'Vệ tinh quét một vệt laze dài từ trời xuống.', 'mu', 've'],
-  keo:   ['Mưa Kẹo Gậy', 'Mười hai cây kẹo rơi xuống, khoan qua đất rồi nổ.', ''],
+  keo:   ['Mưa Bánh Tét', 'Mười hai đòn bánh rơi xuống, khoan qua đất rồi nổ.', ''],
   khoan: ['Khoan Tâm Trái Đất', 'Mũi khoan khổng lồ đào sâu rồi nổ rất to.', 'giap'],
   axit:  ['Mưa Axit', 'Mây axit trút mưa, vừa bỏng vừa thủng giáp.', 'giap'],
   xuc:   ['Hố Tử Thần', 'Khoét một hố cực sâu dưới chân địch.', ''],
   bom:   ['Đại Bom', 'Một quả bom, một hố khổng lồ.', 'burn', 'hat'],
   cau:   ['Cầu Tuyết Khổng Lồ', 'Nảy ba lần, mỗi lần nảy nổ một vùng lạnh cóng.', 'chill'],
-  qua:   ['Xe Quà Dội Bom', 'Xe trượt bay ngang, thả 10 hộp quà nổ.', 'yeu', 'xe'],
-  chau:  ['Cây Thông Rơi', 'Cây thông khổng lồ rơi thẳng xuống điểm trúng.', '', 'cay'],
+  qua:   ['Xe Dê Phát Lộc', 'Xe dê bay ngang, thả 10 bao lì xì nổ.', 'yeu', 'xe'],
+  chau:  ['Chậu Mai Trời Giáng', 'Chậu mai khổng lồ rơi thẳng xuống điểm trúng.', '', 'cay'],
   nay:   ['Bão Bóng Điên', 'Sáu quả bóng nảy loạn khắp nơi.', 'choang'],
   lien:  ['Mưa Đạn', 'Xả liền 22 viên không nghỉ.', 'yeu'],
   ghem:  ['Ghém Ba Loạt', 'Ba loạt ghém liền nhau, bay xa hơn.', ''],
@@ -216,11 +216,11 @@ const CHIEU = {
   drone: ['Phi Đội Drone', 'Bốn drone nối đuôi nhau rải bom.', ''],
   luoi:  ['Thiên Lôi', 'Sét đánh thẳng đầu mọi địch, không cần ngắm.', 'choang', 'loi'],
   emp:   ['Mất Điện Toàn Khu', 'Vùng rất rộng: tắt khiên, trừ 60 nộ, khoá chiêu.', 'cam'],
-  chuong:['Bầy Tuần Lộc', 'Năm tuần lộc máy chạy húc dọc mặt đất.', 'choang', 'tuan'],
+  chuong:['Bầy Dê Húc', 'Năm con dê chạy húc dọc mặt đất.', 'choang', 'tuan'],
   hut:   ['Hố Đen', 'Hút cả khu vực vào tâm rồi nén nổ.', 'dinh', 'den'],
   moc:   ['Ngàn Móc Câu', 'Móc mọi địch quanh điểm rơi, giật bay về phía bạn.', 'dinh'],
   doi:   ['Thả Rơi', 'Dịch chuyển địch lên trời rồi thả xuống.', 'choang'],
-  bong:  ['Phép Màu Noel', 'Hồi máu cả đội dù đứng ở đâu, địch trúng thì đau.', ''],
+  bong:  ['Lộc Đầu Xuân', 'Hồi máu cả đội dù đứng ở đâu, địch trúng thì đau.', ''],
   thap:  ['Nhà Tù Thép', 'Hai tường thép nhốt địch lại, đất bên trong nổ tung.', ''],
   gach:  ['Cả Xe Gạch', 'Mười bốn viên gạch đổ xuống đầu.', 'choang'],
   dep:   ['Bão Dép', 'Bảy chiếc dép bay ra rồi vòng về.', 'choang'],
@@ -323,7 +323,7 @@ const DA_BO = { lua: 0, da: 1, gio: 2, la: 3, tim: 4 };
 export function ngauNc(bo) { const n = Array(REN + 4).fill(0), i = Math.floor(Math.random() * BAG); n[i] = RENMAX; let c = RENDIEM - RENMAX; while (c > 0) { const j = Math.floor(Math.random() * REN); if (n[j] < 8) { n[j]++; c--; } } for (let k = REN; k < REN + 4; k++) n[k] = bo in DA_BO && Math.random() < .7 ? DA_BO[bo] : Math.floor(Math.random() * DA_IDS.length); return n; }
 
 // ---------- cấp bậc và danh hiệu, chỉ để khoe ----------
-export const DANH = { tan: 'Tân Binh', gach: 'Vua Gạch Bay', hen: 'Thánh Hên', gio: 'Bạn Của Gió', com: 'Chúa Nồi Cơm', lac: 'Bắn Lạc Hướng', mam: 'Trùm Mắm Tôm', than: 'Xạ Thần', ga: 'Chăn Gà Đêm', tuyet: 'Đại Ca Tuyết', rong: 'Thuần Rồng', thong: 'Đốn Thông', bug: 'Thợ Săn Bug', hop: 'Họp Xong Mới Chơi', deadline: 'Kẻ Vượt Deadline', cafe: 'Ba Ly Cà Phê', ngu: 'Ngủ Gật Vẫn Trúng', noel: 'Quà Của Noel' };
+export const DANH = { tan: 'Tân Binh', gach: 'Vua Gạch Bay', hen: 'Thánh Hên', gio: 'Bạn Của Gió', com: 'Chúa Nồi Cơm', lac: 'Bắn Lạc Hướng', mam: 'Trùm Mắm Tôm', than: 'Xạ Thần', ga: 'Chăn Gà Đêm', tuyet: 'Đại Ca Múa Lân', rong: 'Thuần Rồng', thong: 'Vua Hái Lộc', bug: 'Thợ Săn Bug', hop: 'Họp Xong Mới Chơi', deadline: 'Kẻ Vượt Deadline', cafe: 'Ba Ly Cà Phê', ngu: 'Ngủ Gật Vẫn Trúng', noel: 'Lộc Đầu Năm' };
 export const okBt = b => Array.isArray(b) && b.length === 2 && Number.isInteger(b[0]) && b[0] >= 1 && b[0] <= 60 && typeof b[1] === 'string' && Object.hasOwn(DANH, b[1]);
 /** Tổng kinh nghiệm thành cấp: [cấp, phần đã đi trong cấp, cần bao nhiêu] */
 export const capTu = xp => { let l = 1, q = Math.max(0, xp | 0); while (l < 60 && q >= 80 + l * 40) { q -= 80 + l * 40; l++; } return [l, q, 80 + l * 40]; };
@@ -332,8 +332,8 @@ export const capTu = xp => { let l = 1, q = Math.max(0, xp | 0); while (l < 60 &
 /** Boss: sung là 6 vũ khí nó dùng, r là độ to, map là nơi ở, hieu là danh hiệu có thể rớt */
 export const BOSS = {
   ga:    { name: 'Gà Chúa',         con: 'Gà Con',    map: 'dongco', r: 62, hieu: 'ga',    sung: ['ga', 'ro', 'gach', 'lien', 'nay', 'quat'],      desc: 'To, dữ và rất hay thả gà con. Hợp để làm quen.' },
-  tuyet: { name: 'Người Tuyết Bự',  con: 'Tuyết Nhí', map: 'lang',   r: 66, hieu: 'tuyet', sung: ['cau', 'tu', 'chau', 'chum', 'hut', 'cau'],      desc: 'Ném cầu tuyết, trúng là lạnh cóng.' },
-  thong: { name: 'Cây Thông Quậy',  con: 'Chậu Con',  map: 'noel',   r: 66, hieu: 'thong', sung: ['qua', 'phao', 'chau', 'luoi', 'keo', 'dan'],    desc: 'Mất ngủ vì đèn nháy nên rất cọc. Ném quà và phóng điện.' },
+  tuyet: { name: 'Lân Tuyết Bự',    con: 'Lân Nhí',   map: 'lang',   r: 66, hieu: 'tuyet', sung: ['cau', 'tu', 'chau', 'chum', 'hut', 'cau'],      desc: 'Ném cầu tuyết, trúng là lạnh cóng.' },
+  thong: { name: 'Chậu Quất Quậy',  con: 'Quất Nhí',  map: 'noel',   r: 66, hieu: 'thong', sung: ['qua', 'phao', 'chau', 'luoi', 'keo', 'dan'],    desc: 'Mất ngủ vì pháo giao thừa nên rất cọc. Ném lì xì và phóng điện.' },
   rong:  { name: 'Rồng Than',       con: 'Rồng Nhí',  map: 'lo',     r: 70, hieu: 'rong',  sung: ['lua', 'noi', 'riu', 'bom', 'dan', 'chum'],      desc: 'Khó nhất. Thở ra lửa, trúng là bỏng mấy lượt.' },
 };
 export const BOSS_IDS = Object.keys(BOSS);

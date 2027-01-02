@@ -10,7 +10,7 @@ export const SKINS = {
   neon:  { name: 'Hồng Cánh Sen', a: '#e8317f', b: '#3a2a7a', c: '#ffd34a', f: '#1c1a3a', g: '#3df2ff', h: 'mach' },
   bong:  { name: 'Bóng Đêm', a: '#2d3144', b: '#171a28', c: '#7b5cff', f: '#0f111c', g: '#6dff5a', h: 'soc' },
   vang:  { name: 'Hoàng Kim', a: '#f3b72e', b: '#7a3b12', c: '#fff1b8', f: '#3a1f10', g: '#ff5a3d', h: 'hoa' },
-  noel:  { name: 'Đêm Noel', a: '#d8233a', b: '#f2f5fb', c: '#1f9a5b', f: '#3a1420', g: '#ffe27a', h: 'keo' },
+  noel:  { name: 'Áo Dài Tết', a: '#d8202a', b: '#fff3d0', c: '#ffc93a', f: '#3a1420', g: '#ffe27a', h: 'hoa' },
   bang:  { name: 'Pha Lê', a: '#c9efff', b: '#5b9fe0', c: '#ffffff', f: '#26406e', g: '#7df9ff', h: 'manh' },
   lua:   { name: 'Lửa Hồng', a: '#4a2a34', b: '#24141f', c: '#ff8a1f', f: '#160c14', g: '#ff4a1a', h: 'nut' },
   linh:  { name: 'Rằn Ri', a: '#7d8a5a', b: '#4a4f3a', c: '#ff9b2e', f: '#23261c', g: '#ffd84a', h: 'ran' },
@@ -27,7 +27,7 @@ export const SKINS = {
   la:    { name: 'Lá Non', a: '#3f9e4a', b: '#1d4a3a', c: '#ffe04a', f: '#12291f', g: '#b8ff3d', h: 'mach' },
   crom:  { name: 'Ngọc Trai', a: '#cfd6e6', b: '#8b94ad', c: '#ff4fa0', f: '#3d4358', g: '#ff4fa0', h: 'hoa' },
 };
-export const MU = { khong: 'Không', noel: 'Nón Noel', la: 'Nón Lá', vuong: 'Vương Miện', halo: 'Vòng Thiên Sứ', meo: 'Tai Mèo', quy: 'Sừng Quỷ', nghe: 'Tai Nghe Neon', cong: 'Mũ Công Trường', ninja: 'Băng Đô', tiec: 'Nón Sinh Nhật', phu: 'Mũ Phù Thuỷ', wifi: 'Bắt Wifi', dau: 'Nón Dâu Tây' };
+export const MU = { khong: 'Không', noel: 'Khăn Đóng Tết', la: 'Nón Lá', vuong: 'Vương Miện', halo: 'Vòng Thiên Sứ', meo: 'Tai Mèo', quy: 'Sừng Quỷ', nghe: 'Tai Nghe Neon', cong: 'Mũ Công Trường', ninja: 'Băng Đô', tiec: 'Nón Sinh Nhật', phu: 'Mũ Phù Thuỷ', wifi: 'Bắt Wifi', dau: 'Nón Dâu Tây' };
 export const HAO = { khong: 'Không', lua: 'Lửa', set: 'Tia Sét', tuyet: 'Tuyết Bay', sao: 'Bụi Sao', matran: 'Ma Trận', tim: 'Trái Tim', vong: 'Vòng Neon', canh: 'Cánh Ánh Sáng', khoi: 'Khói Tím', cauvong: 'Cầu Vồng' };
 export const VET = { khong: ['Theo Súng'], xanh: ['Xanh Điện', '#3df2ff'], hong: ['Hồng', '#ff4fc0'], luc: ['Lục Độc', '#6dff5a'], vang: ['Vàng', '#ffd84a'], tim: ['Tím', '#9a5cff'], do: ['Đỏ', '#ff3b3b'], trang: ['Trắng', '#ffffff'], cauvong: ['Cầu Vồng', 0] };
 export const TOC = { goc: 'Theo Nhân Vật', nhon: 'Dựng Nhọn', roi: 'Rối Bù', bui: 'Bồng Bềnh', bun: 'Ngắn Gọn', cot: 'Cột Đuôi Ngựa', duoi: 'Hai Đuôi', dai: 'Dài Thướt Tha', bim: 'Thắt Bím', xoan: 'Xoăn Tít' };
@@ -49,7 +49,7 @@ const GOC = {
   xich: { a: '#ff8fbd', b: '#ffffff', c: '#ffc93c', g: '#ff9ad0', giay: '#ffffff', gang: '#ffffff' }, trau: { a: '#5f70d4', b: '#ffd9a0', c: '#ff6262', g: '#ffb84a', giay: '#d08050', gang: '#ffe0b8' },
   koi:  { a: '#ffffff', b: '#4ac4f0', c: '#ff8a5a', g: '#6fdcff', giay: '#ff8a5a' }, kem: { a: '#4a7ce0', b: '#ffffff', c: '#ff7a9a', g: '#a8f0ff', giay: '#ffb03a', gang: '#ffb03a' },
   sat:  { a: '#4e4686', b: '#ffcedc', c: '#ff5d84', g: '#ff7ac0', giay: '#ff5d84', gang: '#ff5d84' }, voi: { a: '#8fb0f0', b: '#fff0d8', c: '#ff8a6a', g: '#8ae0ff', giay: '#ffcf5a', gang: '#c4d6f8' },
-  ong:  { a: '#ffcf3a', b: '#fff2cc', c: '#ff9a3a', g: '#ffe05a', giay: '#6a3e2c' }, santa: { a: '#ff4f5e', b: '#ffffff', c: '#3fbe6a', g: '#8affa8', giay: '#6a3e2c', gang: '#ffffff' },
+  ong:  { a: '#ffcf3a', b: '#fff2cc', c: '#ff9a3a', g: '#ffe05a', giay: '#6a3e2c' }, santa: { a: '#f2323f', b: '#fff3d6', c: '#ffcf3f', g: '#ffe07a', giay: '#b8202e' },
 };
 export const mau = (id, skin) => { const s = SKINS[skin]; return s?.a ? { ...s, giay: s.c, gang: GOC[id].gang ? s.b : undefined } : { ...GOC[id] }; };
 

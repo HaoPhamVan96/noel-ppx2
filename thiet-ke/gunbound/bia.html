@@ -1,10 +1,23 @@
-<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="../../web/public/gb/style.css"><body style="margin:0;overflow:hidden;background:#000"><canvas id="v" width="1200" height="600" style="display:block;width:100vw"></canvas><script type="module">
-import { Background } from '../../web/public/gb/js/bg.js'; import { drawChar } from '../../web/public/gb/js/ro.js'; import { drawProj } from '../../web/public/gb/js/art.js';
-await document.fonts.load('italic 700 90px "Chakra Petch"'); await document.fonts.load('italic 700 90px "Chakra Petch"','ộ');
-const c=v.getContext('2d'); new Background('noel',5).draw(c,1200,600,4);
-const g=c.createLinearGradient(0,330,0,600);g.addColorStop(0,'#0a082600');g.addColorStop(1,'#0a0826e0');c.fillStyle=g;c.fillRect(0,0,1200,600);
-const R=(id,x,y,s,l,f,a)=>{c.save();c.translate(x,y);c.scale(s*f,s);drawChar(c,id,{t:1.3,a,look:l,charge:.7});c.restore()};
-R('xich',250,540,4.2,['neon','khong','khong','khong'],1,.5);R('lau',960,545,4.4,['hoang','khong','khong','khong'],-1,.5);R('santa',610,590,4.6,['goc','khong','khong','khong'],1,.8);
-for(const [k,x,y,s] of [['ga',470,150,2.6],['bon',760,130,2.4],['noi',610,90,2.2]]){c.save();c.translate(x,y);c.scale(s,s);drawProj(c,k,0,0,.3,1);c.restore()}
-document.title='xong';
+<!DOCTYPE html><meta charset="utf-8"><title>dang ve</title><body style="margin:0;overflow:hidden;background:#000"><canvas id="v" width="1200" height="600" style="display:block"></canvas><script type="module">
+// Bìa Gunbound Tết: mở qua máy chủ ở gốc kho, chụp 1200x600 rồi lưu thành web/public/gb/bia.jpg
+const G = '../../web/public/gb/js/', { Background } = await import(G + 'bg.js'), { drawChar } = await import(G + 'be.js'), { drawProj } = await import(G + 'art.js'), { hat } = await import(G + 'ro.js'), T = await import(G + 'tet.js');
+const c = v.getContext('2d'), TAU = Math.PI * 2, tai = (x, y, s, f, r = 0) => { c.save(); c.translate(x, y); c.rotate(r); c.scale(s, s); f(); c.restore(); };
+new Background('lang', 5).draw(c, 1200, 600, 4);
+const l = c.createRadialGradient(600, 300, 40, 600, 300, 620); l.addColorStop(0, '#fff3c0b0'); l.addColorStop(.5, '#ffe9a340'); l.addColorStop(1, '#ffe9a300'); c.fillStyle = l; c.fillRect(0, 0, 1200, 600);
+T.dayDen(c, -20, 20, 400, 6, 46, 5, 15, { sang: .4 }); T.dayDen(c, 800, 6, 1220, 20, 46, 5, 15, { sang: .4 });
+T.dayDen(c, 380, 4, 820, 4, 26, 5, 11, { sang: .3 });
+// đồi cỏ
+const doi = (y, a, l, k1, k2, co) => { const f = x => y + Math.sin(x / l) * a, g = c.createLinearGradient(0, y - a, 0, 600); g.addColorStop(0, k1); g.addColorStop(1, k2); c.beginPath(); c.moveTo(0, 600); for (let x = 0; x <= 1200; x += 8) c.lineTo(x, f(x)); c.lineTo(1200, 600); c.fillStyle = g; c.fill(); c.lineCap = 'round'; c.lineWidth = 3.4; for (let x = 2; x < 1200; x += 8) { const u = Math.abs(Math.sin(x * 12.9)); c.strokeStyle = co[x % 3]; c.beginPath(); c.moveTo(x, f(x) + 5); c.quadraticCurveTo(x + 1, f(x) - 5 - u * 5, x + 5 * u + 2, f(x) - 9 - u * 9); c.stroke(); } };
+doi(492, 14, 190, '#b4ec68', '#5cba4c', ['#ccf688', '#9ade5a', '#b4ee70']);
+tai(70, 512, 2.5, () => T.chauHoa(c, 'dao', 9, 1)); tai(1134, 512, 2.5, () => T.chauHoa(c, 'mai', 9, 1));
+doi(536, 7, 130, '#8cd850', '#2f9a48', ['#aeec66', '#62c048', '#92e058']);
+const ng = i => { const q = Math.sin(i * 127.1 + 3.7) * 43758.5453; return q - Math.floor(q); }; for (let i = 0; i < 74; i++) T.hoa5(c, ng(i) * 1200, 552 + ng(i + 300) * 46, 6 + ng(i + 90) * 6, ['mai', 'dao', 'trang'][i % 3], i, .8);
+const bong = (x, y, r) => { c.fillStyle = '#1c5d3666'; c.beginPath(); c.ellipse(x, y, r, r * .2, 0, 0, TAU); c.fill(); };
+const R = (id, x, y, s, f, o) => { bong(x, y + 2, 30 * s); c.save(); c.translate(x, y); c.scale(s * f, s); drawChar(c, id, { t: 1.3, a: .5, ...o, look: ['goc', 'khong', 'khong', 'khong', 'goc', 'goc', 'khong', 'khong'] }); c.restore(); };
+R('lau', 196, 566, 3.1, 1, {}); R('xich', 1006, 566, 3.1, -1, {}); R('santa', 602, 576, 4.05, 1, { nhan: 1, a: .7 });
+const P = (k, x, y, s, r, f) => { hat(c, x, y, 62 * s, '#ffe9a3', .75); tai(x, y, s, f || (() => drawProj(c, k, .1)), r); };
+P('qua', 372, 196, 2.3, -.3); P('keo', 830, 176, 2.5, -.5); P('chau', 424, 78, 1.9, 0); P('bong', 768, 64, 1.9, .2, () => T.banhChung(c, 0, 0, 15, { v: 2 }));
+tai(800, 588, 1.62, () => T.de(c, 1.2, { dau: 1, yen: 1, v: 2 })); tai(392, 588, 1.62, () => T.lanNho(c, 1.2, undefined, 2));
+for (let i = 0; i < 46; i++) T.canhRoi(c, ng(i + 700) * 1200, ng(i + 800) * 520, 5 + ng(i + 60) * 6, ng(i) * 6, T.MAU_CANH[i % T.MAU_CANH.length]);
+document.title = 'xong';
 </script>
