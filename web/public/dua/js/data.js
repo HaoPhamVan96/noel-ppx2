@@ -9,7 +9,7 @@ export const XE = {
   thienthan: { ten: 'Thiên Sứ', hang: 'T', ta: 'Cánh trắng, lướt nhẹ như bay.', so: [7, 7, 8, 7, 5], mau: '#f6f8ff', phu: '#5ad0ff', kieu: 'cong', canh: 5 },
   lucbao: { ten: 'Lục Báo', hang: 'A', ta: 'Bứt tốc lẹ, bị đụng là chạy lại liền.', so: [6, 9, 7, 6, 6], mau: '#35c84a', phu: '#143d1c', kieu: 'co', canh: 1 },
   xetang: { ten: 'Bò Tót', hang: 'A', ta: 'To, lì, đụng ai người đó văng.', so: [8, 7, 5, 6, 8], mau: '#ff7a1a', phu: '#2b2b33', kieu: 'co', canh: 2 },
-  tuanloc: { ten: 'Tuần Lộc', hang: 'A', ta: 'Xe Noel mũi đỏ, có gạc, chở theo quà.', so: [7, 7, 7, 6, 7], mau: '#a8552a', phu: '#ff3030', kieu: 'cong', canh: 6 },
+  tuanloc: { ten: 'Dê Mùi', hang: 'A', ta: 'Xe dê sừng cong, đeo chuông vàng, chở bánh chưng.', so: [7, 7, 7, 6, 7], mau: '#fff3dc', phu: '#e2281f', kieu: 'cong', canh: 6, den: '#ffd76a' },
   duahau: { ten: 'Dưa Hấu', hang: 'B', ta: 'Tròn vo, lái dễ, hợp người mới.', so: [6, 8, 9, 6, 5], mau: '#2faa4e', phu: '#ff5468', kieu: 'tron', canh: 0 },
   banhmi: { ten: 'Bánh Mì', hang: 'B', ta: 'Giòn rụm, chạy êm, drift cũng được.', so: [6, 7, 8, 8, 5], mau: '#e8a24a', phu: '#6cc24a', kieu: 'tron', canh: 1 },
   f1: { ten: 'Mũi Tên F1', hang: 'S', ta: 'Bám đường chắc, lên tốc nhanh.', so: [8, 8, 7, 5, 6], mau: '#e8edf5', phu: '#ff2a4a', kieu: 'f1', canh: 7 },
@@ -22,7 +22,7 @@ export const MAU_NG = { ss: { ten: 'Linh', g: 'nu', bo: 1, mt: '#ff7ab8' }, sf: 
 export const BO_TEN = { goc: 'Đồ gốc', xanh: 'Đua Xanh', do: 'Lửa Đỏ', hong: 'Kẹo Hồng', den: 'Cam Đêm', la: 'Bạc Hà', tim: 'Tím Khói', vang: 'Nắng Vàng' }, BO_IDS = Object.keys(BO_TEN);
 export const TOC = { goc: 'Tóc riêng', ss: 'Dài mượt', sf: 'Ngắn tỉa', d: 'Bob ngang', f: 'Tai máy', g: 'Buộc lệch' }, TOC_IDS = Object.keys(TOC);
 export const MAU_TOC = ['', '#ff7ab8', '#38b8ff', '#8a5aff', '#ffb03a', '#e2383d', '#7a4a2a', '#3a3f5a', '#f1edf8', '#1fbf9a', '#e08a2a', '#ff9ad8'], MAU_MAT = ['', '#2f8aff', '#e07a1a', '#1fa968', '#a06bff', '#e0457a', '#e8b020'];
-export const PK = { khong: 'Không', meo: 'Tai Mèo', tho: 'Tai Thỏ', noel: 'Mũ Noel', gac: 'Gạc Tuần Lộc', tainghe: 'Tai Nghe', kinh: 'Kính Đua', vuong: 'Vương Miện', no: 'Nơ Hồng', quy: 'Sừng Quỷ', hao: 'Vòng Thiên Sứ' }, PK_IDS = Object.keys(PK);
+export const PK = { khong: 'Không', meo: 'Tai Mèo', tho: 'Tai Thỏ', noel: 'Khăn Đóng', gac: 'Sừng Dê', tainghe: 'Tai Nghe', kinh: 'Kính Đua', vuong: 'Vương Miện', no: 'Nơ Hồng', quy: 'Sừng Quỷ', hao: 'Vòng Thiên Sứ' }, PK_IDS = Object.keys(PK);
 export const BC = { vay: 'Vẫy tay', nhay: 'Nhảy mừng', tim: 'Thả tim', dance: 'Quẩy', chao: 'Cúi chào', ngau: 'Khoanh tay', hai: 'Hai ngón', voi: 'Gọi mời' }, BC_IDS = Object.keys(BC);
 export const THU = { khong: 'Không', meo: 'Mèo Bay', rong: 'Rồng Con', sao: 'Sao Băng', ma: 'Ma Nhỏ', cut: 'Cánh Cụt', ong: 'Ong Vàng' }, THU_IDS = Object.keys(THU);
 export const LUA = { xanh: ['Lam', '#48c8ff', '#1a5cff'], do: ['Đỏ', '#ffd84a', '#ff3a10'], tim: ['Tím', '#ff9aff', '#8a2aff'], luc: ['Lục', '#d8ff6a', '#18c83a'], hong: ['Hồng', '#fff0fa', '#ff3a9a'], cau: ['Cầu Vồng', '#ffffff', '#ff00ff'] }, LUA_IDS = Object.keys(LUA);
